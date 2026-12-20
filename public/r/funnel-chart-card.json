@@ -1,0 +1,95 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "funnel-chart-card",
+  "type": "registry:component",
+  "title": "Funnel Chart Card",
+  "description": "Standalone @vela/charts module (charts/src/funnel-chart-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/funnel-chart-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/chart-card.json",
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/chart-utils.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "color-brand-400": "#7592ff",
+      "color-brand-600": "#3641f5"
+    },
+    "light": {
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/funnel-chart-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/funnel-chart-card.tsx",
+      "content": "// @vela-source: funnel-chart-card @2.0.2 sha256:7a730081367e2e95\n'use client';\n\nimport { useMemo, useRef, useState } from 'react'\nimport { ArrowDown } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { ChartCard } from '@/components/vela/charts/chart-card'\nimport {\n  getChartThemeTokens,\n  resolveSeriesColor,\n  useIsDarkTheme,\n} from '@/components/vela/charts/chart-theme'\nimport {\n  clamp,\n  formatValueWithUnit,\n  hexToRgba,\n  type SharedChartCardProps,\n} from '@/components/vela/charts/chart-utils'\nimport { motion } from 'motion/react'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface FunnelChartCardLabels {\n  overallConversion: string\n  overall: string\n  count: string\n  retained: string\n  dropOff: string\n  stepRate: string\n}\n\nexport const DEFAULT_FUNNEL_CHART_CARD_LABELS: FunnelChartCardLabels = {\n  overallConversion: \"Overall conversion\",\n  overall: \"Overall\",\n  count: \"Count\",\n  retained: \"Retained\",\n  dropOff: \"Drop-off\",\n  stepRate: \"Step rate\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof FunnelChartCardLabels>> = {\n  \"Overall conversion\": \"overallConversion\",\n  \"Overall\": \"overall\",\n  \"Count\": \"count\",\n  \"Retained\": \"retained\",\n  \"Drop-off\": \"dropOff\",\n  \"Step rate\": \"stepRate\",\n}\nfunction _useStandaloneLocale(labels?: Partial<FunnelChartCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface FunnelStage {\n  id?: string\n  label: string\n  value: number\n  color?: string\n  description?: string\n}\n\nexport interface FunnelChartCardProps extends SharedChartCardProps {\n  stages: readonly FunnelStage[]\n  /** 漏斗条排布形态：centered 对称漏斗（默认）或 bars 左对齐漏斗条 */\n  variant?: 'centered' | 'bars'\n  /** 是否在顶部显示总转化率汇总 */\n  showOverallConversion?: boolean\n  valueFormatter?: (value: number) => string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<FunnelChartCardLabels>\n}\n\nexport function FunnelChartCard({\n  title = '',\n  description,\n  stages,\n  variant = 'centered',\n  showOverallConversion = true,\n  metricValue,\n  metricLabel,\n  unit = '',\n  trend,\n  timeRange,\n  status,\n  actions,\n  loading = false,\n  error,\n  onRetry,\n  expandable = false,\n  forceDark,\n  embedded = false,\n  palette = 'brand',\n  valueFormatter,\n  className,\n labels, }: FunnelChartCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const containerRef = useRef<HTMLDivElement>(null)\n  const isDark = useIsDarkTheme({ containerRef, forceDark })\n  const tokens = useMemo(() => getChartThemeTokens(isDark, palette), [isDark, palette])\n  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)\n\n  const normalized = useMemo(() => {\n    const firstVal = Math.max(0, stages[0]?.value ?? 0)\n    const maxVal = Math.max(1, ...stages.map((s) => (Number.isFinite(s.value) ? Math.max(0, s.value) : 0)))\n\n    return stages.map((stage, idx) => {\n      const value = Number.isFinite(stage.value) ? Math.max(0, stage.value) : 0\n      const prevValue = idx > 0 ? Math.max(0, stages[idx - 1].value) : value\n      const stepRate = idx === 0 ? 100 : prevValue > 0 ? (value / prevValue) * 100 : 0\n      const overallRate = firstVal > 0 ? (value / firstVal) * 100 : 0\n      const dropCount = idx === 0 ? 0 : Math.max(0, prevValue - value)\n      const widthPct = clamp((value / maxVal) * 100, 12, 100)\n      const color = resolveSeriesColor(tokens, idx, stage.color)\n\n      return {\n        ...stage,\n        resolvedId: stage.id ?? `${stage.label}-${idx}`,\n        value,\n        stepRate,\n        overallRate,\n        dropCount,\n        widthPct,\n        color,\n      }\n    })\n  }, [stages, tokens])\n\n  const overallConversion =\n    normalized.length >= 2 ? normalized[normalized.length - 1].overallRate : normalized[0]?.overallRate ?? 0\n\n  const activeStage = hoveredIdx !== null ? normalized[hoveredIdx] : undefined\n\n  const resolvedMetric =\n    metricValue !== undefined\n      ? metricValue\n      : showOverallConversion && normalized.length > 0\n        ? `${overallConversion.toFixed(1)}%`\n        : undefined\n\n  return (\n    <motion.div ref={containerRef} data-reduced-motion={reducedMotion ? 'true' : 'false'} className=\"min-w-0 text-[var(--v-fg)]\">\n      <ChartCard\n        title={title}\n        description={description}\n        metricValue={resolvedMetric}\n        metricLabel={\n          metricLabel ??\n          (metricValue === undefined && showOverallConversion\n            ? text('总转化率', 'Overall conversion')\n            : undefined)\n        }\n        unit={metricValue === undefined ? undefined : unit}\n        trend={trend}\n        timeRange={timeRange}\n        status={status}\n        actions={actions}\n        loading={loading}\n        error={error}\n        onRetry={onRetry}\n        empty={stages.length === 0}\n        expandable={expandable}\n        embedded={embedded}\n        forceDark={forceDark}\n        className={className}\n      >\n        <div\n          data-chart-kind=\"funnel\"\n          data-dark-theme={isDark ? 'true' : 'false'}\n          className=\"space-y-3\"\n        >\n          {/* 总转化率摘要 & 悬停提示 */}\n          <div className=\"flex flex-wrap items-center justify-between gap-2 text-xs\">\n            {showOverallConversion && normalized.length > 1 ? (\n              <div className=\"inline-flex items-center gap-2 rounded-lg bg-v-subtle px-2.5 py-1 text-v-fg-muted \">\n                <span>\n                  {normalized[0].label} → {normalized[normalized.length - 1].label}\n                </span>\n                <strong\n                  data-funnel-overall-rate\n                  className=\"font-mono font-semibold text-v-fg tabular-nums \"\n                >\n                  {text('总转化率', 'Overall')} {overallConversion.toFixed(1)}%\n                </strong>\n              </div>\n            ) : (\n              <span />\n            )}\n\n            {activeStage ? (\n              <div\n                role=\"tooltip\"\n                className=\"flex flex-wrap items-center gap-2 rounded-lg border border-v-border-hairline bg-v-surface/95 px-2.5 py-1 font-mono text-[11px] shadow-xs \"\n              >\n                <span className=\"font-sans font-medium text-v-fg \">\n                  {activeStage.label}\n                </span>\n                <span className=\"text-v-fg-muted \">\n                  {text('数量', 'Count')} {formatValueWithUnit(activeStage.value, unit, valueFormatter)}\n                </span>\n                <span className=\"text-brand-600 dark:text-brand-400\">\n                  {text('总留存', 'Retained')} {activeStage.overallRate.toFixed(1)}%\n                </span>\n                {hoveredIdx !== null && hoveredIdx > 0 ? (\n                  <span className=\"text-v-fg-subtle \">\n                    {text('流失', 'Drop-off')}{' '}\n                    {formatValueWithUnit(activeStage.dropCount, unit, valueFormatter)}\n                  </span>\n                ) : null}\n              </div>\n            ) : null}\n          </div>\n\n          {/* 漏斗阶段流 */}\n          <div className=\"space-y-1.5\">\n            {normalized.map((stage, idx) => {\n              const isHovered = hoveredIdx === idx\n              const dimmed = hoveredIdx !== null && !isHovered\n              return (\n                <div key={stage.resolvedId}>\n                  {idx > 0 ? (\n                    <div className=\"my-1 flex items-center justify-center gap-1.5 text-[11px] text-v-fg-subtle \">\n                      <ArrowDown className=\"size-3 text-v-fg-subtle \" />\n                      <span\n                        data-funnel-step-rate={stage.resolvedId}\n                        className=\"rounded-full border border-v-border-hairline/80 bg-v-subtle px-2 py-0.5 font-mono font-medium tabular-nums text-v-fg-muted \"\n                      >\n                        {text('步进转化', 'Step rate')} {stage.stepRate.toFixed(1)}%\n                      </span>\n                    </div>\n                  ) : null}\n\n                  <button\n                    type=\"button\"\n                    onMouseEnter={() => setHoveredIdx(idx)}\n                    onMouseLeave={() => setHoveredIdx((prev) => (prev === idx ? null : prev))}\n                    onFocus={() => setHoveredIdx(idx)}\n                    onBlur={() => setHoveredIdx((prev) => (prev === idx ? null : prev))}\n                    className={cn(\n                      'group flex w-full flex-col gap-1.5 rounded-xl px-2 py-1.5 text-left transition-all outline-none',\n                      isHovered\n                        ? 'bg-v-subtle ring-1 ring-brand-400/50 '\n                        : 'hover:bg-v-subtle/60 ',\n                      dimmed && 'opacity-65',\n                    )}\n                  >\n                    <div className=\"flex w-full items-center justify-between gap-2 text-xs\">\n                      <div className=\"flex min-w-0 items-center gap-2\">\n                        <span\n                          className=\"inline-flex size-5 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-semibold text-white\"\n                          style={{ background: stage.color }}\n                        >\n                          {idx + 1}\n                        </span>\n                        <span className=\"truncate font-medium text-v-fg \">\n                          {stage.label}\n                        </span>\n                        {stage.description ? (\n                          <span className=\"hidden truncate text-v-fg-subtle sm:inline \">\n                            {stage.description}\n                          </span>\n                        ) : null}\n                      </div>\n\n                      <div className=\"flex shrink-0 items-center gap-2.5 font-mono tabular-nums\">\n                        <span className=\"font-semibold text-v-fg \">\n                          {formatValueWithUnit(stage.value, unit, valueFormatter)}\n                        </span>\n                        <span className=\"w-12 text-right text-v-fg-subtle \">\n                          {stage.overallRate.toFixed(1)}%\n                        </span>\n                      </div>\n                    </div>\n\n                    <div\n                      className={cn(\n                        'flex h-7 w-full items-center rounded-lg px-1',\n                        variant === 'centered' ? 'justify-center' : 'justify-start',\n                      )}\n                      style={{ background: hexToRgba(tokens.track, isDark ? 0.5 : 0.7) }}\n                    >\n                      <div\n                        data-funnel-bar={stage.resolvedId}\n                        style={{\n                          width: `${stage.widthPct}%`,\n                          background: `linear-gradient(90deg, ${hexToRgba(stage.color, 0.88)}, ${stage.color})`,\n                        }}\n                        className=\"flex h-5 items-center justify-center rounded-md px-2 font-mono text-[11px] font-semibold text-white shadow-xs transition-all duration-300\"\n                      >\n                        <span className=\"truncate\">\n                          {formatValueWithUnit(stage.value, unit, valueFormatter)}\n                        </span>\n                      </div>\n                    </div>\n                  </button>\n                </div>\n              )\n            })}\n          </div>\n        </div>\n      </ChartCard>\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "funnel-chart-card",
+    "legacySlug": "vela-funnel-chart-card",
+    "aliases": [
+      "vela-funnel-chart-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "7a730081367e2e95",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/funnel-chart-card.tsx",
+    "importPath": "@/components/vela/charts/funnel-chart-card",
+    "exports": [
+      "FunnelChartCard",
+      "FunnelChartCardLabels",
+      "FunnelChartCardProps",
+      "FunnelStage"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "FunnelChartCardLabels"
+  }
+}

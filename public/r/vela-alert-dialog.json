@@ -1,0 +1,126 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert-dialog",
+  "type": "registry:ui",
+  "title": "Alert Dialog",
+  "description": "Standalone @vela/ui module (ui/src/ui/overlays/alert-dialog.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/alert-dialog",
+  "dependencies": [
+    "@radix-ui/react-alert-dialog",
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-raised": "var(--v-raised)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)",
+      "color-error-100": "#fee4e2",
+      "color-error-200": "#fecdca",
+      "color-error-300": "#fda29b",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-error-700": "#b42318",
+      "color-error-800": "#912018",
+      "color-error-900": "#7a271a"
+    },
+    "light": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-raised": "oklch(1.000 0.000 0)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)"
+    },
+    "dark": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-raised": "oklch(0.258 0.012 265)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/alert-dialog.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/alert-dialog.tsx",
+      "content": "// @vela-source: alert-dialog @2.0.2 sha256:0bfa3cda89b50974\n'use client';\n\nimport * as React from 'react'\nimport * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'\nimport { AlertTriangle } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { Button } from '@/components/vela/ui/button'\n\nexport interface AlertDialogLabels {\n  confirm: string\n  cancel: string\n  actionFailedPleaseTry: string\n  destructiveActionImpact: string\n}\n\nexport const DEFAULT_ALERT_DIALOG_LABELS: AlertDialogLabels = {\n  confirm: \"Confirm\",\n  cancel: \"Cancel\",\n  actionFailedPleaseTry: \"Action failed, please try again\",\n  destructiveActionImpact: \"Destructive action impact\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof AlertDialogLabels>> = {\n  \"Action failed, please try again\": \"actionFailedPleaseTry\",\n  \"Destructive action impact\": \"destructiveActionImpact\",\n}\nfunction _useStandaloneLocale(labels?: Partial<AlertDialogLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    common: {\n      confirm: labels?.confirm ?? \"Confirm\",\n      cancel: labels?.cancel ?? \"Cancel\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\nfunction resolveFallbackLocaleMessages(ctx: ReturnType<typeof _useStandaloneLocale>) {\n  return ctx.messages\n}\n\nconst AlertDialog = AlertDialogPrimitive.Root\nconst AlertDialogTrigger = AlertDialogPrimitive.Trigger\nconst AlertDialogPortal = AlertDialogPrimitive.Portal\n\nconst AlertDialogOverlay = React.forwardRef<\n  React.ElementRef<typeof AlertDialogPrimitive.Overlay>,\n  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Overlay>\n>(({ className, ...props }, ref) => {\n  const reducedMotion = useReducedMotionSafe()\n  return (\n    <AlertDialogPrimitive.Overlay\n      ref={ref}\n      data-slot=\"alert-dialog-overlay\"\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      className={cn(\n        'fixed inset-0 z-[100010] bg-black/35 backdrop-blur-[4px]',\n        !reducedMotion &&\n          'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',\n        className,\n      )}\n      {...props}\n    />\n  )\n})\nAlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName\n\nconst AlertDialogContent = React.forwardRef<\n  React.ElementRef<typeof AlertDialogPrimitive.Content>,\n  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>\n>(({ className, ...props }, ref) => {\n  const reducedMotion = useReducedMotionSafe()\n  return (\n    <AlertDialogPortal>\n      <AlertDialogOverlay />\n      <AlertDialogPrimitive.Content\n        ref={ref}\n        data-slot=\"alert-dialog-content\"\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn(\n          'fixed top-1/2 left-1/2 z-[100011] grid max-h-[85dvh] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl border border-v-border-card bg-v-raised p-6 text-v-fg shadow-v-overlay backdrop-blur-[var(--v-glass-blur,0px)] sm:max-w-lg',\n          !reducedMotion &&\n            'duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',\n          className,\n        )}\n        {...props}\n      />\n    </AlertDialogPortal>\n  )\n})\nAlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName\n\nconst AlertDialogHeader = ({ className, ...props }: React.ComponentProps<'div'>) => (\n  <div className={cn('flex flex-col gap-2 text-left', className)} {...props} />\n)\n\nconst AlertDialogFooter = ({ className, ...props }: React.ComponentProps<'div'>) => (\n  <div className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)} {...props} />\n)\n\nconst AlertDialogTitle = React.forwardRef<\n  React.ElementRef<typeof AlertDialogPrimitive.Title>,\n  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Title>\n>(({ className, ...props }, ref) => (\n  <AlertDialogPrimitive.Title ref={ref} className={cn('text-base font-semibold text-v-fg', className)} {...props} />\n))\nAlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName\n\nconst AlertDialogDescription = React.forwardRef<\n  React.ElementRef<typeof AlertDialogPrimitive.Description>,\n  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Description>\n>(({ className, ...props }, ref) => (\n  <AlertDialogPrimitive.Description ref={ref} className={cn('text-sm text-v-fg-muted', className)} {...props} />\n))\nAlertDialogDescription.displayName = AlertDialogPrimitive.Description.displayName\n\nconst AlertDialogAction = React.forwardRef<\n  React.ElementRef<typeof AlertDialogPrimitive.Action>,\n  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action> & {\n    variant?: 'primary' | 'destructive' | 'danger'\n  }\n>(({ className, variant = 'primary', ...props }, ref) => (\n  <AlertDialogPrimitive.Action ref={ref} asChild>\n    <Button type=\"button\" variant={variant} className={className} {...props} />\n  </AlertDialogPrimitive.Action>\n))\nAlertDialogAction.displayName = AlertDialogPrimitive.Action.displayName\n\nconst AlertDialogCancel = React.forwardRef<\n  React.ElementRef<typeof AlertDialogPrimitive.Cancel>,\n  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Cancel>\n>(({ className, ...props }, ref) => (\n  <AlertDialogPrimitive.Cancel ref={ref} asChild>\n    <Button type=\"button\" variant=\"outline\" className={className} {...props} />\n  </AlertDialogPrimitive.Cancel>\n))\nAlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName\n\nexport {\n  AlertDialog,\n  AlertDialogPortal,\n  AlertDialogOverlay,\n  AlertDialogTrigger,\n  AlertDialogContent,\n  AlertDialogHeader,\n  AlertDialogFooter,\n  AlertDialogTitle,\n  AlertDialogDescription,\n  AlertDialogAction,\n  AlertDialogCancel,\n}\n\nexport type ConfirmDialogProps = {\n  open: boolean\n  onOpenChange: (open: boolean) => void\n  title: React.ReactNode\n  description?: React.ReactNode\n  children?: React.ReactNode\n  onConfirm: () => void | Promise<void>\n  confirmLabel?: string\n  cancelLabel?: string\n  destructive?: boolean\n  loading?: boolean\n  confirmDisabled?: boolean\n  error?: React.ReactNode\n  confirmTestId?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<AlertDialogLabels>\n}\n\nexport function ConfirmDialog({\n  open,\n  onOpenChange,\n  title,\n  description,\n  children,\n  onConfirm,\n  confirmLabel,\n  cancelLabel,\n  destructive = false,\n  loading = false,\n  confirmDisabled = false,\n  error,\n  confirmTestId,\n labels, }: ConfirmDialogProps) {\n  const localeCtx = _useStandaloneLocale(labels)\n  const { select } = localeCtx\n  const fallbackMessages = resolveFallbackLocaleMessages(localeCtx)\n  const resolvedConfirmLabel = confirmLabel ?? fallbackMessages.common.confirm\n  const resolvedCancelLabel = cancelLabel ?? fallbackMessages.common.cancel\n  const [pending, setPending] = React.useState(false)\n  const [internalError, setInternalError] = React.useState<string | null>(null)\n  const mountedRef = React.useRef(true)\n\n  React.useEffect(() => {\n    mountedRef.current = true\n    return () => {\n      mountedRef.current = false\n    }\n  }, [])\n\n  React.useEffect(() => {\n    if (open) {\n      setInternalError(null)\n    }\n  }, [open])\n\n  const isBusy = Boolean(loading || pending)\n  const resolvedError = error ?? internalError\n\n  const handleOpenChange = React.useCallback(\n    (next: boolean) => {\n      if (!next && isBusy) return\n      onOpenChange(next)\n    },\n    [isBusy, onOpenChange],\n  )\n\n  const handleConfirm = async () => {\n    if (isBusy || confirmDisabled) return\n    setInternalError(null)\n    try {\n      const result = onConfirm()\n      if (result && typeof (result as Promise<unknown>).then === 'function') {\n        setPending(true)\n        try {\n          await result\n          if (mountedRef.current) {\n            setPending(false)\n            onOpenChange(false)\n          }\n        } catch (cause) {\n          if (mountedRef.current) {\n            setPending(false)\n            setInternalError(\n              cause instanceof Error && cause.message\n                ? cause.message\n                : select('操作失败，请重试', 'Action failed, please try again'),\n            )\n          }\n        }\n      } else if (!loading) {\n        onOpenChange(false)\n      }\n    } catch (cause) {\n      if (mountedRef.current) {\n        setInternalError(\n          cause instanceof Error && cause.message\n            ? cause.message\n            : select('操作失败，请重试', 'Action failed, please try again'),\n        )\n      }\n    }\n  }\n\n  return (\n    <AlertDialog open={open} onOpenChange={handleOpenChange}>\n      <AlertDialogContent\n        onEscapeKeyDown={(e) => {\n          if (isBusy) e.preventDefault()\n        }}\n      >\n        <AlertDialogHeader>\n          <AlertDialogTitle>{title}</AlertDialogTitle>\n          {description ? <AlertDialogDescription>{description}</AlertDialogDescription> : null}\n        </AlertDialogHeader>\n        {children ? <div className=\"text-sm text-gray-700 dark:text-gray-300\">{children}</div> : null}\n        {resolvedError ? (\n          <div\n            role=\"alert\"\n            className=\"rounded-lg border border-v-danger/30 bg-v-danger-soft px-3.5 py-2.5 text-sm text-v-danger-text\"\n          >\n            {resolvedError}\n          </div>\n        ) : null}\n        <AlertDialogFooter>\n          <Button\n            type=\"button\"\n            variant=\"outline\"\n            disabled={isBusy}\n            onClick={() => handleOpenChange(false)}\n          >\n            {resolvedCancelLabel}\n          </Button>\n          <Button\n            type=\"button\"\n            variant={destructive ? 'danger' : 'primary'}\n            loading={isBusy}\n            disabled={isBusy || confirmDisabled}\n            data-testid={confirmTestId}\n            onClick={handleConfirm}\n          >\n            {resolvedConfirmLabel}\n          </Button>\n        </AlertDialogFooter>\n      </AlertDialogContent>\n    </AlertDialog>\n  )\n}\n\nexport interface DestructiveCalloutProps {\n  /** 风险提示标题（默认“高危操作影响提示”） */\n  title?: React.ReactNode\n  /** 风险补充说明 */\n  description?: React.ReactNode\n  /** 影响范围要点列表 */\n  items?: readonly React.ReactNode[]\n  /** 可选自定义内容 */\n  children?: React.ReactNode\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<AlertDialogLabels>\n}\n\n/**\n * 标准化高危二次确认影响提示框，可直接嵌入 `AlertDialog` / `ConfirmDialog`\n * 用于删除资源、彻底回收、密钥吊销等不可逆操作说明。\n */\nexport function DestructiveCallout({\n  title,\n  description,\n  items,\n  children,\n  className,\n labels, }: DestructiveCalloutProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedTitle = title !== undefined ? title : select('高危操作影响提示', 'Destructive action impact')\n  return (\n    <div\n      role=\"note\"\n      data-slot=\"destructive-callout\"\n      className={cn(\n        'flex items-start gap-2.5 rounded-xl border border-error-200/90 bg-error-50/75 px-3.5 py-3 text-left text-xs leading-5 text-error-800 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-200',\n        className,\n      )}\n    >\n      <span\n        aria-hidden=\"true\"\n        className=\"mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-error-100 text-error-600 dark:bg-error-500/20 dark:text-error-400\"\n      >\n        <AlertTriangle className=\"size-3.5\" />\n      </span>\n      <div className=\"min-w-0 flex-1 space-y-1\">\n        {resolvedTitle ? (\n          <p className=\"font-semibold text-error-900 dark:text-error-200\">{resolvedTitle}</p>\n        ) : null}\n        {description ? (\n          <p className=\"text-error-700/95 dark:text-error-300/90\">{description}</p>\n        ) : null}\n        {items && items.length > 0 ? (\n          <ul className=\"list-disc space-y-0.5 pl-4 text-error-700/95 dark:text-error-300/90\">\n            {items.map((item, idx) => (\n              <li key={idx}>{item}</li>\n            ))}\n          </ul>\n        ) : null}\n        {children}\n      </div>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "alert-dialog",
+    "legacySlug": "vela-alert-dialog",
+    "aliases": [
+      "vela-alert-dialog"
+    ],
+    "version": "2.0.2",
+    "sha256": "0bfa3cda89b50974",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/overlays/alert-dialog.tsx",
+    "importPath": "@/components/vela/ui/alert-dialog",
+    "exports": [
+      "AlertDialog",
+      "AlertDialogAction",
+      "AlertDialogCancel",
+      "AlertDialogContent",
+      "AlertDialogDescription",
+      "AlertDialogFooter",
+      "AlertDialogHeader",
+      "AlertDialogLabels",
+      "AlertDialogOverlay",
+      "AlertDialogPortal",
+      "AlertDialogTitle",
+      "AlertDialogTrigger",
+      "ConfirmDialog",
+      "ConfirmDialogProps",
+      "DestructiveCallout",
+      "DestructiveCalloutProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "AlertDialogLabels",
+    "aliasedFrom": "vela-alert-dialog"
+  }
+}

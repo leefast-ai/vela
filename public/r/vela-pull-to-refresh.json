@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pull-to-refresh",
+  "type": "registry:ui",
+  "title": "Pull To Refresh",
+  "description": "Standalone @vela/ui module (ui/src/ui/feedback/pull-to-refresh.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/pull-to-refresh",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)"
+    },
+    "light": {
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)"
+    },
+    "dark": {
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/pull-to-refresh.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/pull-to-refresh.tsx",
+      "content": "// @vela-source: pull-to-refresh @2.0.2 sha256:f00558b02369d251\n'use client';\n\nimport * as React from 'react'\nimport { ArrowDown, Loader2 } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface PullToRefreshLabels {\n  pullToRefresh: string\n  releaseToRefresh: string\n  refreshing: string\n}\n\nexport const DEFAULT_PULL_TO_REFRESH_LABELS: PullToRefreshLabels = {\n  pullToRefresh: \"Pull to refresh\",\n  releaseToRefresh: \"Release to refresh\",\n  refreshing: \"Refreshing…\",\n}\nfunction _useStandaloneLocale(labels?: Partial<PullToRefreshLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    mobile: {\n      pullToRefresh: labels?.pullToRefresh ?? \"Pull to refresh\",\n      releaseToRefresh: labels?.releaseToRefresh ?? \"Release to refresh\",\n      refreshing: labels?.refreshing ?? \"Refreshing…\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\nfunction resolveFallbackLocaleMessages(ctx: ReturnType<typeof _useStandaloneLocale>) {\n  return ctx.messages\n}\n\nexport type PullToRefreshState = 'idle' | 'pulling' | 'ready' | 'refreshing'\n\nexport interface PullToRefreshProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** Async refresh callback triggered when user pulls past `threshold` and releases */\n  onRefresh: () => Promise<void>\n  /** Optional error callback invoked if `onRefresh` rejects (prevents unhandled rejections) */\n  onRefreshError?: (error: unknown) => void\n  /** Pull distance in pixels required to trigger refresh (default `68`) */\n  threshold?: number\n  /** Maximum visual pull distance in pixels (default `120`) */\n  maxPullDistance?: number\n  /** Disable pull-to-refresh interactions */\n  disabled?: boolean\n  /** Override localized pulling label */\n  pullingText?: string\n  /** Override localized release-to-refresh label */\n  releaseText?: string\n  /** Override localized refreshing label */\n  refreshingText?: string\n  children: React.ReactNode\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<PullToRefreshLabels>\n}\n\nfunction hasScrolledVerticalAncestor(target: EventTarget | null, boundary: HTMLElement | null): boolean {\n  if (typeof window !== 'undefined' && window.scrollY > 0) {\n    return true\n  }\n  if (typeof document !== 'undefined') {\n    const scrollingEl = document.scrollingElement\n    if (\n      (scrollingEl && scrollingEl.scrollTop > 0) ||\n      (document.documentElement && document.documentElement.scrollTop > 0) ||\n      (document.body && document.body.scrollTop > 0)\n    ) {\n      return true\n    }\n  }\n\n  let node: HTMLElement | null = target instanceof HTMLElement ? target : boundary\n  while (node) {\n    if (node.scrollTop > 0) return true\n    node = node.parentElement\n  }\n  return Boolean(boundary && boundary.scrollTop > 0)\n}\n\nfunction isInsideHorizontalScroller(target: EventTarget | null, boundary: HTMLElement | null): boolean {\n  if (!(target instanceof HTMLElement) || !boundary) return false\n  let node: HTMLElement | null = target\n  while (node && node !== boundary) {\n    if (node.hasAttribute('data-horizontal-scroll')) return true\n    const overflowX =\n      typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'\n        ? window.getComputedStyle(node).overflowX\n        : ''\n    if (\n      (overflowX === 'auto' || overflowX === 'scroll') &&\n      node.scrollWidth > node.clientWidth\n    ) {\n      return true\n    }\n    node = node.parentElement\n  }\n  return false\n}\n\nconst PullToRefresh = React.forwardRef<HTMLDivElement, PullToRefreshProps>(\n  (\n    {\n      onRefresh,\n      onRefreshError,\n      threshold = 68,\n      maxPullDistance = 120,\n      disabled = false,\n      pullingText,\n      releaseText,\n      refreshingText,\n      className,\n      children,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const localeCtx = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const messages = resolveFallbackLocaleMessages(localeCtx)\n    const resolvedPullingText = pullingText ?? messages.mobile.pullToRefresh\n    const resolvedReleaseText = releaseText ?? messages.mobile.releaseToRefresh\n    const resolvedRefreshingText = refreshingText ?? messages.mobile.refreshing\n\n    const containerRef = React.useRef<HTMLDivElement | null>(null)\n    const mountedRef = React.useRef(true)\n    const [state, setState] = React.useState<PullToRefreshState>('idle')\n    const [pullDistance, setPullDistance] = React.useState(0)\n    const stateRef = React.useRef<PullToRefreshState>('idle')\n    const pullDistanceRef = React.useRef(0)\n\n    const updatePullState = React.useCallback((nextState: PullToRefreshState, nextDistance: number) => {\n      stateRef.current = nextState\n      pullDistanceRef.current = nextDistance\n      setState(nextState)\n      setPullDistance(nextDistance)\n    }, [])\n\n    const gestureRef = React.useRef<{\n      startX: number\n      startY: number\n      active: boolean\n      inHorizontalScroller: boolean\n      lockedAxis: 'x' | 'y' | null\n    } | null>(null)\n\n    React.useEffect(() => {\n      mountedRef.current = true\n      return () => {\n        mountedRef.current = false\n      }\n    }, [])\n\n    const setRefs = React.useCallback(\n      (node: HTMLDivElement | null) => {\n        containerRef.current = node\n        if (typeof ref === 'function') {\n          ref(node)\n        } else if (ref) {\n          ref.current = node\n        }\n      },\n      [ref],\n    )\n\n    const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {\n      if (disabled || stateRef.current === 'refreshing') return\n      const touch = event.touches[0]\n      if (!touch) return\n      if (hasScrolledVerticalAncestor(event.target, containerRef.current)) {\n        gestureRef.current = null\n        return\n      }\n      gestureRef.current = {\n        startX: touch.clientX,\n        startY: touch.clientY,\n        active: true,\n        inHorizontalScroller: isInsideHorizontalScroller(event.target, containerRef.current),\n        lockedAxis: null,\n      }\n    }\n\n    const handleTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {\n      const gesture = gestureRef.current\n      if (!gesture || !gesture.active || disabled || stateRef.current === 'refreshing') return\n      const touch = event.touches[0]\n      if (!touch) return\n\n      const dx = touch.clientX - gesture.startX\n      const dy = touch.clientY - gesture.startY\n\n      if (gesture.lockedAxis === null) {\n        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return\n        const horizontalThreshold = gesture.inHorizontalScroller ? 0.8 : 1.0\n        if (Math.abs(dx) >= Math.abs(dy) * horizontalThreshold) {\n          gesture.lockedAxis = 'x'\n          gesture.active = false\n          updatePullState('idle', 0)\n          return\n        }\n        gesture.lockedAxis = 'y'\n      }\n\n      if (gesture.lockedAxis !== 'y') return\n\n      if (dy <= 0) {\n        updatePullState('idle', 0)\n        return\n      }\n\n      // Rubber-band damping\n      const damped = Math.min(maxPullDistance, Math.round(dy * 0.55))\n      updatePullState(damped >= threshold ? 'ready' : 'pulling', damped)\n    }\n\n    const handleTouchEnd = async () => {\n      const gesture = gestureRef.current\n      gestureRef.current = null\n      if (!gesture || !gesture.active || stateRef.current === 'refreshing') return\n\n      if (stateRef.current === 'ready' && pullDistanceRef.current >= threshold) {\n        updatePullState('refreshing', Math.min(threshold, 52))\n        try {\n          await onRefresh()\n        } catch (error) {\n          onRefreshError?.(error)\n        } finally {\n          if (mountedRef.current) {\n            updatePullState('idle', 0)\n          } else {\n            stateRef.current = 'idle'\n            pullDistanceRef.current = 0\n          }\n        }\n      } else {\n        updatePullState('idle', 0)\n      }\n    }\n\n    const progress = Math.min(1, pullDistance / Math.max(1, threshold))\n    const statusText =\n      state === 'refreshing'\n        ? resolvedRefreshingText\n        : state === 'ready'\n          ? resolvedReleaseText\n          : state === 'pulling'\n            ? resolvedPullingText\n            : ''\n\n    return (\n      <div\n        ref={setRefs}\n        data-slot=\"pull-to-refresh\"\n        data-state={state}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        onTouchStart={handleTouchStart}\n        onTouchMove={handleTouchMove}\n        onTouchEnd={() => {\n          void handleTouchEnd()\n        }}\n        onTouchCancel={() => {\n          gestureRef.current = null\n          if (stateRef.current !== 'refreshing') {\n            updatePullState('idle', 0)\n          }\n        }}\n        className={cn('relative w-full max-w-full overflow-x-clip', className)}\n        {...props}\n      >\n        <div\n          role=\"status\"\n          aria-live=\"polite\"\n          data-slot=\"pull-to-refresh-indicator\"\n          style={{ height: pullDistance > 0 ? `${pullDistance}px` : '0px' }}\n          className={cn(\n            'flex w-full items-center justify-center overflow-hidden text-xs font-medium text-v-fg-muted',\n            !reducedMotion && 'transition-[height] duration-150',\n            pullDistance === 0 && 'pointer-events-none opacity-0',\n          )}\n        >\n          {statusText ? (\n            <span className=\"inline-flex items-center gap-2 py-2\">\n              {state === 'refreshing' ? (\n                <Loader2\n                  className={cn('size-4 shrink-0 text-v-accent-text', !reducedMotion && 'animate-spin')}\n                  aria-hidden=\"true\"\n                />\n              ) : (\n                <ArrowDown\n                  aria-hidden=\"true\"\n                  style={\n                    reducedMotion\n                      ? undefined\n                      : {\n                          transform:\n                            state === 'ready'\n                              ? 'rotate(180deg)'\n                              : `rotate(${Math.round(progress * 180)}deg)`,\n                        }\n                  }\n                  className={cn(\n                    'size-4 shrink-0 text-v-fg-subtle',\n                    !reducedMotion && 'transition-transform duration-150',\n                  )}\n                />\n              )}\n              <span>{statusText}</span>\n            </span>\n          ) : null}\n        </div>\n\n        <div data-slot=\"pull-to-refresh-content\" className=\"w-full min-w-0\">\n          {children}\n        </div>\n      </div>\n    )\n  },\n)\nPullToRefresh.displayName = 'PullToRefresh'\n\nexport { PullToRefresh }\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "pull-to-refresh",
+    "legacySlug": "vela-pull-to-refresh",
+    "aliases": [
+      "vela-pull-to-refresh"
+    ],
+    "version": "2.0.2",
+    "sha256": "f00558b02369d251",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/feedback/pull-to-refresh.tsx",
+    "importPath": "@/components/vela/ui/pull-to-refresh",
+    "exports": [
+      "PullToRefresh",
+      "PullToRefreshLabels",
+      "PullToRefreshProps",
+      "PullToRefreshState"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "PullToRefreshLabels",
+    "aliasedFrom": "vela-pull-to-refresh"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toolbar",
+  "type": "registry:ui",
+  "title": "Toolbar",
+  "description": "Standalone @vela/ui module (ui/src/ui/panels/toolbar.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/toolbar",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/toolbar.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/toolbar.tsx",
+      "content": "// @vela-source: toolbar @2.0.2 sha256:d5d851165d487a2d\nimport type { HTMLAttributes, ReactNode } from 'react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {\n  start?: ReactNode\n  center?: ReactNode\n  end?: ReactNode\n  variant?: 'card' | 'subtle' | 'plain'\n  sticky?: boolean\n}\n\nexport function Toolbar({\n  start,\n  center,\n  end,\n  variant = 'card',\n  sticky = false,\n  className,\n  children,\n  ...props\n}: ToolbarProps) {\n  return (\n    <div\n      role=\"toolbar\"\n      data-slot=\"toolbar\"\n      className={cn(\n        'flex flex-wrap items-center justify-between gap-3 px-4 py-2.5',\n        variant === 'card' &&\n          'rounded-xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-gray-900',\n        variant === 'subtle' &&\n          'rounded-xl border border-gray-200/70 bg-gray-50/80 dark:border-gray-800 dark:bg-white/[0.03]',\n        variant === 'plain' && 'px-0',\n        sticky && 'sticky top-0 z-20 backdrop-blur-xs',\n        className,\n      )}\n      {...props}\n    >\n      {children ? (\n        children\n      ) : (\n        <>\n          <div className=\"flex flex-wrap items-center gap-2\">{start}</div>\n          {center ? <div className=\"flex flex-wrap items-center gap-2\">{center}</div> : null}\n          <div className=\"flex flex-wrap items-center gap-2\">{end}</div>\n        </>\n      )}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "toolbar",
+    "legacySlug": "vela-toolbar",
+    "aliases": [
+      "vela-toolbar"
+    ],
+    "version": "2.0.2",
+    "sha256": "d5d851165d487a2d",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/panels/toolbar.tsx",
+    "importPath": "@/components/vela/ui/toolbar",
+    "exports": [
+      "Toolbar",
+      "ToolbarProps"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-toolbar"
+  }
+}

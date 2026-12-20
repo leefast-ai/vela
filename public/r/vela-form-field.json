@@ -1,0 +1,77 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-field",
+  "type": "registry:ui",
+  "title": "Form Field",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/form-field.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/form-field",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/form-context.json",
+    "https://vela.leefast.com/r/spinner.json",
+    "https://vela.leefast.com/r/tooltip.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-error-400": "#f97066",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-success-400": "#32d583",
+      "color-success-600": "#039855",
+      "color-warning-400": "#fdb022",
+      "color-warning-600": "#dc6803"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/form-field.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/form-field.tsx",
+      "content": "// @vela-source: form-field @2.0.2 sha256:cb85774d57bdc436\n'use client';\n\nimport {\n  Fragment,\n  cloneElement,\n  isValidElement,\n  useId,\n  type ReactNode,\n  type AriaAttributes,\n} from 'react'\nimport { CircleHelp } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { labelWidthClass, useFormContext } from '@/components/vela/ui/form-context'\nimport { Spinner } from '@/components/vela/ui/spinner'\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from '@/components/vela/ui/tooltip'\n\nexport interface FormFieldLabels {\n  validating: string\n  fieldHelp: string\n}\n\nexport const DEFAULT_FORM_FIELD_LABELS: FormFieldLabels = {\n  validating: \"Validating…\",\n  fieldHelp: \"Field help\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof FormFieldLabels>> = {\n  \"Validating…\": \"validating\",\n  \"Field help\": \"fieldHelp\",\n}\nfunction _useStandaloneLocale(labels?: Partial<FormFieldLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type FormFieldStatus = 'default' | 'error' | 'success' | 'warning' | 'validating'\nexport type FormFieldProps = {\n  label?: ReactNode\n  htmlFor?: string\n  required?: boolean\n  helper?: ReactNode\n  tooltip?: ReactNode\n  helpTooltip?: ReactNode\n  actions?: ReactNode\n  hideLabel?: boolean\n  error?: ReactNode\n  success?: ReactNode\n  warning?: ReactNode\n  status?: FormFieldStatus\n  loading?: boolean\n  disabled?: boolean\n  readOnly?: boolean\n  /** 紧凑模式：无错误消息时不预留空行占位，适合抽屉与高密度表单 */\n  compact?: boolean\n  /** 是否在无消息时保留底部 min-h-5 对齐占位（默认 true 保持多列网格对齐；compact=true 时自动为 false） */\n  reserveMessageSpace?: boolean\n  className?: string\n  children: ReactNode\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<FormFieldLabels>\n}\n\ntype ControlProps = AriaAttributes & { id?: string; required?: boolean }\n\nexport function FormField({\n  label,\n  htmlFor,\n  required,\n  helper,\n  tooltip,\n  helpTooltip,\n  actions,\n  hideLabel = false,\n  error,\n  success,\n  warning,\n  status = 'default',\n  loading,\n  disabled,\n  readOnly,\n  compact = false,\n  reserveMessageSpace,\n  className,\n  children,\n labels, }: FormFieldProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const fallbackId = useId()\n  const control =\n    isValidElement<ControlProps>(children) &&\n    children.type !== Fragment &&\n    (typeof children.type !== 'string' ||\n      ['input', 'textarea', 'select', 'button'].includes(children.type))\n      ? children\n      : undefined\n  const id = htmlFor ?? control?.props.id ?? fallbackId\n  const { layout, labelWidth } = useFormContext()\n  const tone = error ? 'error' : warning ? 'warning' : success ? 'success' : status\n  const message = error || warning || success || (tone === 'validating' && select('校验中…', 'Validating…'))\n  const description =\n    [control?.props['aria-describedby'], helper && id + '-hint', message && id + '-message']\n      .filter(Boolean)\n      .join(' ') || undefined\n  const isRequired = required ?? control?.props.required\n  const horizontal = layout === 'horizontal'\n  const resolvedTooltip = tooltip ?? helpTooltip\n  const onlyHiddenLabel = Boolean(hideLabel && label && !helper && !actions && !resolvedTooltip)\n  const shouldReserveSpace = reserveMessageSpace ?? !compact\n\n  return (\n    <div\n      className={cn(\n        'grid gap-1',\n        horizontal && 'sm:grid-cols-[auto_minmax(0,1fr)]',\n        layout === 'inline' && 'inline-flex flex-col',\n        className,\n      )}\n      data-field-invalid={tone === 'error' || undefined}\n      data-disabled={disabled || undefined}\n      data-readonly={readOnly || undefined}\n      data-field-state={tone}\n    >\n      {(label || helper || resolvedTooltip || actions) && (\n        <div\n          className={cn(\n            'flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5',\n            horizontal && cn('sm:pt-2.5', labelWidthClass[labelWidth]),\n            onlyHiddenLabel && 'sr-only',\n          )}\n        >\n          <div className=\"flex flex-wrap items-center gap-x-2 gap-y-0.5\">\n            {label && (\n              <span className={cn('inline-flex items-center gap-1 text-sm leading-5', hideLabel && 'sr-only')}>\n                <label htmlFor={id} className=\"text-sm font-medium leading-5 text-gray-700 dark:text-gray-300\">\n                  {label}\n                </label>\n                {isRequired && (\n                  <span className=\"text-sm leading-none text-error-500\" aria-hidden=\"true\">\n                    *\n                  </span>\n                )}\n                {resolvedTooltip && (\n                  <TooltipProvider delayDuration={150}>\n                    <Tooltip>\n                      <TooltipTrigger asChild>\n                        <button\n                          type=\"button\"\n                          data-slot=\"form-field-help\"\n                          aria-label={select('字段帮助说明', 'Field help')}\n                          className=\"inline-flex size-4 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:text-brand-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:text-gray-500 dark:hover:text-brand-400\"\n                        >\n                          <CircleHelp className=\"size-3.5\" aria-hidden=\"true\" />\n                        </button>\n                      </TooltipTrigger>\n                      <TooltipContent side=\"top\" className=\"max-w-xs leading-relaxed font-normal\">\n                        {resolvedTooltip}\n                      </TooltipContent>\n                    </Tooltip>\n                  </TooltipProvider>\n                )}\n              </span>\n            )}\n            {helper && (\n              <span id={id + '-hint'} className=\"text-xs text-gray-500 dark:text-gray-400\">\n                {helper}\n              </span>\n            )}\n          </div>\n          {actions ? (\n            <div className=\"ml-auto flex shrink-0 items-center gap-1.5\" data-slot=\"form-field-actions\">\n              {actions}\n            </div>\n          ) : null}\n        </div>\n      )}\n      <div className={cn('relative', horizontal && 'sm:col-start-2')}>\n        {control\n          ? cloneElement(control, {\n              id,\n              'aria-required': isRequired || undefined,\n              'aria-invalid': tone === 'error' || control.props['aria-invalid'],\n              'aria-describedby': description,\n            })\n          : children}\n        {loading && <Spinner className=\"absolute right-3 top-3 size-5\" />}\n      </div>\n      {message || shouldReserveSpace ? (\n        <p\n          id={id + '-message'}\n          data-field-message=\"\"\n          role={message && tone === 'error' ? 'alert' : undefined}\n          aria-hidden={!message || undefined}\n          className={cn(\n            'text-xs leading-4',\n            shouldReserveSpace && 'min-h-5',\n            horizontal && 'sm:col-start-2',\n            tone === 'error' && 'text-error-600 dark:text-error-400',\n            tone === 'success' && 'text-success-600 dark:text-success-400',\n            tone === 'warning' && 'text-warning-600 dark:text-warning-400',\n            !message && 'invisible',\n          )}\n        >\n          {message || '\\u00a0'}\n        </p>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "form-field",
+    "legacySlug": "vela-form-field",
+    "aliases": [
+      "vela-form-field"
+    ],
+    "version": "2.0.2",
+    "sha256": "cb85774d57bdc436",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/form-field.tsx",
+    "importPath": "@/components/vela/ui/form-field",
+    "exports": [
+      "FormField",
+      "FormFieldLabels",
+      "FormFieldProps",
+      "FormFieldStatus"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "FormFieldLabels",
+    "aliasedFrom": "vela-form-field"
+  }
+}

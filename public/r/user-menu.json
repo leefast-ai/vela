@@ -1,0 +1,70 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "user-menu",
+  "type": "registry:ui",
+  "title": "User Menu",
+  "description": "Standalone @vela/ui module (ui/src/layouts/user-menu.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/user-menu",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/avatar.json",
+    "https://vela.leefast.com/r/dropdown-menu.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-100": "#dde9ff",
+      "color-brand-200": "#c2d6ff",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8",
+      "color-brand-900": "#262e89",
+      "color-error-300": "#fda29b",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-error-700": "#b42318"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/user-menu.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/user-menu.tsx",
+      "content": "// @vela-source: user-menu @2.0.2 sha256:cd33e7051aba0f0f\n'use client';\n\nimport {\n  ChevronDown,\n  KeyRound,\n  LogOut,\n  Settings2,\n  UserRound,\n  type LucideIcon,\n} from 'lucide-react'\nimport type { ReactNode } from 'react'\nimport { Avatar, AvatarFallback, AvatarImage } from '@/components/vela/ui/avatar'\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuSeparator,\n  DropdownMenuTrigger,\n} from '@/components/vela/ui/dropdown-menu'\n\nexport interface UserMenuLabels {\n  profile: string\n  accountSettings: string\n  changePassword: string\n  signOut: string\n}\n\nexport const DEFAULT_USER_MENU_LABELS: UserMenuLabels = {\n  profile: \"Profile\",\n  accountSettings: \"Account Settings\",\n  changePassword: \"Change Password\",\n  signOut: \"Sign Out\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof UserMenuLabels>> = {\n  \"Profile\": \"profile\",\n  \"Account Settings\": \"accountSettings\",\n  \"Change Password\": \"changePassword\",\n  \"Sign Out\": \"signOut\",\n}\nfunction _useStandaloneLocale(labels?: Partial<UserMenuLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type UserMenuAction = { label: string; icon: LucideIcon; onSelect: () => void }\nexport type UserMenuProps = {\n  name: string\n  avatarUrl?: string\n  email?: string\n  role?: string\n  onProfile?: () => void\n  onSettings?: () => void\n  /** 退出登录回调（与 onLogout 等价，保留向后兼容） */\n  onSignOut?: () => void\n  /** 退出登录回调（onSignOut 的标准别名） */\n  onLogout?: () => void\n  /** 内置“修改密码”菜单入口（带钥匙图标，推荐联动 ChangePasswordDrawer） */\n  onChangePassword?: () => void\n  items?: readonly UserMenuAction[]\n  children?: ReactNode\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<UserMenuLabels>\n}\n\n/**\n * 控制台右上角统一用户菜单。\n * 规范约束：触发按钮禁止再外包悬停 Tooltip，防止点击展开下拉时产生浮层冲突。\n */\nexport function UserMenu({\n  name,\n  avatarUrl,\n  email,\n  role,\n  onProfile,\n  onSettings,\n  onChangePassword,\n  onSignOut,\n  onLogout,\n  items = [],\n  children,\n labels, }: UserMenuProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const handleLogout = onSignOut ?? onLogout\n  const actions = [\n    { label: select('个人中心', 'Profile'), icon: UserRound, onSelect: onProfile },\n    { label: select('账户设置', 'Account Settings'), icon: Settings2, onSelect: onSettings },\n    { label: select('修改密码', 'Change Password'), icon: KeyRound, onSelect: onChangePassword },\n    ...items,\n  ].filter((item): item is UserMenuAction => Boolean(item.onSelect))\n\n  const avatar = (\n    <Avatar size=\"sm\">\n      {avatarUrl && <AvatarImage src={avatarUrl} alt=\"\" />}\n      <AvatarFallback className=\"bg-brand-100 font-semibold text-brand-700 dark:bg-brand-900 dark:text-brand-200\">\n        {name.slice(0, 1)}\n      </AvatarFallback>\n    </Avatar>\n  )\n\n  return (\n    <DropdownMenu>\n      <DropdownMenuTrigger asChild>\n        <button\n          type=\"button\"\n          data-slot=\"user-menu-trigger\"\n          aria-label={select(`${name}，用户菜单`, `${name}, user menu`)}\n          className=\"group inline-flex items-center gap-2 rounded-full px-1 py-0.5 text-left transition-colors hover:bg-gray-100/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:bg-white/[0.06]\"\n        >\n          {avatar}\n          <span className=\"hidden max-w-36 sm:flex sm:flex-col sm:leading-tight\">\n            <strong className=\"truncate text-xs font-semibold text-gray-800 dark:text-white/90\">\n              {name}\n            </strong>\n            {role ? (\n              <small className=\"truncate text-[11px] font-normal text-gray-500 dark:text-gray-400\">\n                {role}\n              </small>\n            ) : null}\n          </span>\n          <ChevronDown className=\"size-3.5 shrink-0 text-gray-400 transition-transform group-data-[state=open]:rotate-180 dark:text-gray-500\" />\n        </button>\n      </DropdownMenuTrigger>\n      <DropdownMenuContent\n        onCloseAutoFocus={(event) => {\n          if (document.querySelector('[role=\"dialog\"][data-state=\"open\"]')) event.preventDefault()\n        }}\n        align=\"end\"\n        sideOffset={8}\n        collisionPadding={8}\n        className=\"w-60 max-w-[calc(100vw-1rem)] p-1.5\"\n      >\n        <div className=\"flex items-center gap-2.5 px-2.5 py-2\">\n          {avatar}\n          <div className=\"min-w-0 flex-1\">\n            <div className=\"flex items-center gap-1.5\">\n              <p className=\"truncate text-sm font-semibold text-gray-900 dark:text-white/95\">\n                {name}\n              </p>\n              {role && email ? (\n                <small className=\"shrink-0 rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-medium leading-3 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300\">\n                  {role}\n                </small>\n              ) : null}\n            </div>\n            {email || role ? (\n              <p className=\"truncate text-xs text-gray-500 dark:text-gray-400\">{email ?? role}</p>\n            ) : null}\n          </div>\n        </div>\n        <DropdownMenuSeparator className=\"mx-1\" />\n        {actions.map(({ icon: Icon, label, onSelect }) => (\n          <DropdownMenuItem key={label} onSelect={onSelect} className=\"gap-2.5 px-2.5 py-1.5\">\n            <Icon className=\"size-4 shrink-0 text-gray-500 dark:text-gray-400\" aria-hidden=\"true\" />\n            <span>{label}</span>\n          </DropdownMenuItem>\n        ))}\n        {children}\n        {handleLogout ? (\n          <>\n            {(actions.length > 0 || children) && <DropdownMenuSeparator className=\"mx-1\" />}\n            <DropdownMenuItem\n              className=\"gap-2.5 px-2.5 py-1.5 text-error-600 focus:bg-error-50 focus:text-error-700 dark:text-error-400 dark:focus:bg-error-500/10 dark:focus:text-error-300\"\n              onSelect={handleLogout}\n            >\n              <LogOut className=\"size-4 shrink-0\" aria-hidden=\"true\" />\n              <span>{select('退出登录', 'Sign Out')}</span>\n            </DropdownMenuItem>\n          </>\n        ) : null}\n      </DropdownMenuContent>\n    </DropdownMenu>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "user-menu",
+    "legacySlug": "vela-user-menu",
+    "aliases": [
+      "vela-user-menu"
+    ],
+    "version": "2.0.2",
+    "sha256": "cd33e7051aba0f0f",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/layouts/user-menu.tsx",
+    "importPath": "@/components/vela/ui/user-menu",
+    "exports": [
+      "UserMenu",
+      "UserMenuAction",
+      "UserMenuLabels",
+      "UserMenuProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "UserMenuLabels"
+  }
+}

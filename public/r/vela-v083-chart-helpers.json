@@ -1,0 +1,63 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "v083-chart-helpers",
+  "type": "registry:lib",
+  "title": "V083 Chart Helpers",
+  "description": "Standalone @vela/charts module (charts/src/v083-chart-helpers.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/charts-theme.json"
+  ],
+  "cssVars": {
+    "light": {
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)"
+    },
+    "dark": {
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/v083-chart-helpers.ts",
+      "type": "registry:lib",
+      "target": "src/components/vela/charts/v083-chart-helpers.ts",
+      "content": "// @vela-source: v083-chart-helpers @2.0.2 sha256:373bdd1d0707dd12\n'use client';\n\nimport { useEffect, useLayoutEffect } from 'react'\n\nexport const useIsomorphicLayoutEffect =\n  typeof window !== 'undefined' ? useLayoutEffect : useEffect\n\nexport interface Point2D {\n  x: number\n  y: number\n}\n\n/**\n * Monotone cubic Bezier path builder (Fritsch-Carlson) for smooth, overshoot-free chart curves.\n */\nexport function buildSmoothBezierPath(points: readonly Point2D[]): string {\n  if (points.length === 0) return ''\n  if (points.length === 1) return `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`\n  if (points.length === 2) {\n    return `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)} L ${points[1].x.toFixed(2)} ${points[1].y.toFixed(2)}`\n  }\n\n  const n = points.length\n  const dx: number[] = []\n  const dy: number[] = []\n  const slopes: number[] = []\n\n  for (let i = 0; i < n - 1; i += 1) {\n    const dxi = points[i + 1].x - points[i].x\n    const dyi = points[i + 1].y - points[i].y\n    dx.push(dxi)\n    dy.push(dyi)\n    slopes.push(dxi === 0 ? 0 : dyi / dxi)\n  }\n\n  const tangents: number[] = new Array(n).fill(0)\n  tangents[0] = slopes[0]\n  tangents[n - 1] = slopes[n - 2]\n\n  for (let i = 1; i < n - 1; i += 1) {\n    if (slopes[i - 1] * slopes[i] <= 0) {\n      tangents[i] = 0\n    } else {\n      tangents[i] = (slopes[i - 1] + slopes[i]) / 2\n    }\n  }\n\n  for (let i = 0; i < n - 1; i += 1) {\n    if (slopes[i] === 0) {\n      tangents[i] = 0\n      tangents[i + 1] = 0\n    } else {\n      const a = tangents[i] / slopes[i]\n      const b = tangents[i + 1] / slopes[i]\n      const h = Math.hypot(a, b)\n      if (h > 3) {\n        const t = 3 / h\n        tangents[i] = t * a * slopes[i]\n        tangents[i + 1] = t * b * slopes[i]\n      }\n    }\n  }\n\n  const parts: string[] = [`M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`]\n  for (let i = 0; i < n - 1; i += 1) {\n    const step = dx[i] / 3\n    const c1x = points[i].x + step\n    const c1y = points[i].y + tangents[i] * step\n    const c2x = points[i + 1].x - step\n    const c2y = points[i + 1].y - tangents[i + 1] * step\n    parts.push(\n      `C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${points[i + 1].x.toFixed(2)} ${points[i + 1].y.toFixed(2)}`,\n    )\n  }\n\n  return parts.join(' ')\n}\n\nexport function buildSmoothAreaPath(points: readonly Point2D[], baselineY: number): string {\n  if (points.length === 0) return ''\n  const line = buildSmoothBezierPath(points)\n  const first = points[0]\n  const last = points[points.length - 1]\n  return `${line} L ${last.x.toFixed(2)} ${baselineY.toFixed(2)} L ${first.x.toFixed(2)} ${baselineY.toFixed(2)} Z`\n}\n\nexport function getOpticalPopoverShadow(isDark: boolean): string {\n  return isDark\n    ? 'var(--vela-shadow-card, 0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.45))'\n    : 'var(--vela-shadow-card, 0 0 0 1px rgb(0 0 0 / 0.11), 0 4px 12px rgb(0 0 0 / 0.06), 0 12px 24px rgb(0 0 0 / 0.05))'\n}\n\nexport function getOpticalNeutralTokens(isDark: boolean) {\n  return {\n    fg: isDark ? '#ededed' : '#18181b',\n    muted: isDark ? '#a1a1aa' : '#535358',\n    subtle: isDark ? '#71717a' : '#71717a',\n    grid: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(24, 24, 27, 0.07)',\n    gridStrong: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(24, 24, 27, 0.14)',\n    surface: isDark ? '#1c1c1e' : '#ffffff',\n    surfaceSubtle: isDark ? '#262629' : '#f4f4f5',\n    border: isDark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(24, 24, 27, 0.09)',\n    emerald: isDark ? '#34d399' : '#10b981',\n    rose: isDark ? '#fb7185' : '#f43f5e',\n    amber: isDark ? '#fbbf24' : '#f59e0b',\n    sky: isDark ? '#38bdf8' : '#0284c7',\n    indigo: isDark ? '#818cf8' : '#4f46e5',\n    violet: isDark ? '#a78bfa' : '#7c3aed',\n  }\n}\n\nexport function sanitizeSvgId(raw: string): string {\n  return raw.replace(/[^a-zA-Z0-9_-]/g, '')\n}\n\nexport function formatCompactNumber(value: number): string {\n  const abs = Math.abs(value)\n  if (abs >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(2)}B`\n  if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`\n  if (abs >= 1_000) return `${(value / 1_000).toFixed(1)}K`\n  return Number.isInteger(value) ? String(value) : value.toFixed(1)\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "v083-chart-helpers",
+    "legacySlug": "vela-v083-chart-helpers",
+    "aliases": [
+      "vela-v083-chart-helpers"
+    ],
+    "version": "2.0.2",
+    "sha256": "373bdd1d0707dd12",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/v083-chart-helpers.ts",
+    "importPath": "@/components/vela/charts/v083-chart-helpers",
+    "exports": [
+      "Point2D",
+      "buildSmoothAreaPath",
+      "buildSmoothBezierPath",
+      "formatCompactNumber",
+      "getOpticalNeutralTokens",
+      "getOpticalPopoverShadow",
+      "sanitizeSvgId",
+      "useIsomorphicLayoutEffect"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-v083-chart-helpers"
+  }
+}

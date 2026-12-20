@@ -1,0 +1,119 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "conversation-sidebar",
+  "type": "registry:component",
+  "title": "Conversation Sidebar",
+  "description": "Standalone @vela/ai module (ai/src/chat/conversation-sidebar.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/conversation-sidebar",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "color-brand-100": "#dde9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/conversation-sidebar.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/conversation-sidebar.tsx",
+      "content": "// @vela-source: conversation-sidebar @2.0.2 sha256:b7d6550acae4dadf\n'use client';\n\nimport { useMemo, useState, type ReactNode } from 'react'\nimport {\n  Check,\n  MessageSquare,\n  Pencil,\n  Pin,\n  Plus,\n  Search,\n  Trash2,\n  X,\n} from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Button } from '@/components/vela/ui/button'\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface ConversationSidebarLabels {\n  searchPlaceholder: string\n  newLabel: string\n  emptyLabel: string\n  conversationHistorySidebar: string\n  clearSearch: string\n  conversationGroups: string\n  renameConversationTitle: string\n  confirmRename: string\n  cancelRename: string\n  unreadUpdates: string\n}\n\nexport const DEFAULT_CONVERSATION_SIDEBAR_LABELS: ConversationSidebarLabels = {\n  searchPlaceholder: \"Search conversations…\",\n  newLabel: \"New chat\",\n  emptyLabel: \"No matching conversations\",\n  conversationHistorySidebar: \"Conversation history sidebar\",\n  clearSearch: \"Clear search\",\n  conversationGroups: \"Conversation groups\",\n  renameConversationTitle: \"Rename conversation title\",\n  confirmRename: \"Confirm rename\",\n  cancelRename: \"Cancel rename\",\n  unreadUpdates: \"Unread updates\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ConversationSidebarLabels>> = {\n  \"Search conversations…\": \"searchPlaceholder\",\n  \"New chat\": \"newLabel\",\n  \"No matching conversations\": \"emptyLabel\",\n  \"Conversation history sidebar\": \"conversationHistorySidebar\",\n  \"Clear search\": \"clearSearch\",\n  \"Conversation groups\": \"conversationGroups\",\n  \"Rename conversation title\": \"renameConversationTitle\",\n  \"Confirm rename\": \"confirmRename\",\n  \"Cancel rename\": \"cancelRename\",\n  \"Unread updates\": \"unreadUpdates\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ConversationSidebarLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type ConversationGroupKey = 'pinned' | 'today' | 'week' | 'older'\n\nexport interface ConversationItem {\n  id: string\n  title: string\n  updatedAt?: string\n  group?: ConversationGroupKey\n  pinned?: boolean\n  preview?: string\n  model?: string\n  unread?: boolean\n}\n\nexport interface ConversationSidebarProps {\n  /** 会话列表 */\n  conversations: readonly ConversationItem[]\n  /** 当前高亮会话 ID */\n  activeId?: string\n  /** 切换会话回调 */\n  onSelect?: (id: string) => void\n  /** 新建会话回调 */\n  onNew?: () => void\n  /** 重命名会话回调 */\n  onRename?: (id: string, nextTitle: string) => void\n  /** 删除会话回调 */\n  onDelete?: (id: string) => void\n  /** 置顶切换回调 */\n  onTogglePin?: (id: string) => void\n  searchPlaceholder?: string\n  newLabel?: string\n  emptyLabel?: string\n  headerSlot?: ReactNode\n  footerSlot?: ReactNode\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ConversationSidebarLabels>\n}\n\nconst GROUP_ORDER: readonly { key: ConversationGroupKey; zh: string; en: string }[] = [\n  { key: 'pinned', zh: '置顶', en: 'Pinned' },\n  { key: 'today', zh: '今天', en: 'Today' },\n  { key: 'week', zh: '近 7 天', en: 'Last 7 days' },\n  { key: 'older', zh: '更早', en: 'Older' },\n]\n\nexport function ConversationSidebar({\n  conversations,\n  activeId,\n  onSelect,\n  onNew,\n  onRename,\n  onDelete,\n  onTogglePin,\n  searchPlaceholder,\n  newLabel,\n  emptyLabel,\n  headerSlot,\n  footerSlot,\n  className,\n labels, }: ConversationSidebarProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { isEn, text } = _useStandaloneLocale(labels)\n  const resolvedSearchPlaceholder = searchPlaceholder ?? text('搜索历史会话…', 'Search conversations…')\n  const resolvedNewLabel = newLabel ?? text('新建会话', 'New chat')\n  const resolvedEmptyLabel = emptyLabel ?? text('暂无匹配的会话', 'No matching conversations')\n  const [query, setQuery] = useState('')\n  const [editingId, setEditingId] = useState<string | null>(null)\n  const [draftTitle, setDraftTitle] = useState('')\n\n  const grouped = useMemo(() => {\n    const q = query.trim().toLowerCase()\n    const filtered = q\n      ? conversations.filter(\n          (item) =>\n            item.title.toLowerCase().includes(q) ||\n            (item.preview?.toLowerCase().includes(q) ?? false) ||\n            (item.model?.toLowerCase().includes(q) ?? false),\n        )\n      : conversations\n\n    const buckets: Record<ConversationGroupKey, ConversationItem[]> = {\n      pinned: [],\n      today: [],\n      week: [],\n      older: [],\n    }\n\n    for (const item of filtered) {\n      const key: ConversationGroupKey = item.pinned ? 'pinned' : (item.group ?? 'today')\n      buckets[key].push(item)\n    }\n\n    return GROUP_ORDER.map((group) => ({\n      ...group,\n      items: buckets[group.key],\n    })).filter((g) => g.items.length > 0)\n  }, [conversations, query])\n\n  const startRename = (item: ConversationItem) => {\n    setEditingId(item.id)\n    setDraftTitle(item.title)\n  }\n\n  const commitRename = () => {\n    if (!editingId) return\n    const next = draftTitle.trim()\n    if (next) onRename?.(editingId, next)\n    setEditingId(null)\n    setDraftTitle('')\n  }\n\n  const cancelRename = () => {\n    setEditingId(null)\n    setDraftTitle('')\n  }\n\n  return (\n    <motion.aside\n      data-slot=\"conversation-sidebar\"\n      aria-label={text('历史会话侧栏', 'Conversation history sidebar')}\n      className={cn(\n        'flex h-full w-full flex-col overflow-hidden rounded-2xl border border-v-border-hairline bg-v-surface shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n        className,\n      )}\n    \n      initial={reducedMotion ? false : { opacity: 0.96, y: 4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n    >\n      <div className=\"space-y-2.5 border-b border-v-border-hairline p-3\">\n        {headerSlot}\n        {onNew ? (\n          <Button\n            type=\"button\"\n            variant=\"primary\"\n            size=\"xs\"\n            onClick={onNew}\n            className=\"h-9 w-full justify-center gap-1.5 rounded-xl text-xs font-semibold\"\n          >\n            <Plus className=\"size-4\" aria-hidden=\"true\" />\n            <span>{resolvedNewLabel}</span>\n          </Button>\n        ) : null}\n\n        <div className=\"relative\">\n          <Search\n            className=\"pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-v-fg-subtle\"\n            aria-hidden=\"true\"\n          />\n          <input\n            type=\"search\"\n            value={query}\n            onChange={(e) => setQuery(e.target.value)}\n            placeholder={resolvedSearchPlaceholder}\n            aria-label={resolvedSearchPlaceholder}\n            className=\"h-8 w-full rounded-lg border border-v-border-hairline bg-v-subtle pr-7 pl-8 text-xs text-v-fg placeholder:text-v-fg-subtle focus:border-brand-400 focus:bg-v-surface focus:outline-hidden focus:ring-2 focus:ring-brand-500/15 \"\n          />\n          {query ? (\n            <button\n              type=\"button\"\n              aria-label={text('清空搜索', 'Clear search')}\n              onClick={() => setQuery('')}\n              className=\"absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-v-fg-subtle hover:text-v-fg\"\n            >\n              <X className=\"size-3\" aria-hidden=\"true\" />\n            </button>\n          ) : null}\n        </div>\n      </div>\n\n      <nav\n        aria-label={text('会话分组列表', 'Conversation groups')}\n        className=\"flex-1 space-y-4 overflow-y-auto p-2.5 custom-scrollbar\"\n      >\n        {grouped.length === 0 ? (\n          <div className=\"px-3 py-8 text-center text-xs text-v-fg-subtle\">\n            {resolvedEmptyLabel}\n          </div>\n        ) : (\n          grouped.map((group) => (\n            <div key={group.key} data-slot=\"conversation-group\" data-group={group.key}>\n              <div className=\"mb-1 flex items-center justify-between px-2 text-[11px] font-semibold tracking-wide text-v-fg-subtle\">\n                <span>{isEn ? group.en : group.zh}</span>\n                <span>{group.items.length}</span>\n              </div>\n\n              <ul className=\"space-y-0.5\">\n                {group.items.map((item) => {\n                  const isActive = item.id === activeId\n                  const isEditing = editingId === item.id\n\n                  return (\n                    <li key={item.id}>\n                      {isEditing ? (\n                        <div className=\"flex items-center gap-1 rounded-xl border border-v-accent/45 bg-v-accent-soft px-2 py-1.5\">\n                          <input\n                            type=\"text\"\n                            autoFocus\n                            value={draftTitle}\n                            aria-label={text('重命名会话标题', 'Rename conversation title')}\n                            onChange={(e) => setDraftTitle(e.target.value)}\n                            onKeyDown={(e) => {\n                              if (e.key === 'Enter') commitRename()\n                              if (e.key === 'Escape') cancelRename()\n                            }}\n                            className=\"h-6 min-w-0 flex-1 bg-transparent text-xs font-medium text-v-fg focus:outline-hidden\"\n                          />\n                          <button\n                            type=\"button\"\n                            aria-label={text('确认重命名', 'Confirm rename')}\n                            onClick={commitRename}\n                            className=\"rounded p-1 text-v-accent-text hover:bg-brand-100 dark:hover:bg-brand-500/20\"\n                          >\n                            <Check className=\"size-3.5\" aria-hidden=\"true\" />\n                          </button>\n                          <button\n                            type=\"button\"\n                            aria-label={text('取消重命名', 'Cancel rename')}\n                            onClick={cancelRename}\n                            className=\"rounded p-1 text-v-fg-subtle hover:text-v-fg-muted hover:bg-v-hover-tint\"\n                          >\n                            <X className=\"size-3.5\" aria-hidden=\"true\" />\n                          </button>\n                        </div>\n                      ) : (\n                        <div\n                          data-active={isActive ? 'true' : 'false'}\n                          className={cn(\n                            'group relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors motion-reduce:transition-none',\n                            isActive\n                              ? 'bg-v-accent-soft text-v-accent-text'\n                              : 'text-v-fg-muted hover:bg-v-hover-tint',\n                          )}\n                        >\n                          {isActive ? (\n                            <span\n                              aria-hidden=\"true\"\n                              className=\"absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-v-accent\"\n                            />\n                          ) : null}\n\n                          <button\n                            type=\"button\"\n                            onClick={() => onSelect?.(item.id)}\n                            aria-current={isActive ? 'page' : undefined}\n                            className=\"flex min-w-0 flex-1 items-start gap-2 text-left\"\n                          >\n                            <MessageSquare\n                              className={cn(\n                                'mt-0.5 size-3.5 shrink-0',\n                                isActive\n                                  ? 'text-v-accent-text'\n                                  : 'text-v-fg-subtle',\n                              )}\n                              aria-hidden=\"true\"\n                            />\n                            <span className=\"min-w-0 flex-1\">\n                              <span className=\"flex items-center gap-1.5\">\n                                <span className=\"truncate font-medium\">{item.title}</span>\n                                {item.unread ? (\n                                  <span\n                                    aria-label={text('有未读更新', 'Unread updates')}\n                                    className=\"size-1.5 shrink-0 rounded-full bg-v-accent\"\n                                  />\n                                ) : null}\n                              </span>\n                              {item.preview || item.updatedAt ? (\n                                <span className=\"mt-0.5 flex items-center justify-between gap-2 text-[11px] text-v-fg-subtle\">\n                                  <span className=\"truncate\">{item.preview ?? ''}</span>\n                                  {item.updatedAt ? (\n                                    <span className=\"shrink-0\">{item.updatedAt}</span>\n                                  ) : null}\n                                </span>\n                              ) : null}\n                            </span>\n                          </button>\n\n                          {onTogglePin || onRename || onDelete ? (\n                            <div className=\"flex shrink-0 items-center gap-0.5 opacity-80 transition-opacity group-hover:opacity-100\">\n                              {onTogglePin ? (\n                                <button\n                                  type=\"button\"\n                                  aria-label={\n                                    item.pinned\n                                      ? isEn\n                                        ? `Unpin ${item.title}`\n                                        : `取消置顶 ${item.title}`\n                                      : isEn\n                                        ? `Pin ${item.title}`\n                                        : `置顶 ${item.title}`\n                                  }\n                                  onClick={() => onTogglePin(item.id)}\n                                  className=\"rounded p-1 text-v-fg-subtle hover:text-v-fg hover:bg-v-hover-tint\"\n                                >\n                                  <Pin className=\"size-3\" aria-hidden=\"true\" />\n                                </button>\n                              ) : null}\n                              {onRename ? (\n                                <button\n                                  type=\"button\"\n                                  aria-label={\n                                    isEn ? `Rename ${item.title}` : `重命名 ${item.title}`\n                                  }\n                                  onClick={() => startRename(item)}\n                                  className=\"rounded p-1 text-v-fg-subtle hover:text-v-fg hover:bg-v-hover-tint\"\n                                >\n                                  <Pencil className=\"size-3\" aria-hidden=\"true\" />\n                                </button>\n                              ) : null}\n                              {onDelete ? (\n                                <button\n                                  type=\"button\"\n                                  aria-label={isEn ? `Delete ${item.title}` : `删除 ${item.title}`}\n                                  onClick={() => onDelete(item.id)}\n                                  className=\"rounded p-1 text-v-fg-subtle hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/15 dark:hover:text-error-400\"\n                                >\n                                  <Trash2 className=\"size-3\" aria-hidden=\"true\" />\n                                </button>\n                              ) : null}\n                            </div>\n                          ) : null}\n                        </div>\n                      )}\n                    </li>\n                  )\n                })}\n              </ul>\n            </div>\n          ))\n        )}\n      </nav>\n\n      {footerSlot ? (\n        <div className=\"border-t border-v-border-hairline p-3 text-xs text-v-fg-muted\">\n          {footerSlot}\n        </div>\n      ) : null}\n    </motion.aside>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "conversation-sidebar",
+    "legacySlug": "vela-conversation-sidebar",
+    "aliases": [
+      "vela-conversation-sidebar"
+    ],
+    "version": "2.0.2",
+    "sha256": "b7d6550acae4dadf",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/conversation-sidebar.tsx",
+    "importPath": "@/components/vela/ai/conversation-sidebar",
+    "exports": [
+      "ConversationGroupKey",
+      "ConversationItem",
+      "ConversationSidebar",
+      "ConversationSidebarLabels",
+      "ConversationSidebarProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ConversationSidebarLabels",
+    "aliasedFrom": "vela-conversation-sidebar"
+  }
+}

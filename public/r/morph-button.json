@@ -1,0 +1,91 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "morph-button",
+  "type": "registry:ui",
+  "title": "Morph Button",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/morph-button.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/morph-button",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/drawn-check.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-100": "#dde9ff",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-error-700": "#b42318",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    },
+    "light": {
+      "vela-fg": "#18181b",
+      "vela-hover-tint": "color-mix(in srgb, var(--vela-fg) 4%, var(--vela-surface))",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-fg": "#ededed",
+      "vela-hover-tint": "color-mix(in srgb, var(--vela-fg) 6%, var(--vela-surface))",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/morph-button.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/morph-button.tsx",
+      "content": "// @vela-source: morph-button @2.0.2 sha256:01554ceacb4e9d37\n'use client';\n\nimport * as React from 'react'\nimport { Loader2, X, type LucideIcon } from 'lucide-react'\nimport { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { DrawnCheck } from '@/lib/vela/drawn-check'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface MorphButtonLabels {\n  morphLoading: string\n  morphSuccess: string\n  morphError: string\n}\n\nexport const DEFAULT_MORPH_BUTTON_LABELS: MorphButtonLabels = {\n  morphLoading: \"Working…\",\n  morphSuccess: \"Done\",\n  morphError: \"Failed\",\n}\nfunction _useStandaloneLocale(labels?: Partial<MorphButtonLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    actions: {\n      morphLoading: labels?.morphLoading ?? \"Working…\",\n      morphSuccess: labels?.morphSuccess ?? \"Done\",\n      morphError: labels?.morphError ?? \"Failed\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\n\nexport type MorphButtonStatus = 'idle' | 'loading' | 'success' | 'error'\nexport type MorphButtonVariant = 'primary' | 'outline' | 'subtle' | 'danger' | 'ink'\nexport type MorphButtonSize = 'xs' | 'sm' | 'md'\n\nexport interface MorphButtonProps\n  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {\n  /** 常态文案 */\n  children: React.ReactNode\n  /** 受控状态（不传时由 onClick 返回值或 Promise 自动驱动） */\n  status?: MorphButtonStatus\n  /** 非受控初始状态 */\n  defaultStatus?: MorphButtonStatus\n  /** 状态切换回调 */\n  onStatusChange?: (status: MorphButtonStatus) => void\n  /** 点击回调：支持同步或异步 Promise，自动驱动 loading -> success / error */\n  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | Promise<unknown>\n  /** 处理中展示文案 */\n  loadingLabel?: React.ReactNode\n  /** 成功态展示文案 */\n  successLabel?: React.ReactNode\n  /** 失败态展示文案 */\n  errorLabel?: React.ReactNode\n  /** 成功/失败后自动回弹到常态的延迟毫秒数（默认 1800ms，设为 0 或 autoReset=false 禁用） */\n  resetDelayMs?: number\n  /** 非受控模式下是否自动回弹至 idle（默认 true） */\n  autoReset?: boolean\n  /** 按钮视觉变体（默认 `'primary'`，新增 `'ink'` 高级墨黑/纯白变体） */\n  variant?: MorphButtonVariant\n  /** 按钮尺寸（默认 `'md'`） */\n  size?: MorphButtonSize\n  /** 常态前置图标 */\n  icon?: LucideIcon\n  /** 画廊悬停微剧本自动演示开关（默认 false） */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<MorphButtonLabels>\n}\n\nconst VARIANT_CLASSES: Record<MorphButtonVariant, string> = {\n  primary:\n    'bg-brand-600 text-white shadow-theme-xs hover:bg-brand-700 focus-visible:ring-brand-500/25 dark:bg-brand-500 dark:hover:bg-brand-400',\n  outline:\n    'bg-[var(--vela-surface,#ffffff)] text-[var(--vela-fg,#18181b)] shadow-[var(--vela-shadow-card)] hover:bg-[var(--vela-hover-tint,#f4f4f5)] focus-visible:ring-brand-500/20',\n  subtle:\n    'bg-brand-50 text-brand-700 hover:bg-brand-100 focus-visible:ring-brand-500/20 dark:bg-brand-500/15 dark:text-brand-300 dark:hover:bg-brand-500/25',\n  danger:\n    'bg-error-600 text-white shadow-theme-xs hover:bg-error-700 focus-visible:ring-error-500/25 dark:bg-error-600 dark:hover:bg-error-500',\n  ink:\n    'bg-zinc-900 text-white shadow-[var(--vela-shadow-card)] hover:bg-zinc-800 focus-visible:ring-zinc-900/25 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-white dark:focus-visible:ring-white/30',\n}\n\nconst SIZE_CLASSES: Record<MorphButtonSize, string> = {\n  xs: 'h-8 px-3 text-xs [&_svg]:size-3.5',\n  sm: 'h-9 px-3.5 text-sm [&_svg]:size-4',\n  md: 'h-10 px-4 text-sm [&_svg]:size-4',\n}\n\n/**\n * 物理变形状态按钮：基于 `motion.button layout` 与 `AnimatePresence mode=\"popLayout\"`\n * 实现真实物理宽度收缩/扩张变形，文案向上滚出、新状态从下方弹入，\n * 成功态以 `<DrawnCheck />` 逐笔绘出绿色勾选并带轻盈弹簧回弹。\n */\nexport const MorphButton = React.forwardRef<HTMLButtonElement, MorphButtonProps>(\n  (\n    {\n      children,\n      status: controlledStatus,\n      defaultStatus = 'idle',\n      onStatusChange,\n      onClick,\n      loadingLabel,\n      successLabel,\n      errorLabel,\n      resetDelayMs = 1800,\n      autoReset = true,\n      variant = 'primary',\n      size = 'md',\n      icon: Icon,\n      playing = false,\n      disabled = false,\n      type = 'button',\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { messages } = _useStandaloneLocale(labels)\n    const resolvedLoadingLabel = loadingLabel ?? messages.actions.morphLoading\n    const resolvedSuccessLabel = successLabel ?? messages.actions.morphSuccess\n    const resolvedErrorLabel = errorLabel ?? messages.actions.morphError\n    const reducedMotion = useReducedMotionSafe()\n    const [internalStatus, setInternalStatus] = React.useState<MorphButtonStatus>(defaultStatus)\n    const [demoStatus, setDemoStatus] = React.useState<MorphButtonStatus | null>(null)\n    const resetTimerRef = React.useRef<number | null>(null)\n    const demoTimersRef = React.useRef<number[]>([])\n    const mountedRef = React.useRef(true)\n\n    const isControlled = controlledStatus !== undefined\n    const status: MorphButtonStatus = isControlled\n      ? controlledStatus\n      : (demoStatus ?? internalStatus)\n\n    const clearResetTimer = React.useCallback(() => {\n      if (resetTimerRef.current !== null && typeof window !== 'undefined') {\n        window.clearTimeout(resetTimerRef.current)\n        resetTimerRef.current = null\n      }\n    }, [])\n\n    const clearDemoTimers = React.useCallback(() => {\n      if (typeof window !== 'undefined') {\n        for (const id of demoTimersRef.current) {\n          window.clearTimeout(id)\n        }\n      }\n      demoTimersRef.current = []\n    }, [])\n\n    React.useEffect(() => {\n      mountedRef.current = true\n      return () => {\n        mountedRef.current = false\n        clearResetTimer()\n        clearDemoTimers()\n      }\n    }, [clearResetTimer, clearDemoTimers])\n\n    // 画廊悬停微剧本：非受控且处于 idle 时优雅演示一次 idle -> loading -> success -> idle\n    React.useEffect(() => {\n      if (!playing) {\n        clearDemoTimers()\n        setDemoStatus(null)\n        return\n      }\n      if (isControlled || disabled || internalStatus !== 'idle' || typeof window === 'undefined') {\n        return\n      }\n\n      clearDemoTimers()\n      const t1 = window.setTimeout(() => {\n        if (mountedRef.current) setDemoStatus('loading')\n      }, 180)\n      const t2 = window.setTimeout(() => {\n        if (mountedRef.current) setDemoStatus('success')\n      }, 1050)\n      const t3 = window.setTimeout(() => {\n        if (mountedRef.current) setDemoStatus('idle')\n      }, 2350)\n      demoTimersRef.current = [t1, t2, t3]\n\n      return () => {\n        clearDemoTimers()\n      }\n    }, [playing, isControlled, disabled, internalStatus, clearDemoTimers])\n\n    const updateStatus = React.useCallback(\n      (next: MorphButtonStatus) => {\n        if (!mountedRef.current) return\n        if (!isControlled) {\n          setInternalStatus(next)\n        }\n        onStatusChange?.(next)\n      },\n      [isControlled, onStatusChange],\n    )\n\n    const scheduleReset = React.useCallback(() => {\n      if (isControlled || !autoReset || resetDelayMs <= 0 || typeof window === 'undefined') {\n        return\n      }\n      clearResetTimer()\n      resetTimerRef.current = window.setTimeout(() => {\n        resetTimerRef.current = null\n        updateStatus('idle')\n      }, resetDelayMs)\n    }, [autoReset, clearResetTimer, isControlled, resetDelayMs, updateStatus])\n\n    const handleClick: React.MouseEventHandler<HTMLButtonElement> = (event) => {\n      if (disabled || (status === 'loading' && demoStatus === null)) return\n      clearDemoTimers()\n      setDemoStatus(null)\n      clearResetTimer()\n\n      if (!onClick) return\n\n      let result: void | Promise<unknown>\n      try {\n        result = onClick(event)\n      } catch {\n        updateStatus('error')\n        scheduleReset()\n        return\n      }\n\n      if (result && typeof (result as Promise<unknown>).then === 'function') {\n        updateStatus('loading')\n        Promise.resolve(result).then(\n          () => {\n            updateStatus('success')\n            scheduleReset()\n          },\n          () => {\n            updateStatus('error')\n            scheduleReset()\n          },\n        )\n      } else if (!isControlled) {\n        updateStatus('success')\n        scheduleReset()\n      }\n    }\n\n    const statusToneClass =\n      status === 'success'\n        ? 'bg-emerald-600 text-white ring-0 shadow-[0_1px_2px_rgb(16_185_129/0.25)] hover:bg-emerald-600 dark:bg-emerald-500 dark:text-zinc-950'\n        : status === 'error'\n          ? 'bg-error-600 text-white ring-0 hover:bg-error-600 dark:bg-error-600 dark:text-white'\n          : VARIANT_CLASSES[variant]\n\n    const iconSize = size === 'xs' ? 14 : 16\n    const isRealLoading = status === 'loading' && demoStatus === null\n    const interactiveDisabled = disabled || isRealLoading\n\n    const renderSlotContent = (slot: MorphButtonStatus) => {\n      switch (slot) {\n        case 'loading':\n          return (\n            <>\n              <Loader2 className=\"animate-spin motion-reduce:animate-none\" aria-hidden=\"true\" />\n              <span>{resolvedLoadingLabel}</span>\n            </>\n          )\n        case 'success':\n          return (\n            <>\n              <motion.span\n                initial={reducedMotion ? false : { scale: 0.72 }}\n                animate={{ scale: 1 }}\n                transition={reducedMotion ? { duration: 0 } : VELA_SPRING.bouncy}\n                className=\"inline-flex items-center justify-center\"\n              >\n                <DrawnCheck size={iconSize} strokeWidth={2.5} />\n              </motion.span>\n              <span>{resolvedSuccessLabel}</span>\n            </>\n          )\n        case 'error':\n          return (\n            <>\n              <X aria-hidden=\"true\" />\n              <span>{resolvedErrorLabel}</span>\n            </>\n          )\n        default:\n          return (\n            <>\n              {Icon ? <Icon aria-hidden=\"true\" /> : null}\n              <span>{children}</span>\n            </>\n          )\n      }\n    }\n\n    const motionButtonProps = props as Omit<\n      HTMLMotionProps<'button'>,\n      'children' | 'onClick' | 'ref'\n    >\n\n    return (\n      <motion.button\n        ref={ref}\n        type={type}\n        layout={!reducedMotion}\n        disabled={interactiveDisabled}\n        data-slot=\"morph-button\"\n        data-status={status}\n        data-variant={variant}\n        data-playing={playing ? 'true' : 'false'}\n        aria-busy={status === 'loading' || undefined}\n        onClick={handleClick}\n        whileHover={interactiveDisabled || reducedMotion ? undefined : { y: -1 }}\n        whileTap={interactiveDisabled || reducedMotion ? undefined : { scale: 0.97 }}\n        transition={reducedMotion ? { duration: 0 } : VELA_SPRING.smooth}\n        className={cn(\n          'relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center overflow-hidden whitespace-nowrap rounded-full font-medium transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-55 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0',\n          SIZE_CLASSES[size],\n          statusToneClass,\n          className,\n        )}\n        {...motionButtonProps}\n      >\n        <span aria-live=\"polite\" className=\"relative inline-flex items-center justify-center\">\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.span\n              key={status}\n              data-morph-layer={status}\n              initial={\n                reducedMotion\n                  ? false\n                  : { y: 14, opacity: 0, filter: 'blur(2px)' }\n              }\n              animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}\n              exit={\n                reducedMotion\n                  ? { opacity: 0 }\n                  : { y: -14, opacity: 0, filter: 'blur(2px)' }\n              }\n              transition={\n                reducedMotion\n                  ? { duration: 0 }\n                  : {\n                      ...VELA_SPRING.snappy,\n                      filter: { type: 'tween', duration: 0.16, ease: 'easeOut' },\n                      opacity: { type: 'tween', duration: 0.14, ease: 'easeOut' },\n                    }\n              }\n              className=\"inline-flex items-center justify-center gap-1.5 will-change-transform\"\n            >\n              {renderSlotContent(status)}\n            </motion.span>\n          </AnimatePresence>\n        </span>\n      </motion.button>\n    )\n  },\n)\nMorphButton.displayName = 'MorphButton'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "morph-button",
+    "legacySlug": "vela-morph-button",
+    "aliases": [
+      "vela-morph-button"
+    ],
+    "version": "2.0.2",
+    "sha256": "01554ceacb4e9d37",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/morph-button.tsx",
+    "importPath": "@/components/vela/ui/morph-button",
+    "exports": [
+      "MorphButton",
+      "MorphButtonLabels",
+      "MorphButtonProps",
+      "MorphButtonSize",
+      "MorphButtonStatus",
+      "MorphButtonVariant"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "MorphButtonLabels"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "growth-theme",
+  "type": "registry:style",
+  "title": "Vela Growth Public Site Theme Presets",
+  "description": "5 public-facing Tailwind v4 CSS variable theme presets (indigo-studio, emerald-atlas, amber-craft, rose-pulse, slate-mono) with light & dark mode.",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "style",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/docs/theming",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/styles/vela-growth-themes.css",
+      "type": "registry:style",
+      "target": "src/styles/vela-growth-themes.css",
+      "content": "/* @vela-source: vela-growth-theme @2.0.2 sha256:bfacf1f9c27fefd2 */\n/* ============================================================================\n * Vela Growth — Public Site Tailwind v4 CSS Variables Theme Presets\n * Apply via `data-growth-theme=\"<preset-id>\"` on <html>, <body>, or <GrowthThemeScope>.\n * All presets support both light mode and `.dark` mode seamlessly.\n * ============================================================================ */\n\n:root {\n  --growth-radius-card: 0.875rem;\n  --growth-radius-control: 0.625rem;\n  --growth-surface: #ffffff;\n  --growth-surface-muted: #f8fafc;\n  --growth-accent: var(--color-brand-600, #3641f5);\n  --growth-accent-soft: var(--color-brand-50, #ecf3ff);\n  --growth-accent-foreground: #ffffff;\n}\n\n.dark {\n  --growth-surface: #0f172a;\n  --growth-surface-muted: #111827;\n  --growth-accent: var(--color-brand-400, #7592ff);\n  --growth-accent-soft: rgba(70, 95, 255, 0.14);\n}\n\n/* 1. Indigo Studio — Crisp SaaS & AI Tooling (Default) */\n[data-growth-theme=\"indigo-studio\"] {\n  --color-brand-25: #f2f7ff;\n  --color-brand-50: #ecf3ff;\n  --color-brand-100: #dde9ff;\n  --color-brand-200: #c2d6ff;\n  --color-brand-300: #9cb9ff;\n  --color-brand-400: #7592ff;\n  --color-brand-500: #465fff;\n  --color-brand-600: #3641f5;\n  --color-brand-700: #2a31d8;\n  --color-brand-800: #252dae;\n  --color-brand-900: #262e89;\n  --color-brand-950: #161950;\n  --color-primary: #465fff;\n  --color-ring: #465fff;\n  --growth-radius-card: 0.875rem;\n  --growth-radius-control: 0.625rem;\n  --growth-surface: #ffffff;\n  --growth-surface-muted: #f8faff;\n  --growth-accent: #3641f5;\n  --growth-accent-soft: #ecf3ff;\n  --growth-accent-foreground: #ffffff;\n}\n\n.dark [data-growth-theme=\"indigo-studio\"],\n[data-growth-theme=\"indigo-studio\"].dark {\n  --growth-surface: #0f172a;\n  --growth-surface-muted: #131c31;\n  --growth-accent: #7592ff;\n  --growth-accent-soft: rgba(70, 95, 255, 0.16);\n}\n\n/* 2. Emerald Atlas — Finance Calculators, Utilities & Eco Directories */\n[data-growth-theme=\"emerald-atlas\"] {\n  --color-brand-25: #f2fdf8;\n  --color-brand-50: #ecfdf5;\n  --color-brand-100: #d1fae5;\n  --color-brand-200: #a7f3d0;\n  --color-brand-300: #6ee7b7;\n  --color-brand-400: #34d399;\n  --color-brand-500: #047857;\n  --color-brand-600: #065f46;\n  --color-brand-700: #064e3b;\n  --color-brand-800: #065f46;\n  --color-brand-900: #064e3b;\n  --color-brand-950: #022c22;\n  --color-primary: #047857;\n  --color-ring: #047857;\n  --growth-radius-card: 0.75rem;\n  --growth-radius-control: 0.5rem;\n  --growth-surface: #ffffff;\n  --growth-surface-muted: #f4fbf8;\n  --growth-accent: #047857;\n  --growth-accent-soft: #ecfdf5;\n  --growth-accent-foreground: #ffffff;\n}\n\n.dark [data-growth-theme=\"emerald-atlas\"],\n[data-growth-theme=\"emerald-atlas\"].dark {\n  --growth-surface: #0b1615;\n  --growth-surface-muted: #10201e;\n  --growth-accent: #34d399;\n  --growth-accent-soft: rgba(16, 185, 129, 0.16);\n}\n\n/* 3. Amber Craft — Editorial Content, Guides & Creator Publications */\n[data-growth-theme=\"amber-craft\"] {\n  --color-brand-25: #fffcf5;\n  --color-brand-50: #fffbeb;\n  --color-brand-100: #fef3c7;\n  --color-brand-200: #fde68a;\n  --color-brand-300: #fcd34d;\n  --color-brand-400: #fbbf24;\n  --color-brand-500: #b45309;\n  --color-brand-600: #92400e;\n  --color-brand-700: #78350f;\n  --color-brand-800: #78350f;\n  --color-brand-900: #5c280b;\n  --color-brand-950: #451a03;\n  --color-primary: #b45309;\n  --color-ring: #b45309;\n  --growth-radius-card: 1rem;\n  --growth-radius-control: 0.75rem;\n  --growth-surface: #fffdf9;\n  --growth-surface-muted: #fdf8ee;\n  --growth-accent: #b45309;\n  --growth-accent-soft: #fffbeb;\n  --growth-accent-foreground: #ffffff;\n}\n\n.dark [data-growth-theme=\"amber-craft\"],\n[data-growth-theme=\"amber-craft\"].dark {\n  --growth-surface: #171310;\n  --growth-surface-muted: #201a15;\n  --growth-accent: #fbbf24;\n  --growth-accent-soft: rgba(217, 119, 6, 0.18);\n}\n\n/* 4. Rose Pulse — Consumer Deals, Comparison & Affiliate Matrices */\n[data-growth-theme=\"rose-pulse\"] {\n  --color-brand-25: #fff5f7;\n  --color-brand-50: #fff1f2;\n  --color-brand-100: #ffe4e6;\n  --color-brand-200: #fecdd3;\n  --color-brand-300: #fda4af;\n  --color-brand-400: #fb7185;\n  --color-brand-500: #e11d48;\n  --color-brand-600: #be123c;\n  --color-brand-700: #9f1239;\n  --color-brand-800: #881337;\n  --color-brand-900: #70102e;\n  --color-brand-950: #4c0519;\n  --color-primary: #e11d48;\n  --color-ring: #e11d48;\n  --growth-radius-card: 1.125rem;\n  --growth-radius-control: 9999px;\n  --growth-surface: #ffffff;\n  --growth-surface-muted: #fff7f8;\n  --growth-accent: #be123c;\n  --growth-accent-soft: #fff1f2;\n  --growth-accent-foreground: #ffffff;\n}\n\n.dark [data-growth-theme=\"rose-pulse\"],\n[data-growth-theme=\"rose-pulse\"].dark {\n  --growth-surface: #170f14;\n  --growth-surface-muted: #21141c;\n  --growth-accent: #fb7185;\n  --growth-accent-soft: rgba(225, 29, 72, 0.18);\n}\n\n/* 5. Slate Mono — Minimalist Developer Utilities & Tech Reference */\n[data-growth-theme=\"slate-mono\"] {\n  --color-brand-25: #f5f9fc;\n  --color-brand-50: #f0f9ff;\n  --color-brand-100: #e0f2fe;\n  --color-brand-200: #bae6fd;\n  --color-brand-300: #7dd3fc;\n  --color-brand-400: #38bdf8;\n  --color-brand-500: #0369a1;\n  --color-brand-600: #075985;\n  --color-brand-700: #0c4a6e;\n  --color-brand-800: #0c4a6e;\n  --color-brand-900: #082f49;\n  --color-brand-950: #041d2e;\n  --color-primary: #0369a1;\n  --color-ring: #0369a1;\n  --growth-radius-card: 0.5rem;\n  --growth-radius-control: 0.375rem;\n  --growth-surface: #ffffff;\n  --growth-surface-muted: #f8fafc;\n  --growth-accent: #0369a1;\n  --growth-accent-soft: #f0f9ff;\n  --growth-accent-foreground: #ffffff;\n}\n\n.dark [data-growth-theme=\"slate-mono\"],\n[data-growth-theme=\"slate-mono\"].dark {\n  --growth-surface: #0b1117;\n  --growth-surface-muted: #111922;\n  --growth-accent: #38bdf8;\n  --growth-accent-soft: rgba(2, 132, 199, 0.18);\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "growth-theme",
+    "legacySlug": "vela-growth-theme",
+    "aliases": [
+      "vela-growth-theme"
+    ],
+    "version": "2.0.2",
+    "sha256": "bfacf1f9c27fefd2",
+    "layer": "style",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth"
+  }
+}

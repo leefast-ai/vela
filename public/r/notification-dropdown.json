@@ -1,0 +1,66 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notification-dropdown",
+  "type": "registry:ui",
+  "title": "Notification Dropdown",
+  "description": "Standalone @vela/ui module (ui/src/layouts/notification-dropdown.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/notification-dropdown",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/popover.json",
+    "https://vela.leefast.com/r/spinner.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-error-300": "#fda29b",
+      "color-error-500": "#f04438",
+      "color-error-700": "#b42318",
+      "color-orange-500": "#fb6514"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/notification-dropdown.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/notification-dropdown.tsx",
+      "content": "// @vela-source: notification-dropdown @2.0.2 sha256:19c29da09c289010\n'use client';\n\nimport type { ReactNode } from 'react'\nimport { AlertCircle, Bell, CheckCheck, RotateCw } from 'lucide-react'\nimport { Spinner } from '@/components/vela/ui/spinner'\nimport { Popover, PopoverContent, PopoverTrigger } from '@/components/vela/ui/popover'\nimport { Button } from '@/components/vela/ui/button'\n\nexport interface NotificationDropdownLabels {\n  notifications: string\n  markAllRead: string\n  loadingNotifications: string\n  loadingNotifications2: string\n  retry: string\n  noNotifications: string\n}\n\nexport const DEFAULT_NOTIFICATION_DROPDOWN_LABELS: NotificationDropdownLabels = {\n  notifications: \"Notifications\",\n  markAllRead: \"Mark all read\",\n  loadingNotifications: \"Loading notifications\",\n  loadingNotifications2: \"Loading notifications…\",\n  retry: \"Retry\",\n  noNotifications: \"No notifications\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof NotificationDropdownLabels>> = {\n  \"Notifications\": \"notifications\",\n  \"Mark all read\": \"markAllRead\",\n  \"Loading notifications\": \"loadingNotifications\",\n  \"Loading notifications…\": \"loadingNotifications2\",\n  \"Retry\": \"retry\",\n  \"No notifications\": \"noNotifications\",\n}\nfunction _useStandaloneLocale(labels?: Partial<NotificationDropdownLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface NotificationEntry {\n  id: string\n  title: string\n  description: string\n  time: string\n  unread?: boolean\n  onSelect?: () => void\n}\n\nexport interface NotificationDropdownProps {\n  items: readonly NotificationEntry[]\n  onMarkAllRead?: () => void\n  /** 外部受控未读数；传 null 表示未知/加载中，不展示误导性 0 */\n  unreadCount?: number | null\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  footer?: ReactNode\n  open?: boolean\n  onOpenChange?: (open: boolean) => void\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<NotificationDropdownLabels>\n}\n\nexport function NotificationDropdown({\n  items,\n  onMarkAllRead,\n  unreadCount,\n  loading = false,\n  error,\n  onRetry,\n  footer,\n  open,\n  onOpenChange,\n labels, }: NotificationDropdownProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const isUnknownUnread = unreadCount === null\n  const resolvedUnread =\n    unreadCount === undefined\n      ? items.filter((item) => item.unread).length\n      : unreadCount === null\n        ? 0\n        : Math.max(0, unreadCount)\n\n  const triggerAriaLabel = isUnknownUnread\n    ? select('通知', 'Notifications')\n    : select(`通知，${resolvedUnread} 条未读`, `Notifications, ${resolvedUnread} unread`)\n\n  return (\n    <Popover open={open} onOpenChange={onOpenChange}>\n      <PopoverTrigger asChild>\n        <button\n          type=\"button\"\n          className=\"ark-icon-control relative\"\n          aria-label={triggerAriaLabel}\n        >\n          <Bell size={17} />\n          {!isUnknownUnread && resolvedUnread > 0 && (\n            <i className=\"absolute right-2.5 top-2 size-2 rounded-full bg-orange-500 ring-2 ring-white dark:ring-gray-900\" />\n          )}\n        </button>\n      </PopoverTrigger>\n      <PopoverContent\n        align=\"end\"\n        collisionPadding={8}\n        className=\"w-80 max-w-[calc(100vw-1rem)] p-0\"\n      >\n        <div className=\"ark-panel-heading\">\n          <div className=\"flex items-center gap-2\">\n            <h2>{select('通知', 'Notifications')}</h2>\n            {!isUnknownUnread && resolvedUnread > 0 ? (\n              <span className=\"rounded-full bg-brand-50 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-brand-600 dark:bg-brand-500/15 dark:text-brand-300\">\n                {resolvedUnread}\n              </span>\n            ) : null}\n          </div>\n          {onMarkAllRead && (\n            <button\n              type=\"button\"\n              className=\"ark-link inline-flex items-center gap-1 disabled:opacity-45\"\n              disabled={loading || (!isUnknownUnread && !resolvedUnread)}\n              onClick={onMarkAllRead}\n            >\n              <CheckCheck size={15} />\n              {select('全部已读', 'Mark all read')}\n            </button>\n          )}\n        </div>\n\n        {loading ? (\n          <div\n            role=\"status\"\n            aria-label={select('通知加载中', 'Loading notifications')}\n            className=\"flex items-center justify-center gap-2 p-6 text-xs text-gray-500 dark:text-gray-400\"\n          >\n            <Spinner size=\"sm\" className=\"size-4\" />\n            <span>{select('正在加载通知…', 'Loading notifications…')}</span>\n          </div>\n        ) : error ? (\n          <div\n            role=\"alert\"\n            className=\"flex flex-col items-center gap-2.5 p-5 text-center text-xs text-error-700 dark:text-error-300\"\n          >\n            <AlertCircle className=\"size-5 text-error-500\" aria-hidden=\"true\" />\n            <div>{error}</div>\n            {onRetry ? (\n              <Button type=\"button\" size=\"xs\" variant=\"outline\" onClick={onRetry}>\n                <RotateCw className=\"size-3.5\" aria-hidden=\"true\" />\n                {select('重试', 'Retry')}\n              </Button>\n            ) : null}\n          </div>\n        ) : items.length > 0 ? (\n          <ul className=\"max-h-80 divide-y divide-gray-100 overflow-auto p-2 dark:divide-gray-800\">\n            {items.map((item) => (\n              <li key={item.id}>\n                <button\n                  type=\"button\"\n                  disabled={!item.onSelect}\n                  onClick={item.onSelect}\n                  className=\"w-full rounded-lg p-3 text-left enabled:hover:bg-gray-50 dark:enabled:hover:bg-white/5\"\n                >\n                  <span className=\"flex items-center gap-2 text-sm font-medium\">\n                    {item.unread && <i className=\"size-2 rounded-full bg-brand-500\" />}\n                    {item.title}\n                  </span>\n                  <p className=\"ark-caption mt-1\">{item.description}</p>\n                  <small className=\"ark-caption\">{item.time}</small>\n                </button>\n              </li>\n            ))}\n          </ul>\n        ) : (\n          <p className=\"ark-caption p-4\">{select('暂无通知', 'No notifications')}</p>\n        )}\n\n        {footer ? (\n          <div\n            data-slot=\"notification-footer\"\n            className=\"border-t border-gray-100 px-3 py-2.5 dark:border-gray-800\"\n          >\n            {footer}\n          </div>\n        ) : null}\n      </PopoverContent>\n    </Popover>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "notification-dropdown",
+    "legacySlug": "vela-notification-dropdown",
+    "aliases": [
+      "vela-notification-dropdown"
+    ],
+    "version": "2.0.2",
+    "sha256": "19c29da09c289010",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/layouts/notification-dropdown.tsx",
+    "importPath": "@/components/vela/ui/notification-dropdown",
+    "exports": [
+      "NotificationDropdown",
+      "NotificationDropdownLabels",
+      "NotificationDropdownProps",
+      "NotificationEntry"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "NotificationDropdownLabels"
+  }
+}

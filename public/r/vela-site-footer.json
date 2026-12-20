@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "site-footer",
+  "type": "registry:component",
+  "title": "Site Footer",
+  "description": "Standalone @vela/growth module (growth/src/layout/site-footer.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/site-footer",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/growth-theme.json",
+    "https://vela.leefast.com/r/width.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-600": "#3641f5"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/growth/site-footer.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/site-footer.tsx",
+      "content": "// @vela-source: site-footer @2.0.2 sha256:14b9083a5866c94e\n'use client';\n\nimport type { MouseEvent, ReactNode } from 'react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  resolveContainerMaxWidth,\n  type GrowthContainerWidth,\n} from '@/components/vela/growth/width'\n\nexport interface SiteFooterLabels {\n  legalAndComplianceLinks: string\n}\n\nexport const DEFAULT_SITE_FOOTER_LABELS: SiteFooterLabels = {\n  legalAndComplianceLinks: \"Legal and compliance links\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof SiteFooterLabels>> = {\n  \"Legal and compliance links\": \"legalAndComplianceLinks\",\n}\nfunction _useStandaloneLocale(labels?: Partial<SiteFooterLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface SiteFooterLink {\n  label: string\n  href: string\n  external?: boolean\n  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void\n}\n\nexport interface SiteFooterColumn {\n  title: string\n  links: readonly SiteFooterLink[]\n}\n\nexport interface SiteFooterProps {\n  /** 品牌标识 */\n  brand?: ReactNode\n  /** 品牌简介 */\n  description?: ReactNode\n  /** 多列导航链接组 */\n  columns?: readonly SiteFooterColumn[]\n  /** 合规链接位（如 Privacy / Terms / Cookie Policy / Contact） */\n  legalLinks?: readonly SiteFooterLink[]\n  /** 版权声明文案 */\n  copyright?: ReactNode\n  /** 底部右侧附加区（如语言切换器或社交链接） */\n  bottomExtra?: ReactNode\n  /** 内容最大宽度 */\n  maxWidth?: GrowthContainerWidth\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<SiteFooterLabels>\n}\n\nexport function SiteFooter({\n  brand,\n  description,\n  columns = [],\n  legalLinks = [],\n  copyright,\n  bottomExtra,\n  maxWidth = '6xl',\n  className,\n labels, }: SiteFooterProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const containerMaxWidth = resolveContainerMaxWidth(maxWidth)\n  const hasTopArea = Boolean(brand || description || columns.length > 0)\n\n  return (\n    <footer\n      data-slot=\"site-footer\"\n      className={cn(\n        'w-full border-t border-gray-200 bg-[var(--growth-surface-muted,#f8fafc)] text-gray-600 dark:border-gray-800 dark:bg-[var(--growth-surface-muted,#111827)] dark:text-gray-400',\n        className,\n      )}\n    >\n      <div\n        style={{ maxWidth: containerMaxWidth }}\n        className=\"mx-auto w-full px-4 py-10 sm:px-6 lg:px-8\"\n      >\n        {hasTopArea ? (\n          <div className=\"grid min-w-0 max-w-full gap-8 md:grid-cols-12\">\n            {brand || description ? (\n              <div className=\"min-w-0 max-w-full space-y-3 md:col-span-4\">\n                {brand ? (\n                  <div className=\"text-base font-semibold text-gray-900 dark:text-white\">\n                    {brand}\n                  </div>\n                ) : null}\n                {description ? (\n                  <p className=\"max-w-xs text-sm leading-6 text-gray-500 dark:text-gray-400\">\n                    {description}\n                  </p>\n                ) : null}\n              </div>\n            ) : null}\n\n            {columns.length > 0 ? (\n              <div\n                className={cn(\n                  'grid min-w-0 max-w-full grid-cols-2 gap-6 sm:grid-cols-3',\n                  brand || description ? 'md:col-span-8' : 'md:col-span-12',\n                )}\n              >\n                {columns.map((col) => (\n                  <div key={col.title} className=\"min-w-0 max-w-full space-y-3\">\n                    <h3 className=\"text-xs font-semibold tracking-wider text-gray-900 uppercase dark:text-gray-200\">\n                      {col.title}\n                    </h3>\n                    <ul className=\"space-y-2\">\n                      {col.links.map((link) => (\n                        <li key={`${col.title}-${link.href}-${link.label}`}>\n                          <a\n                            href={link.href}\n                            target={link.external ? '_blank' : undefined}\n                            rel={link.external ? 'noopener noreferrer' : undefined}\n                            onClick={link.onClick}\n                            className=\"text-sm text-gray-600 transition-colors hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-300\"\n                          >\n                            {link.label}\n                          </a>\n                        </li>\n                      ))}\n                    </ul>\n                  </div>\n                ))}\n              </div>\n            ) : null}\n          </div>\n        ) : null}\n\n        <div\n          className={cn(\n            'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between',\n            hasTopArea && 'mt-8 border-t border-gray-200 pt-6 dark:border-gray-800',\n          )}\n        >\n          <div className=\"flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-gray-500 dark:text-gray-400\">\n            {copyright ? <span>{copyright}</span> : null}\n            {legalLinks.length > 0 ? (\n              <nav\n                aria-label={select('合规与法律链接', 'Legal and compliance links')}\n                className=\"flex flex-wrap items-center gap-x-4 gap-y-1.5\"\n              >\n                {legalLinks.map((link) => (\n                  <a\n                    key={`legal-${link.href}-${link.label}`}\n                    href={link.href}\n                    target={link.external ? '_blank' : undefined}\n                    rel={link.external ? 'noopener noreferrer' : undefined}\n                    onClick={link.onClick}\n                    className=\"transition-colors hover:text-gray-900 hover:underline dark:hover:text-gray-200\"\n                  >\n                    {link.label}\n                  </a>\n                ))}\n              </nav>\n            ) : null}\n          </div>\n\n          {bottomExtra ? <div className=\"shrink-0\">{bottomExtra}</div> : null}\n        </div>\n      </div>\n    </footer>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "site-footer",
+    "legacySlug": "vela-site-footer",
+    "aliases": [
+      "vela-site-footer"
+    ],
+    "version": "2.0.2",
+    "sha256": "14b9083a5866c94e",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/layout/site-footer.tsx",
+    "importPath": "@/components/vela/growth/site-footer",
+    "exports": [
+      "SiteFooter",
+      "SiteFooterColumn",
+      "SiteFooterLabels",
+      "SiteFooterLink",
+      "SiteFooterProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "SiteFooterLabels",
+    "aliasedFrom": "vela-site-footer"
+  }
+}

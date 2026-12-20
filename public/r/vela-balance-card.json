@@ -1,0 +1,80 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "balance-card",
+  "type": "registry:ui",
+  "title": "Balance Card",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/balance-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/balance-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-fg-muted": "#535358",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-subtle": "#f4f4f5",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-fg-muted": "#a1a1aa",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-subtle": "#1c1c1c",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/balance-card.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/balance-card.tsx",
+      "content": "// @vela-source: balance-card @2.0.2 sha256:f935d04e60315f49\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { Eye, EyeOff, TrendingDown, TrendingUp } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface BalanceCardLabels {\n  label: string\n  treasuryBalance: string\n  showBalance: string\n  hideBalance: string\n  wk: string\n}\n\nexport const DEFAULT_BALANCE_CARD_LABELS: BalanceCardLabels = {\n  label: \"$\",\n  treasuryBalance: \"Treasury Balance\",\n  showBalance: \"Show balance\",\n  hideBalance: \"Hide balance\",\n  wk: \"wk\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof BalanceCardLabels>> = {\n  \"$\": \"label\",\n  \"Treasury Balance\": \"treasuryBalance\",\n  \"Show balance\": \"showBalance\",\n  \"Hide balance\": \"hideBalance\",\n  \"wk\": \"wk\",\n}\nfunction _useStandaloneLocale(labels?: Partial<BalanceCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface BalanceCardProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 账户余额（默认 zh-CN: 178420.50，en-US: 24615.62） */\n  balance?: number\n  /** 货币符号（默认 zh-CN: '¥'，en-US: '$'） */\n  currency?: string\n  /** 卡片标题 */\n  label?: string\n  /** 周环比变化百分比（默认 4.8） */\n  deltaPercent?: number\n  /** 迷你折线走势数据点 */\n  sparkline?: readonly number[]\n  /** 默认是否隐藏余额 */\n  defaultMasked?: boolean\n  /** 画廊悬停微剧本演示：温和变动金额并重绘折线 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<BalanceCardLabels>\n}\n\nconst DEFAULT_SPARKLINE = [38, 42, 40, 48, 46, 54, 58, 55, 64, 71, 69, 78] as const\n\nfunction buildSparklinePaths(points: readonly number[], width: number, height: number) {\n  if (points.length < 2) return { line: '', area: '' }\n  const min = Math.min(...points)\n  const max = Math.max(...points)\n  const span = Math.max(1, max - min)\n  const coords = points.map((val, idx) => {\n    const x = Number(((idx / (points.length - 1)) * width).toFixed(2))\n    const y = Number((height - 4 - ((val - min) / span) * (height - 8)).toFixed(2))\n    return { x, y }\n  })\n  const line = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ')\n  const area = `${line} L${width} ${height} L0 ${height} Z`\n  return { line, area }\n}\n\nexport const BalanceCard = React.forwardRef<HTMLDivElement, BalanceCardProps>(\n  (\n    {\n      balance,\n      currency,\n      label,\n      deltaPercent = 4.8,\n      sparkline = DEFAULT_SPARKLINE,\n      defaultMasked = false,\n      playing = false,\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const gradientId = React.useId()\n    const [masked, setMasked] = React.useState(defaultMasked)\n    const [demoDelta, setDemoDelta] = React.useState(0)\n    const [drawEpoch, setDrawEpoch] = React.useState(0)\n\n    const baseBalance = balance ?? (isEn ? 24615.62 : 178420.5)\n    const resolvedCurrency = currency ?? (select('¥', '$'))\n    const resolvedLabel = label ?? (select('企业资金余额', 'Treasury Balance'))\n\n    React.useEffect(() => {\n      if (!playing) {\n        setDemoDelta(0)\n        return\n      }\n      setDrawEpoch((n) => n + 1)\n      setDemoDelta(isEn ? 420.15 : 2860.25)\n      const timer = window.setInterval(() => {\n        setDemoDelta((prev) => (prev > 0 ? 0 : isEn ? 420.15 : 2860.25))\n      }, 1800)\n      return () => {\n        window.clearInterval(timer)\n        setDemoDelta(0)\n      }\n    }, [playing, isEn])\n\n    const currentBalance = baseBalance + demoDelta\n    const fixed = currentBalance.toFixed(2)\n    const [wholeStr, centsStr] = fixed.split('.')\n    const wholeNumber = Number(wholeStr)\n    const positive = deltaPercent >= 0\n    const paths = React.useMemo(() => buildSparklinePaths(sparkline, 180, 44), [sparkline])\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"balance-card\"\n        data-locale={locale}\n        data-masked={masked ? 'true' : 'false'}\n        data-playing={playing ? 'true' : 'false'}\n        className={cn(\n          'flex flex-col gap-3 rounded-2xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] p-4 text-[var(--vela-fg,#18181b)] shadow-[var(--vela-shadow-card)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)]',\n          className,\n        )}\n        {...props}\n      >\n        <div className=\"flex items-center justify-between gap-2\">\n          <span className=\"text-xs font-medium text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n            {resolvedLabel}\n          </span>\n          <button\n            type=\"button\"\n            onClick={() => setMasked((m) => !m)}\n            aria-label={\n              masked\n                ? select('显示余额', 'Show balance')\n                : select('隐藏余额', 'Hide balance')\n            }\n            aria-pressed={masked}\n            className=\"inline-flex size-7 items-center justify-center rounded-lg text-[var(--vela-fg-muted,#535358)] transition-colors hover:bg-[var(--vela-subtle,#f4f4f5)] hover:text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg-muted,#a1a1aa)] dark:hover:bg-white/8 dark:hover:text-white\"\n          >\n            {masked ? <EyeOff className=\"size-3.5\" /> : <Eye className=\"size-3.5\" />}\n          </button>\n        </div>\n\n        <div className=\"flex items-baseline justify-between gap-2\">\n          <div className=\"flex items-baseline font-mono text-2xl font-bold tracking-tight tabular-nums\">\n            {masked ? (\n              <span data-slot=\"balance-masked\" className=\"tracking-widest\">\n                {resolvedCurrency}••••••\n              </span>\n            ) : (\n              <>\n                <RollingNumber\n                  value={wholeNumber}\n                  prefix={resolvedCurrency}\n                  format={(n) => n.toLocaleString('en-US')}\n                />\n                <span className=\"text-base font-semibold text-[var(--vela-fg-muted,#535358)] opacity-70 dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                  .{centsStr}\n                </span>\n              </>\n            )}\n          </div>\n\n          <span\n            className={cn(\n              'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold',\n              positive\n                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'\n                : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',\n            )}\n          >\n            {positive ? <TrendingUp className=\"size-3\" /> : <TrendingDown className=\"size-3\" />}\n            <span>\n              {positive ? '+' : ''}\n              {deltaPercent.toFixed(1)}% {select('本周', 'wk')}\n            </span>\n          </span>\n        </div>\n\n        <div className=\"relative mt-1 h-11 w-full overflow-hidden rounded-xl bg-[var(--vela-subtle,#f4f4f5)]/60 px-2 pt-1 dark:bg-[var(--vela-subtle,#1c1c1c)]\">\n          <svg\n            viewBox=\"0 0 180 44\"\n            preserveAspectRatio=\"none\"\n            className=\"size-full overflow-visible\"\n            aria-hidden=\"true\"\n          >\n            <defs>\n              <linearGradient id={`bal-spark-${gradientId}`} x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n                <stop offset=\"0%\" stopColor=\"var(--color-brand-500, #465fff)\" stopOpacity=\"0.28\" />\n                <stop offset=\"100%\" stopColor=\"var(--color-brand-500, #465fff)\" stopOpacity=\"0\" />\n              </linearGradient>\n            </defs>\n            {paths.area ? (\n              <path d={paths.area} fill={`url(#bal-spark-${gradientId})`} />\n            ) : null}\n            {paths.line ? (\n              <motion.path\n                key={drawEpoch}\n                d={paths.line}\n                fill=\"none\"\n                stroke=\"var(--color-brand-500, #465fff)\"\n                strokeWidth={2}\n                strokeLinecap=\"round\"\n                strokeLinejoin=\"round\"\n                initial={reducedMotion ? false : { pathLength: 0, opacity: 0.4 }}\n                animate={{ pathLength: 1, opacity: 1 }}\n                transition={\n                  reducedMotion\n                    ? { duration: 0 }\n                    : { pathLength: { duration: 0.72, ease: [0.22, 1, 0.36, 1] }, opacity: { duration: 0.2 } }\n                }\n              />\n            ) : null}\n          </svg>\n        </div>\n      </div>\n    )\n  },\n)\n\nBalanceCard.displayName = 'BalanceCard'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "balance-card",
+    "legacySlug": "vela-balance-card",
+    "aliases": [
+      "vela-balance-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "f935d04e60315f49",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/balance-card.tsx",
+    "importPath": "@/components/vela/ui/balance-card",
+    "exports": [
+      "BalanceCard",
+      "BalanceCardLabels",
+      "BalanceCardProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "BalanceCardLabels",
+    "aliasedFrom": "vela-balance-card"
+  }
+}

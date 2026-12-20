@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "presets",
+  "type": "registry:lib",
+  "title": "Presets",
+  "description": "Standalone @vela/growth module (growth/src/themes/presets.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/growth-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/growth/presets.ts",
+      "type": "registry:lib",
+      "target": "src/components/vela/growth/presets.ts",
+      "content": "// @vela-source: presets @2.0.2 sha256:345ca7eb1b9398c1\nimport type { CSSProperties } from 'react'\n\nexport type GrowthThemeId =\n  | 'indigo-studio'\n  | 'emerald-atlas'\n  | 'amber-craft'\n  | 'rose-pulse'\n  | 'slate-mono'\n\nexport interface GrowthThemePreset {\n  id: GrowthThemeId\n  name: string\n  tagline: string\n  taglineEn: string\n  scenario: string\n  scenarioEn: string\n  swatch: string\n  radiusCard: string\n  radiusControl: string\n  tokens: Record<string, string>\n  darkTokens: Record<string, string>\n}\n\nexport const GROWTH_THEME_PRESETS: readonly GrowthThemePreset[] = [\n  {\n    id: 'indigo-studio',\n    name: 'Indigo Studio',\n    tagline: '现代 SaaS 蓝紫与均衡圆角',\n    taglineEn: 'Modern SaaS indigo with balanced radii',\n    scenario: 'AI 效率工具、在线 SaaS 落地页与产品对比站',\n    scenarioEn: 'AI productivity tools, SaaS landing pages, and product comparison sites',\n    swatch: '#465fff',\n    radiusCard: '0.875rem',\n    radiusControl: '0.625rem',\n    tokens: {\n      '--color-brand-50': '#ecf3ff',\n      '--color-brand-100': '#dde9ff',\n      '--color-brand-200': '#c2d6ff',\n      '--color-brand-400': '#7592ff',\n      '--color-brand-500': '#465fff',\n      '--color-brand-600': '#3641f5',\n      '--color-brand-700': '#2a31d8',\n      '--color-primary': '#465fff',\n      '--color-ring': '#465fff',\n      '--growth-radius-card': '0.875rem',\n      '--growth-radius-control': '0.625rem',\n      '--growth-surface': '#ffffff',\n      '--growth-surface-muted': '#f8faff',\n      '--growth-accent': '#3641f5',\n      '--growth-accent-soft': '#ecf3ff',\n    },\n    darkTokens: {\n      '--growth-surface': '#0f172a',\n      '--growth-surface-muted': '#131c31',\n      '--growth-accent': '#7592ff',\n      '--growth-accent-soft': 'rgba(70, 95, 255, 0.16)',\n    },\n  },\n  {\n    id: 'emerald-atlas',\n    name: 'Emerald Atlas',\n    tagline: '清爽翠绿与利落卡片边界',\n    taglineEn: 'Crisp emerald palette with sharp card edges',\n    scenario: '金融/税率计算器、健康工具、环保导航与数据百科',\n    scenarioEn: 'Finance/tax calculators, health tools, eco directories, and data portals',\n    swatch: '#047857',\n    radiusCard: '0.75rem',\n    radiusControl: '0.5rem',\n    tokens: {\n      '--color-brand-50': '#ecfdf5',\n      '--color-brand-100': '#d1fae5',\n      '--color-brand-200': '#a7f3d0',\n      '--color-brand-400': '#34d399',\n      '--color-brand-500': '#047857',\n      '--color-brand-600': '#065f46',\n      '--color-brand-700': '#064e3b',\n      '--color-primary': '#047857',\n      '--color-ring': '#047857',\n      '--growth-radius-card': '0.75rem',\n      '--growth-radius-control': '0.5rem',\n      '--growth-surface': '#ffffff',\n      '--growth-surface-muted': '#f4fbf8',\n      '--growth-accent': '#047857',\n      '--growth-accent-soft': '#ecfdf5',\n    },\n    darkTokens: {\n      '--growth-surface': '#0b1615',\n      '--growth-surface-muted': '#10201e',\n      '--growth-accent': '#34d399',\n      '--growth-accent-soft': 'rgba(16, 185, 129, 0.16)',\n    },\n  },\n  {\n    id: 'amber-craft',\n    name: 'Amber Craft',\n    tagline: '暖橙纸感与舒展圆角',\n    taglineEn: 'Warm editorial amber with generous curves',\n    scenario: 'SEO 内容专栏、教程百科、独立创作者知识库',\n    scenarioEn: 'SEO editorial blogs, tutorials, and independent creator knowledge hubs',\n    swatch: '#b45309',\n    radiusCard: '1rem',\n    radiusControl: '0.75rem',\n    tokens: {\n      '--color-brand-50': '#fffbeb',\n      '--color-brand-100': '#fef3c7',\n      '--color-brand-200': '#fde68a',\n      '--color-brand-400': '#fbbf24',\n      '--color-brand-500': '#b45309',\n      '--color-brand-600': '#92400e',\n      '--color-brand-700': '#78350f',\n      '--color-primary': '#b45309',\n      '--color-ring': '#b45309',\n      '--growth-radius-card': '1rem',\n      '--growth-radius-control': '0.75rem',\n      '--growth-surface': '#fffdf9',\n      '--growth-surface-muted': '#fdf8ee',\n      '--growth-accent': '#b45309',\n      '--growth-accent-soft': '#fffbeb',\n    },\n    darkTokens: {\n      '--growth-surface': '#171310',\n      '--growth-surface-muted': '#201a15',\n      '--growth-accent': '#fbbf24',\n      '--growth-accent-soft': 'rgba(217, 119, 6, 0.18)',\n    },\n  },\n  {\n    id: 'rose-pulse',\n    name: 'Rose Pulse',\n    tagline: '高转化玫红与柔和胶囊控件',\n    taglineEn: 'High-conversion rose accent with soft pill controls',\n    scenario: '消费导购、联盟评测榜单、营销裂变与优惠聚合站',\n    scenarioEn: 'Consumer guides, affiliate review rankings, viral campaigns, and deal hubs',\n    swatch: '#e11d48',\n    radiusCard: '1.125rem',\n    radiusControl: '9999px',\n    tokens: {\n      '--color-brand-50': '#fff1f2',\n      '--color-brand-100': '#ffe4e6',\n      '--color-brand-200': '#fecdd3',\n      '--color-brand-400': '#fb7185',\n      '--color-brand-500': '#e11d48',\n      '--color-brand-600': '#be123c',\n      '--color-brand-700': '#9f1239',\n      '--color-primary': '#e11d48',\n      '--color-ring': '#e11d48',\n      '--growth-radius-card': '1.125rem',\n      '--growth-radius-control': '9999px',\n      '--growth-surface': '#ffffff',\n      '--growth-surface-muted': '#fff7f8',\n      '--growth-accent': '#be123c',\n      '--growth-accent-soft': '#fff1f2',\n    },\n    darkTokens: {\n      '--growth-surface': '#170f14',\n      '--growth-surface-muted': '#21141c',\n      '--growth-accent': '#fb7185',\n      '--growth-accent-soft': 'rgba(225, 29, 72, 0.18)',\n    },\n  },\n  {\n    id: 'slate-mono',\n    name: 'Slate Mono',\n    tagline: '克制天青与硬朗工程感',\n    taglineEn: 'Restrained sky slate with crisp engineering aesthetics',\n    scenario: '开发者在线调试工具、编解码/正则转换与技术手册站',\n    scenarioEn: 'Developer web utilities, codec/regex converters, and technical reference sites',\n    swatch: '#0369a1',\n    radiusCard: '0.5rem',\n    radiusControl: '0.375rem',\n    tokens: {\n      '--color-brand-50': '#f0f9ff',\n      '--color-brand-100': '#e0f2fe',\n      '--color-brand-200': '#bae6fd',\n      '--color-brand-400': '#38bdf8',\n      '--color-brand-500': '#0369a1',\n      '--color-brand-600': '#075985',\n      '--color-brand-700': '#0c4a6e',\n      '--color-primary': '#0369a1',\n      '--color-ring': '#0369a1',\n      '--growth-radius-card': '0.5rem',\n      '--growth-radius-control': '0.375rem',\n      '--growth-surface': '#ffffff',\n      '--growth-surface-muted': '#f8fafc',\n      '--growth-accent': '#0369a1',\n      '--growth-accent-soft': '#f0f9ff',\n    },\n    darkTokens: {\n      '--growth-surface': '#0b1117',\n      '--growth-surface-muted': '#111922',\n      '--growth-accent': '#38bdf8',\n      '--growth-accent-soft': 'rgba(2, 132, 199, 0.18)',\n    },\n  },\n] as const\n\nexport const GROWTH_THEME_IDS: readonly GrowthThemeId[] = GROWTH_THEME_PRESETS.map((p) => p.id)\n\nexport function getGrowthThemePreset(id: GrowthThemeId): GrowthThemePreset {\n  return GROWTH_THEME_PRESETS.find((preset) => preset.id === id) ?? GROWTH_THEME_PRESETS[0]\n}\n\nexport function getLocalizedGrowthThemePreset(\n  id: GrowthThemeId,\n  locale: string = 'zh-CN',\n): GrowthThemePreset {\n  const preset = getGrowthThemePreset(id)\n  if (locale === 'zh-CN') return preset\n  return {\n    ...preset,\n    tagline: preset.taglineEn,\n    scenario: preset.scenarioEn,\n  }\n}\n\nexport function getGrowthThemeStyle(\n  id: GrowthThemeId,\n  mode: 'light' | 'dark' = 'light',\n): CSSProperties {\n  const preset = getGrowthThemePreset(id)\n  const merged = mode === 'dark' ? { ...preset.tokens, ...preset.darkTokens } : preset.tokens\n  return merged as CSSProperties\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "presets",
+    "legacySlug": "vela-presets",
+    "aliases": [
+      "vela-presets"
+    ],
+    "version": "2.0.2",
+    "sha256": "345ca7eb1b9398c1",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/themes/presets.ts",
+    "importPath": "@/components/vela/growth/presets",
+    "exports": [
+      "GROWTH_THEME_IDS",
+      "GROWTH_THEME_PRESETS",
+      "GrowthThemeId",
+      "GrowthThemePreset",
+      "getGrowthThemePreset",
+      "getGrowthThemeStyle",
+      "getLocalizedGrowthThemePreset"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

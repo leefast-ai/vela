@@ -1,0 +1,119 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-button",
+  "type": "registry:ui",
+  "title": "Toggle Button",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/toggle-button.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/toggle-button",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/motion-primitives.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-hover": "var(--v-accent-hover)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "shadow-v-btn-primary": "var(--v-shadow-btn-primary)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-hover": "oklch(0.488 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 -1px 1px 0 oklch(0 0 0 / 0.14), 0 1px 2px 0 oklch(0.15 0.02 264 / 0.16), 0 4px 10px -2px oklch(0.15 0.02 264 / 0.12)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-hover": "oklch(0.765 0.132 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 1px 0 oklch(0 0 0 / 0.20), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 4px 12px -2px oklch(0 0 0 / 0.40)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/toggle-button.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/toggle-button.tsx",
+      "content": "// @vela-source: toggle-button @2.0.2 sha256:3cecde3ad649f9ab\n'use client';\n\nimport { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'\nimport { cva, type VariantProps } from 'class-variance-authority'\nimport { motion, type HTMLMotionProps } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { SlidingIndicator } from '@/lib/vela/motion-primitives'\n\nconst toggleButtonVariants = cva(\n  'relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-v-bg disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0',\n  {\n    variants: {\n      variant: {\n        default: '',\n        outline: '',\n        subtle: '',\n      },\n      size: {\n        sm: 'h-9 px-3 text-xs',\n        md: 'h-10 px-4 text-sm',\n        lg: 'h-11 px-5 text-base',\n      },\n      active: {\n        true: '',\n        false: '',\n      },\n    },\n    compoundVariants: [\n      {\n        variant: 'default',\n        active: false,\n        className:\n          'border-v-border-hairline bg-v-surface text-v-fg-muted shadow-v-btn-secondary backdrop-blur-[var(--v-glass-blur,0px)] hover:bg-v-hover-tint hover:text-v-fg',\n      },\n      {\n        variant: 'default',\n        active: true,\n        className:\n          'border-v-accent bg-v-accent text-v-accent-fg shadow-v-btn-primary hover:bg-v-accent-hover',\n      },\n      {\n        variant: 'outline',\n        active: false,\n        className:\n          'border-v-border-strong bg-transparent text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg',\n      },\n      {\n        variant: 'outline',\n        active: true,\n        className:\n          'border-v-accent/45 bg-v-accent-soft text-v-accent-text',\n      },\n      {\n        variant: 'subtle',\n        active: false,\n        className:\n          'border-transparent bg-v-muted text-v-fg-muted hover:bg-v-track hover:text-v-fg',\n      },\n      {\n        variant: 'subtle',\n        active: true,\n        className:\n          'border-v-accent/25 bg-v-accent-soft text-v-accent-text',\n      },\n    ],\n    defaultVariants: {\n      variant: 'outline',\n      size: 'md',\n      active: false,\n    },\n  },\n)\n\nexport interface ToggleButtonProps\n  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'>,\n    Omit<VariantProps<typeof toggleButtonVariants>, 'active'> {\n  checked?: boolean\n  pressed?: boolean\n  defaultChecked?: boolean\n  onChange?: (checked: boolean) => void\n  onPressedChange?: (pressed: boolean) => void\n  onLabel?: ReactNode\n  offLabel?: ReactNode\n  onIcon?: ReactNode\n  offIcon?: ReactNode\n  icon?: ReactNode\n  /** Optional shared layoutId to animate active slider highlight across sibling ToggleButtons */\n  indicatorLayoutId?: string\n}\n\nexport function ToggleButton({\n  checked: controlledChecked,\n  pressed: controlledPressed,\n  defaultChecked = false,\n  onChange,\n  onPressedChange,\n  onLabel,\n  offLabel,\n  onIcon,\n  offIcon,\n  icon,\n  indicatorLayoutId,\n  variant = 'outline',\n  size = 'md',\n  disabled,\n  className,\n  children,\n  onClick,\n  ...props\n}: ToggleButtonProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const [internal, setInternal] = useState(defaultChecked)\n  const controlled = controlledChecked ?? controlledPressed\n  const isActive = controlled !== undefined ? controlled : internal\n\n  const resolvedIcon = isActive ? (onIcon ?? icon) : (offIcon ?? icon)\n  const resolvedLabel = isActive ? (onLabel ?? children) : (offLabel ?? children)\n  const motionProps = props as unknown as HTMLMotionProps<'button'>\n\n  return (\n    <motion.button\n      type=\"button\"\n      data-slot=\"toggle-button\"\n      data-state={isActive ? 'on' : 'off'}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      aria-pressed={isActive}\n      disabled={disabled}\n      whileTap={disabled || reducedMotion ? undefined : { scale: 0.975 }}\n      transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n      onClick={(e) => {\n        onClick?.(e)\n        if (e.defaultPrevented || disabled) return\n        const next = !isActive\n        if (controlled === undefined) setInternal(next)\n        onChange?.(next)\n        onPressedChange?.(next)\n      }}\n      className={cn(toggleButtonVariants({ variant, size, active: isActive }), className)}\n      {...motionProps}\n    >\n      {indicatorLayoutId && isActive ? (\n        <SlidingIndicator\n          layoutId={indicatorLayoutId}\n          className=\"bg-v-accent-soft ring-1 ring-inset ring-v-accent/25\"\n        />\n      ) : null}\n      <span className=\"relative z-10 inline-flex items-center gap-2\">\n        {resolvedIcon}\n        {resolvedLabel ? <span>{resolvedLabel}</span> : null}\n      </span>\n    </motion.button>\n  )\n}\n\nexport { toggleButtonVariants }\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "toggle-button",
+    "legacySlug": "vela-toggle-button",
+    "aliases": [
+      "vela-toggle-button"
+    ],
+    "version": "2.0.2",
+    "sha256": "3cecde3ad649f9ab",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/toggle-button.tsx",
+    "importPath": "@/components/vela/ui/toggle-button",
+    "exports": [
+      "ToggleButton",
+      "ToggleButtonProps",
+      "toggleButtonVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "navigation",
+  "type": "registry:ui",
+  "title": "Navigation",
+  "description": "Standalone @vela/ui module (ui/src/layouts/navigation.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/navigation",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/breadcrumb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/ui/navigation.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/navigation.tsx",
+      "content": "// @vela-source: navigation @2.0.2 sha256:9aaf8ee98d7a3b97\nimport { Fragment, type AnchorHTMLAttributes, type ReactElement, type ReactNode } from 'react'\nimport {\n  Breadcrumb,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbList,\n  BreadcrumbPage,\n  BreadcrumbSeparator,\n} from '@/components/vela/ui/breadcrumb'\n\nexport type NavigationItem = {\n  href: string\n  label: string\n  icon?: ReactNode\n  /** 二级可折叠子菜单（分组 → 父菜单 → 子菜单） */\n  children?: readonly NavigationItem[]\n  /** 菜单项右侧轻量计数/角标 */\n  badge?: ReactNode\n  /** 父菜单默认展开态 */\n  defaultOpen?: boolean\n  /** 路由前缀匹配（如 `/admin/orgs/123` 高亮 `/admin/orgs`） */\n  matchPrefix?: boolean\n}\nexport type NavigationGroup = { label: string; items: readonly NavigationItem[] }\nexport type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {\n  href: string\n  [key: `data-${string}`]: string | undefined\n}\nexport type LinkRenderer = (props: LinkProps) => ReactElement\nexport const renderAnchor: LinkRenderer = (props) => <a {...props} />\n\nexport function matchNavigationHref(\n  itemHref: string,\n  currentHref?: string,\n  matchPrefix = false,\n): boolean {\n  if (!currentHref || !itemHref) return false\n  if (currentHref === itemHref) return true\n  if (!matchPrefix) return false\n  const normalizedBase =\n    itemHref.length > 1 && itemHref.endsWith('/') ? itemHref.slice(0, -1) : itemHref\n  if (currentHref === normalizedBase) return true\n  if (normalizedBase === '/') return false\n  if (!currentHref.startsWith(normalizedBase)) return false\n  const nextChar = currentHref.charAt(normalizedBase.length)\n  return nextChar === '/' || nextChar === '?' || nextChar === '#'\n}\n\nexport function isNavigationItemActive(item: NavigationItem, currentHref?: string): boolean {\n  return matchNavigationHref(item.href, currentHref, item.matchPrefix)\n}\n\nexport function hasActiveNavigationChild(item: NavigationItem, currentHref?: string): boolean {\n  if (!item.children?.length || !currentHref) return false\n  return item.children.some(\n    (child) => isNavigationItemActive(child, currentHref) || hasActiveNavigationChild(child, currentHref),\n  )\n}\n\nexport function PageBreadCrumb({\n  items,\n  renderLink = renderAnchor,\n}: {\n  items: readonly { label: string; href?: string }[]\n  renderLink?: LinkRenderer\n}) {\n  return (\n    <Breadcrumb>\n      <BreadcrumbList>\n        {items.map(({ href, label }, index) => (\n          <Fragment key={index}>\n            {index > 0 && <BreadcrumbSeparator />}\n            <BreadcrumbItem>\n              {href ? (\n                <BreadcrumbLink asChild>{renderLink({ href, children: label })}</BreadcrumbLink>\n              ) : (\n                <BreadcrumbPage>{label}</BreadcrumbPage>\n              )}\n            </BreadcrumbItem>\n          </Fragment>\n        ))}\n      </BreadcrumbList>\n    </Breadcrumb>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "navigation",
+    "legacySlug": "vela-navigation",
+    "aliases": [
+      "vela-navigation"
+    ],
+    "version": "2.0.2",
+    "sha256": "9aaf8ee98d7a3b97",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/layouts/navigation.tsx",
+    "importPath": "@/components/vela/ui/navigation",
+    "exports": [
+      "LinkProps",
+      "LinkRenderer",
+      "NavigationGroup",
+      "NavigationItem",
+      "PageBreadCrumb",
+      "hasActiveNavigationChild",
+      "isNavigationItemActive",
+      "matchNavigationHref",
+      "renderAnchor"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-navigation"
+  }
+}

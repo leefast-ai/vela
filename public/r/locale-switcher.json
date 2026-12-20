@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "locale-switcher",
+  "type": "registry:component",
+  "title": "Locale Switcher",
+  "description": "Standalone @vela/growth module (growth/src/layout/locale-switcher.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/locale-switcher",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/dropdown-menu.json",
+    "https://vela.leefast.com/r/growth-theme.json",
+    "https://vela.leefast.com/r/select.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/growth/locale-switcher.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/locale-switcher.tsx",
+      "content": "// @vela-source: locale-switcher @2.0.2 sha256:9494e1ba42d24a0a\n'use client';\n\nimport type { ReactNode } from 'react'\nimport { Check, ChevronDown, Globe } from 'lucide-react'\nimport { cn, sanitizeUrl } from '@/lib/vela/utils'\n\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from '@/components/vela/ui/select'\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from '@/components/vela/ui/dropdown-menu'\nimport { Button } from '@/components/vela/ui/button'\n\nexport interface LocaleSwitcherLabels {\n  ariaLabel: string\n}\n\nexport const DEFAULT_LOCALE_SWITCHER_LABELS: LocaleSwitcherLabels = {\n  ariaLabel: \"Select language\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof LocaleSwitcherLabels>> = {\n  \"Select language\": \"ariaLabel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<LocaleSwitcherLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface LocaleOption {\n  /** 语言代码（如 'en'、'zh-CN'、'ja'、'de'） */\n  code: string\n  /** 显示名称（如 'English'、'简体中文'） */\n  label: string\n  /** 紧凑短标签（如 'EN'、'中文'） */\n  shortLabel?: string\n  /** 可选多语言直达 URL（SEO hreflang 友好） */\n  href?: string\n  /** 可选前置徽标或国旗节点 */\n  icon?: ReactNode\n}\n\nexport interface LocaleSwitcherProps {\n  locales: readonly LocaleOption[]\n  value: string\n  onChange?: (code: string, option: LocaleOption) => void\n  /**\n   * 交互模式：\n   * - `'select'`（默认）：基于 `@vela/ui` `Select` 的非原生选择器\n   * - `'links'`：基于 `@vela/ui` `DropdownMenu`，含真实 `<a>` 链接以便爬虫与中键打开\n   */\n  mode?: 'select' | 'links'\n  ariaLabel?: string\n  size?: 'sm' | 'md'\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<LocaleSwitcherLabels>\n}\n\nexport function LocaleSwitcher({\n  locales,\n  value,\n  onChange,\n  mode = 'select',\n  ariaLabel,\n  size = 'sm',\n  className,\n labels, }: LocaleSwitcherProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedAriaLabel = ariaLabel ?? select('选择语言', 'Select language')\n  const current = locales.find((l) => l.code === value) ?? locales[0]\n\n  const handleSelect = (code: string) => {\n    const matched = locales.find((l) => l.code === code)\n    if (!matched) return\n    onChange?.(matched.code, matched)\n    if (!onChange && matched.href && typeof window !== 'undefined') {\n      const safeHref = sanitizeUrl(matched.href)\n      if (safeHref) {\n        window.location.assign(safeHref)\n      }\n    }\n  }\n\n  if (mode === 'links') {\n    return (\n      <div data-slot=\"locale-switcher\" data-mode=\"links\" className={cn('inline-flex', className)}>\n        <DropdownMenu>\n          <DropdownMenuTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"outline\"\n              size={size === 'sm' ? 'xs' : 'sm'}\n              aria-label={resolvedAriaLabel}\n              className={cn(\n                'gap-1.5 font-medium',\n                size === 'sm' ? 'h-9 px-2.5 text-xs' : 'h-10 px-3 text-sm',\n              )}\n            >\n              <Globe className=\"size-3.5 text-gray-500 dark:text-gray-400\" aria-hidden=\"true\" />\n              <span>{current?.shortLabel ?? current?.label ?? value}</span>\n              <ChevronDown className=\"size-3.5 opacity-60\" aria-hidden=\"true\" />\n            </Button>\n          </DropdownMenuTrigger>\n          <DropdownMenuContent align=\"end\" sideOffset={8} className=\"min-w-40 p-1.5\">\n            {locales.map((option) => {\n              const isSelected = option.code === value\n              const safeOptionHref = sanitizeUrl(option.href)\n              if (safeOptionHref) {\n                return (\n                  <DropdownMenuItem key={option.code} asChild>\n                    <a\n                      href={safeOptionHref}\n                      hrefLang={option.code}\n                      aria-current={isSelected ? 'true' : undefined}\n                      onClick={(event) => {\n                        if (onChange) {\n                          event.preventDefault()\n                          onChange(option.code, option)\n                        }\n                      }}\n                      className=\"flex w-full cursor-pointer items-center justify-between gap-2\"\n                    >\n                      <span className=\"inline-flex items-center gap-2\">\n                        {option.icon}\n                        <span>{option.label}</span>\n                      </span>\n                      {isSelected ? (\n                        <Check className=\"size-3.5 text-brand-500\" aria-hidden=\"true\" />\n                      ) : null}\n                    </a>\n                  </DropdownMenuItem>\n                )\n              }\n\n              return (\n                <DropdownMenuItem\n                  key={option.code}\n                  onSelect={() => handleSelect(option.code)}\n                  className=\"flex cursor-pointer items-center justify-between gap-2\"\n                >\n                  <span className=\"inline-flex items-center gap-2\">\n                    {option.icon}\n                    <span>{option.label}</span>\n                  </span>\n                  {isSelected ? (\n                    <Check className=\"size-3.5 text-brand-500\" aria-hidden=\"true\" />\n                  ) : null}\n                </DropdownMenuItem>\n              )\n            })}\n          </DropdownMenuContent>\n        </DropdownMenu>\n      </div>\n    )\n  }\n\n  return (\n    <div data-slot=\"locale-switcher\" data-mode=\"select\" className={cn('inline-flex', className)}>\n      <Select value={value} onValueChange={handleSelect}>\n        <SelectTrigger\n          compact={size === 'sm'}\n          aria-label={resolvedAriaLabel}\n          className={cn(\n            'bg-white dark:bg-gray-900',\n            size === 'sm' ? 'h-9 min-w-28 px-2.5 text-xs' : 'h-10 min-w-36 px-3 text-sm',\n          )}\n        >\n          <span className=\"inline-flex items-center gap-1.5\">\n            <Globe className=\"size-3.5 shrink-0 text-gray-500 dark:text-gray-400\" aria-hidden=\"true\" />\n            <SelectValue placeholder={resolvedAriaLabel}>\n              {current?.shortLabel ?? current?.label ?? value}\n            </SelectValue>\n          </span>\n        </SelectTrigger>\n        <SelectContent>\n          {locales.map((option) => (\n            <SelectItem key={option.code} value={option.code}>\n              <span className=\"inline-flex items-center gap-2\">\n                {option.icon}\n                <span>{option.label}</span>\n              </span>\n            </SelectItem>\n          ))}\n        </SelectContent>\n      </Select>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "locale-switcher",
+    "legacySlug": "vela-locale-switcher",
+    "aliases": [
+      "vela-locale-switcher"
+    ],
+    "version": "2.0.2",
+    "sha256": "9494e1ba42d24a0a",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/layout/locale-switcher.tsx",
+    "importPath": "@/components/vela/growth/locale-switcher",
+    "exports": [
+      "LocaleOption",
+      "LocaleSwitcher",
+      "LocaleSwitcherLabels",
+      "LocaleSwitcherProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "LocaleSwitcherLabels"
+  }
+}

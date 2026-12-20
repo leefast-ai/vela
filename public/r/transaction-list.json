@@ -1,0 +1,86 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "transaction-list",
+  "type": "registry:ui",
+  "title": "Transaction List",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/transaction-list.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/transaction-list",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-fg-muted": "#535358",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-subtle": "#f4f4f5",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-fg-muted": "#a1a1aa",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-subtle": "#1c1c1c",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/transaction-list.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/transaction-list.tsx",
+      "content": "// @vela-source: transaction-list @2.0.2 sha256:d3f54f92e1806b37\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { ArrowDownLeft, ArrowUpRight, Plus } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface TransactionListLabels {\n  label: string\n  stripeSettlement: string\n  payout: string\n  label2mAgo: string\n  awsCloudInfra: string\n  infrastructure: string\n  label1hAgo: string\n  figmaEnterprise: string\n  design: string\n  yesterday: string\n  linearEnterprise: string\n  incoming: string\n  justNow: string\n  pending: string\n  declined: string\n  recentTransactions: string\n  newEntry: string\n}\n\nexport const DEFAULT_TRANSACTION_LIST_LABELS: TransactionListLabels = {\n  label: \"$\",\n  stripeSettlement: \"Stripe Settlement\",\n  payout: \"Payout\",\n  label2mAgo: \"2m ago\",\n  awsCloudInfra: \"AWS Cloud Infra\",\n  infrastructure: \"Infrastructure\",\n  label1hAgo: \"1h ago\",\n  figmaEnterprise: \"Figma Enterprise\",\n  design: \"Design\",\n  yesterday: \"Yesterday\",\n  linearEnterprise: \"Linear Enterprise\",\n  incoming: \"Incoming\",\n  justNow: \"Just now\",\n  pending: \"Pending\",\n  declined: \"Declined\",\n  recentTransactions: \"Recent Transactions\",\n  newEntry: \"New entry\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof TransactionListLabels>> = {\n  \"$\": \"label\",\n  \"Stripe Settlement\": \"stripeSettlement\",\n  \"Payout\": \"payout\",\n  \"2m ago\": \"label2mAgo\",\n  \"AWS Cloud Infra\": \"awsCloudInfra\",\n  \"Infrastructure\": \"infrastructure\",\n  \"1h ago\": \"label1hAgo\",\n  \"Figma Enterprise\": \"figmaEnterprise\",\n  \"Design\": \"design\",\n  \"Yesterday\": \"yesterday\",\n  \"Linear Enterprise\": \"linearEnterprise\",\n  \"Incoming\": \"incoming\",\n  \"Just now\": \"justNow\",\n  \"Pending\": \"pending\",\n  \"Declined\": \"declined\",\n  \"Recent Transactions\": \"recentTransactions\",\n  \"New entry\": \"newEntry\",\n}\nfunction _useStandaloneLocale(labels?: Partial<TransactionListLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type TransactionStatus = 'completed' | 'pending' | 'declined'\n\nexport interface TransactionItem {\n  id: string\n  merchant: string\n  category?: string\n  monogram?: string\n  amount: number\n  timestamp: string\n  status: TransactionStatus\n}\n\nexport interface TransactionListProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 交易记录列表 */\n  items?: readonly TransactionItem[]\n  /** 货币符号 */\n  currency?: string\n  /** 标题覆盖 */\n  title?: string\n  /** 是否显示演示新增按钮（默认 true） */\n  allowSimulate?: boolean\n  /** 画廊悬停微剧本演示：弹性插入一条实时交易并复位 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<TransactionListLabels>\n}\n\nexport const TransactionList = React.forwardRef<HTMLDivElement, TransactionListProps>(\n  (\n    {\n      items,\n      currency,\n      title,\n      allowSimulate = true,\n      playing = false,\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const resolvedCurrency = currency ?? (select('¥', '$'))\n\n    const defaultItems = React.useMemo<readonly TransactionItem[]>(\n      () => [\n        {\n          id: 'tx-1',\n          merchant: select('Stripe 结算入账', 'Stripe Settlement'),\n          category: select('收款', 'Payout'),\n          monogram: 'ST',\n          amount: isEn ? 3240.0 : 22800.0,\n          timestamp: select('2 分钟前', '2m ago'),\n          status: 'completed',\n        },\n        {\n          id: 'tx-2',\n          merchant: select('AWS 云基础设施', 'AWS Cloud Infra'),\n          category: select('算力云服务', 'Infrastructure'),\n          monogram: 'AW',\n          amount: isEn ? -486.4 : -3420.0,\n          timestamp: select('1 小时前', '1h ago'),\n          status: 'pending',\n        },\n        {\n          id: 'tx-3',\n          merchant: select('Figma 团队订阅', 'Figma Enterprise'),\n          category: select('设计协同', 'Design'),\n          monogram: 'FG',\n          amount: isEn ? -145.0 : -1020.0,\n          timestamp: select('昨天', 'Yesterday'),\n          status: 'declined',\n        },\n      ],\n      [isEn],\n    )\n\n    const baseItems = items ?? defaultItems\n    const [extraRows, setExtraRows] = React.useState<readonly TransactionItem[]>([])\n    const [demoRow, setDemoRow] = React.useState<TransactionItem | null>(null)\n    const seqRef = React.useRef(0)\n\n    React.useEffect(() => {\n      if (!playing) {\n        setDemoRow(null)\n        return\n      }\n      const timer = window.setTimeout(() => {\n        setDemoRow({\n          id: 'tx-demo-live',\n          merchant: select('企业年度续费入账', 'Linear Enterprise'),\n          category: select('实时收款', 'Incoming'),\n          monogram: 'LN',\n          amount: isEn ? 890.0 : 6400.0,\n          timestamp: select('刚刚', 'Just now'),\n          status: 'completed',\n        })\n      }, 320)\n      return () => {\n        window.clearTimeout(timer)\n        setDemoRow(null)\n      }\n    }, [playing, isEn])\n\n    const handleAddIncoming = () => {\n      seqRef.current += 1\n      const fresh: TransactionItem = {\n        id: `tx-live-${seqRef.current}`,\n        merchant: isEn ? `Wire Transfer #${seqRef.current}` : `对公汇款 #${seqRef.current}`,\n        category: select('即时入账', 'Incoming'),\n        monogram: 'WT',\n        amount: isEn ? 640.0 : 4580.0,\n        timestamp: select('刚刚', 'Just now'),\n        status: 'completed',\n      }\n      setExtraRows((prev) => [fresh, ...prev].slice(0, 3))\n    }\n\n    const visibleItems = [\n      ...(demoRow ? [demoRow] : []),\n      ...extraRows,\n      ...baseItems,\n    ]\n\n    const statusBadge = (status: TransactionStatus) => {\n      if (status === 'pending') {\n        return (\n          <span className=\"rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300\">\n            {select('处理中', 'Pending')}\n          </span>\n        )\n      }\n      if (status === 'declined') {\n        return (\n          <span className=\"rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300\">\n            {select('已拒付', 'Declined')}\n          </span>\n        )\n      }\n      return null\n    }\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"transaction-list\"\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        className={cn(\n          'flex flex-col gap-3 rounded-2xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] p-4 text-[var(--vela-fg,#18181b)] shadow-[var(--vela-shadow-card)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)]',\n          className,\n        )}\n        {...props}\n      >\n        <div className=\"flex items-center justify-between gap-2\">\n          <span className=\"text-xs font-semibold\">\n            {title ?? (select('近期交易流水', 'Recent Transactions'))}\n          </span>\n          {allowSimulate ? (\n            <button\n              type=\"button\"\n              onClick={handleAddIncoming}\n              className=\"inline-flex items-center gap-1 rounded-full bg-[var(--vela-subtle,#f4f4f5)] px-2.5 py-1 text-[11px] font-medium text-[var(--vela-fg-muted,#535358)] transition-colors hover:bg-brand-50 hover:text-brand-600 dark:bg-[var(--vela-subtle,#1c1c1c)] dark:text-[var(--vela-fg-muted,#a1a1aa)] dark:hover:bg-brand-500/15 dark:hover:text-brand-300\"\n            >\n              <Plus className=\"size-3\" />\n              <span>{select('模拟入账', 'New entry')}</span>\n            </button>\n          ) : null}\n        </div>\n\n        <ul className=\"divide-y divide-[var(--vela-border,rgba(0,0,0,0.06))] dark:divide-[var(--vela-border,rgba(255,255,255,0.08))]\">\n          <AnimatePresence initial={false}>\n            {visibleItems.map((tx) => {\n              const isIncome = tx.amount > 0\n              const formatted = `${isIncome ? '+' : '-'}${resolvedCurrency}${Math.abs(tx.amount).toLocaleString('en-US', {\n                minimumFractionDigits: 2,\n                maximumFractionDigits: 2,\n              })}`\n\n              return (\n                <motion.li\n                  key={tx.id}\n                  layout={!reducedMotion}\n                  initial={reducedMotion ? false : { opacity: 0, y: -12, scale: 0.97 }}\n                  animate={{ opacity: 1, y: 0, scale: 1 }}\n                  exit={reducedMotion ? undefined : { opacity: 0, height: 0 }}\n                  transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n                  data-slot=\"transaction-row\"\n                  data-status={tx.status}\n                  className=\"flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0\"\n                >\n                  <div className=\"flex min-w-0 items-center gap-2.5\">\n                    <span\n                      className={cn(\n                        'inline-flex size-8 shrink-0 items-center justify-center rounded-xl text-[11px] font-bold',\n                        isIncome\n                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'\n                          : 'bg-[var(--vela-subtle,#f4f4f5)] text-[var(--vela-fg,#18181b)] dark:bg-[var(--vela-subtle,#1c1c1c)] dark:text-[var(--vela-fg,#ededed)]',\n                      )}\n                    >\n                      {tx.monogram ?? (isIncome ? <ArrowDownLeft className=\"size-3.5\" /> : <ArrowUpRight className=\"size-3.5\" />)}\n                    </span>\n                    <div className=\"min-w-0\">\n                      <div className=\"flex items-center gap-1.5\">\n                        <span className=\"truncate text-xs font-semibold\">{tx.merchant}</span>\n                        {statusBadge(tx.status)}\n                      </div>\n                      <div className=\"text-[11px] text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                        {tx.category ? `${tx.category} · ` : ''}\n                        {tx.timestamp}\n                      </div>\n                    </div>\n                  </div>\n\n                  <span\n                    className={cn(\n                      'shrink-0 font-mono text-xs font-semibold tabular-nums',\n                      isIncome\n                        ? 'text-emerald-600 dark:text-emerald-400'\n                        : tx.status === 'declined'\n                          ? 'text-[var(--vela-fg-muted,#535358)] line-through dark:text-[var(--vela-fg-muted,#a1a1aa)]'\n                          : 'text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg,#ededed)]',\n                    )}\n                  >\n                    {formatted}\n                  </span>\n                </motion.li>\n              )\n            })}\n          </AnimatePresence>\n        </ul>\n      </div>\n    )\n  },\n)\n\nTransactionList.displayName = 'TransactionList'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "transaction-list",
+    "legacySlug": "vela-transaction-list",
+    "aliases": [
+      "vela-transaction-list"
+    ],
+    "version": "2.0.2",
+    "sha256": "d3f54f92e1806b37",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/transaction-list.tsx",
+    "importPath": "@/components/vela/ui/transaction-list",
+    "exports": [
+      "TransactionItem",
+      "TransactionList",
+      "TransactionListLabels",
+      "TransactionListProps",
+      "TransactionStatus"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "TransactionListLabels"
+  }
+}

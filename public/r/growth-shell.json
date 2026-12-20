@@ -1,0 +1,66 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "growth-shell",
+  "type": "registry:component",
+  "title": "Growth Shell",
+  "description": "Standalone @vela/growth module (growth/src/layout/growth-shell.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/growth-shell",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/growth-theme.json",
+    "https://vela.leefast.com/r/presets.json",
+    "https://vela.leefast.com/r/width.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-600": "#3641f5"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/growth/growth-shell.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/growth-shell.tsx",
+      "content": "// @vela-source: growth-shell @2.0.2 sha256:5e0490b51029d4b0\n'use client';\n\nimport { useId, type CSSProperties, type ReactNode } from 'react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { getGrowthThemePreset, type GrowthThemeId } from '@/components/vela/growth/presets'\nimport {\n  resolveContainerMaxWidth,\n  type GrowthContainerWidth,\n} from '@/components/vela/growth/width'\n\nexport interface GrowthShellLabels {\n  skipLabel: string\n}\n\nexport const DEFAULT_GROWTH_SHELL_LABELS: GrowthShellLabels = {\n  skipLabel: \"Skip to main content\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof GrowthShellLabels>> = {\n  \"Skip to main content\": \"skipLabel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<GrowthShellLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface GrowthShellProps {\n  /** 顶部通告条（如发版提醒、限时优惠） */\n  topNotice?: ReactNode\n  /** 顶部导航栏插槽（通常传入 <SiteHeader />） */\n  header?: ReactNode\n  /** 底部页脚插槽（通常传入 <SiteFooter />） */\n  footer?: ReactNode\n  /** 合规 Cookie 同意横幅插槽（通常传入 <CookieConsentBanner />） */\n  consentBanner?: ReactNode\n  /** 公开站阅读宽度（默认 '6xl' = 72rem，与 B 端全宽 AppShell 区分） */\n  maxWidth?: GrowthContainerWidth\n  /** 可选主题预设，将应用 data-growth-theme 与品牌 Token */\n  theme?: GrowthThemeId\n  /** 主内容区是否启用默认响应式留白（默认 true） */\n  padded?: boolean\n  /** 跳至主内容无障碍链接文本 */\n  skipToContentLabel?: string\n  /** 主内容容器自定义类名 */\n  mainClassName?: string\n  className?: string\n  children: ReactNode\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<GrowthShellLabels>\n}\n\nexport function GrowthShell({\n  topNotice,\n  header,\n  footer,\n  consentBanner,\n  maxWidth = '6xl',\n  theme,\n  padded = true,\n  skipToContentLabel,\n  mainClassName,\n  className,\n  children,\n labels, }: GrowthShellProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedSkipLabel = skipToContentLabel ?? select('跳至主内容', 'Skip to main content')\n  const mainId = useId()\n  const containerMaxWidth = resolveContainerMaxWidth(maxWidth)\n\n  let themeBrandStyle: CSSProperties | undefined\n  if (theme) {\n    const preset = getGrowthThemePreset(theme)\n    const filtered: Record<string, string> = {}\n    for (const [key, val] of Object.entries(preset.tokens)) {\n      if (\n        key.startsWith('--color-brand-') ||\n        key === '--color-primary' ||\n        key === '--color-ring' ||\n        key.startsWith('--growth-radius-')\n      ) {\n        filtered[key] = val\n      }\n    }\n    themeBrandStyle = filtered as CSSProperties\n  }\n\n  return (\n    <div\n      data-slot=\"growth-shell\"\n      data-max-width={maxWidth}\n      data-growth-theme={theme}\n      style={themeBrandStyle}\n      className={cn(\n        'flex min-h-screen flex-col bg-[var(--growth-surface,#ffffff)] text-gray-900 antialiased dark:bg-[var(--growth-surface,#0f172a)] dark:text-gray-100',\n        className,\n      )}\n    >\n      <a\n        href={`#${mainId}`}\n        className=\"sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-600 focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white\"\n      >\n        {resolvedSkipLabel}\n      </a>\n\n      {topNotice ? (\n        <div data-slot=\"growth-shell-notice\" className=\"w-full\">\n          {topNotice}\n        </div>\n      ) : null}\n\n      {header ? (\n        <div data-slot=\"growth-shell-header\" className=\"w-full\">\n          {header}\n        </div>\n      ) : null}\n\n      <main\n        id={mainId}\n        data-slot=\"growth-shell-main\"\n        style={{ maxWidth: containerMaxWidth }}\n        className={cn(\n          'mx-auto w-full flex-1',\n          padded && 'px-4 py-8 sm:px-6 sm:py-10 lg:px-8',\n          mainClassName,\n        )}\n      >\n        {children}\n      </main>\n\n      {footer ? (\n        <div data-slot=\"growth-shell-footer\" className=\"w-full\">\n          {footer}\n        </div>\n      ) : null}\n\n      {consentBanner ? (\n        <div data-slot=\"growth-shell-consent\">{consentBanner}</div>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "growth-shell",
+    "legacySlug": "vela-growth-shell",
+    "aliases": [
+      "vela-growth-shell"
+    ],
+    "version": "2.0.2",
+    "sha256": "5e0490b51029d4b0",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/layout/growth-shell.tsx",
+    "importPath": "@/components/vela/growth/growth-shell",
+    "exports": [
+      "GrowthShell",
+      "GrowthShellLabels",
+      "GrowthShellProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "GrowthShellLabels"
+  }
+}

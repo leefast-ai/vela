@@ -1,0 +1,113 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/table.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/table",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/use-viewport-remaining-height.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/table.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/table.tsx",
+      "content": "// @vela-source: table @2.0.2 sha256:816038cdae8da9eb\n'use client';\n\nimport * as React from \"react\";\nimport { cva } from \"class-variance-authority\";\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { useViewportRemainingHeight } from '@/lib/vela/use-viewport-remaining-height'\n\nexport type TableSize = \"comfortable\" | \"compact\" | \"spacious\";\nexport type TableVariant = \"plain\" | \"bordered\";\n\nconst tableWrapperVariants = cva(\n  \"custom-scrollbar relative w-full overflow-auto rounded-xl bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]\",\n  {\n    variants: {\n      variant: {\n        plain: \"border border-v-border-card\",\n        bordered: \"border border-v-border-strong\",\n      },\n      stickyHeader: {\n        true: \"\",\n        false: \"\",\n      },\n    },\n    defaultVariants: { variant: \"plain\", stickyHeader: false },\n  },\n);\n\nconst tableHeadCellVariants = cva(\"\", {\n  variants: {\n    size: {\n      comfortable: \"h-11 px-4\",\n      compact: \"h-9 px-3\",\n      spacious: \"h-14 px-6\",\n    },\n    sticky: {\n      true: \"sticky top-0 z-20 bg-v-subtle\",\n      false: \"bg-v-subtle/85\",\n    },\n  },\n  defaultVariants: { size: \"comfortable\", sticky: false },\n});\n\nconst tableCellVariants = cva(\n  \"align-middle text-sm text-v-fg\",\n  {\n    variants: {\n      size: {\n        comfortable: \"px-4 py-3.5\",\n        compact: \"px-3 py-2\",\n        spacious: \"px-6 py-5\",\n      },\n    },\n    defaultVariants: { size: \"comfortable\" },\n  },\n);\n\ntype TableContextValue = {\n  size: TableSize;\n  variant: TableVariant;\n  stickyHeader: boolean;\n};\n\nconst TableContext = React.createContext<TableContextValue>({\n  size: \"comfortable\",\n  variant: \"plain\",\n  stickyHeader: false,\n});\n\nexport type TableProps = React.HTMLAttributes<HTMLTableElement> & {\n  size?: TableSize;\n  variant?: TableVariant;\n  stickyHeader?: boolean;\n  maxHeight?: number | string;\n  /** 动态计算剩余视口高度并仅设为 maxHeight（空态/短表不强行撑满） */\n  fillViewportHeight?: boolean;\n  viewportBottomGap?: number;\n  viewportMinHeight?: number;\n  wrapperClassName?: string;\n  wrapperStyle?: React.CSSProperties;\n};\n\nconst Table = React.forwardRef<HTMLTableElement, TableProps>(\n  (\n    {\n      className,\n      size = \"comfortable\",\n      variant = \"plain\",\n      stickyHeader = false,\n      maxHeight,\n      fillViewportHeight = false,\n      viewportBottomGap = 24,\n      viewportMinHeight = 220,\n      wrapperClassName,\n      wrapperStyle,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe();\n    const wrapperRef = React.useRef<HTMLDivElement>(null);\n    const dynamicMaxHeight = useViewportRemainingHeight(wrapperRef, {\n      enabled: fillViewportHeight && maxHeight === undefined,\n      bottomGap: viewportBottomGap,\n      minHeight: viewportMinHeight,\n    });\n    const resolvedMaxHeight =\n      maxHeight !== undefined ? maxHeight : fillViewportHeight ? dynamicMaxHeight : undefined;\n    const resolvedSticky = stickyHeader || resolvedMaxHeight !== undefined || fillViewportHeight;\n    return (\n      <TableContext.Provider value={{ size, variant, stickyHeader: resolvedSticky }}>\n        <div\n          ref={wrapperRef}\n          data-slot=\"table-wrapper\"\n          data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n          data-fill-viewport={fillViewportHeight ? \"true\" : undefined}\n          className={cn(\n            tableWrapperVariants({ variant, stickyHeader: resolvedSticky }),\n            wrapperClassName,\n          )}\n          style={{\n            ...(resolvedMaxHeight !== undefined ? { maxHeight: resolvedMaxHeight } : undefined),\n            ...wrapperStyle,\n          }}\n        >\n          <table\n            ref={ref}\n            data-size={size}\n            data-variant={variant}\n            className={cn(\"w-full caption-bottom text-sm\", className)}\n            {...props}\n          />\n        </div>\n      </TableContext.Provider>\n    );\n  },\n);\nTable.displayName = \"Table\";\n\nconst TableHeader = React.forwardRef<\n  HTMLTableSectionElement,\n  React.HTMLAttributes<HTMLTableSectionElement>\n>(({ className, ...props }, ref) => (\n  <thead ref={ref} className={cn(\"[&_tr]:border-b [&_tr]:border-v-border-hairline\", className)} {...props} />\n));\nTableHeader.displayName = \"TableHeader\";\n\nconst TableBody = React.forwardRef<\n  HTMLTableSectionElement,\n  React.HTMLAttributes<HTMLTableSectionElement>\n>(({ className, ...props }, ref) => (\n  <tbody\n    ref={ref}\n    className={cn(\"[&_tr:last-child]:border-0\", className)}\n    {...props}\n  />\n));\nTableBody.displayName = \"TableBody\";\n\nconst TableFooter = React.forwardRef<\n  HTMLTableSectionElement,\n  React.HTMLAttributes<HTMLTableSectionElement>\n>(({ className, ...props }, ref) => (\n  <tfoot\n    ref={ref}\n    className={cn(\n      \"border-t border-v-border-hairline bg-v-subtle font-medium [&>tr]:last:border-b-0\",\n      className,\n    )}\n    {...props}\n  />\n));\nTableFooter.displayName = \"TableFooter\";\n\nconst TableRow = React.forwardRef<\n  HTMLTableRowElement,\n  React.HTMLAttributes<HTMLTableRowElement>\n>(({ className, ...props }, ref) => (\n  <tr\n    ref={ref}\n    className={cn(\n      \"group border-b border-v-border-hairline bg-v-surface transition-colors hover:bg-v-hover-tint data-[state=selected]:bg-v-accent-soft\",\n      className,\n    )}\n    {...props}\n  />\n));\nTableRow.displayName = \"TableRow\";\n\ntype TableHeadProps = React.ThHTMLAttributes<HTMLTableCellElement> & {\n  size?: TableSize;\n};\n\nconst TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(\n  ({ className, size: sizeProp, ...props }, ref) => {\n    const { size: contextSize, stickyHeader } = React.useContext(TableContext);\n    const size = sizeProp ?? contextSize;\n\n    return (\n      <th\n        ref={ref}\n        className={cn(\n          \"text-left align-middle text-xs font-medium text-v-fg-muted [&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:!px-0 [&:has([role=checkbox])]:text-center\",\n          tableHeadCellVariants({ size, sticky: stickyHeader }),\n          className,\n        )}\n        {...props}\n      />\n    );\n  },\n);\nTableHead.displayName = \"TableHead\";\n\ntype TableCellProps = React.TdHTMLAttributes<HTMLTableCellElement> & {\n  size?: TableSize;\n};\n\nconst TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(\n  ({ className, size: sizeProp, ...props }, ref) => {\n    const { size: contextSize, variant } = React.useContext(TableContext);\n    const size = sizeProp ?? contextSize;\n\n    return (\n      <td\n        ref={ref}\n        className={cn(\n          tableCellVariants({ size }),\n          variant === \"bordered\" &&\n            \"border-r border-v-border-hairline last:border-r-0\",\n          \"[&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:!px-0 [&:has([role=checkbox])]:text-center [&:has([role=checkbox])]:align-middle\",\n          className,\n        )}\n        {...props}\n      />\n    );\n  },\n);\nTableCell.displayName = \"TableCell\";\n\nconst TableCaption = React.forwardRef<\n  HTMLTableCaptionElement,\n  React.HTMLAttributes<HTMLTableCaptionElement>\n>(({ className, ...props }, ref) => (\n  <caption\n    ref={ref}\n    className={cn(\"mt-4 text-sm text-v-fg-muted\", className)}\n    {...props}\n  />\n));\nTableCaption.displayName = \"TableCaption\";\n\nexport {\n  Table,\n  TableHeader,\n  TableBody,\n  TableFooter,\n  TableHead,\n  TableRow,\n  TableCell,\n  TableCaption,\n};\n\n/** @deprecated 使用 TableHeader */\nexport const THead = TableHeader;\n/** @deprecated 使用 TableBody */\nexport const TBody = TableBody;\n/** @deprecated 使用 TableHead */\nexport const TH = TableHead;\n/** @deprecated 使用 TableCell */\nexport const TD = TableCell;\n/** @deprecated 使用 TableRow */\nexport const TR = TableRow;\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "table",
+    "legacySlug": "vela-table",
+    "aliases": [
+      "vela-table"
+    ],
+    "version": "2.0.2",
+    "sha256": "816038cdae8da9eb",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/table.tsx",
+    "importPath": "@/components/vela/ui/table",
+    "exports": [
+      "TBody",
+      "TD",
+      "TH",
+      "THead",
+      "TR",
+      "Table",
+      "TableBody",
+      "TableCaption",
+      "TableCell",
+      "TableFooter",
+      "TableHead",
+      "TableHeader",
+      "TableProps",
+      "TableRow",
+      "TableSize",
+      "TableVariant"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

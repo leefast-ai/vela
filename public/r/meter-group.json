@@ -1,0 +1,68 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "meter-group",
+  "type": "registry:ui",
+  "title": "Meter Group",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/meter-group.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/meter-group",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-blue-light-500": "#0ba5ec",
+      "color-brand-500": "#465fff",
+      "color-error-500": "#f04438",
+      "color-success-500": "#12b76a",
+      "color-theme-purple-500": "#7a5af8",
+      "color-warning-500": "#f79009"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/meter-group.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/meter-group.tsx",
+      "content": "// @vela-source: meter-group @2.0.2 sha256:363a7194b1981e7a\n'use client';\n\nimport type { HTMLAttributes, ReactNode } from 'react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface MeterGroupLabels {\n  label: string\n}\n\nexport const DEFAULT_METER_GROUP_LABELS: MeterGroupLabels = {\n  label: \"Capacity breakdown\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof MeterGroupLabels>> = {\n  \"Capacity breakdown\": \"label\",\n}\nfunction _useStandaloneLocale(labels?: Partial<MeterGroupLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type MeterTone =\n  | 'brand'\n  | 'info'\n  | 'success'\n  | 'warning'\n  | 'danger'\n  | 'violet'\n  | 'neutral'\n\nexport interface MeterGroupItem {\n  key?: string\n  label: string\n  value: number\n  color?: string\n  tone?: MeterTone\n  icon?: ReactNode\n  description?: string\n}\n\nconst TONE_PALETTE: MeterTone[] = ['brand', 'info', 'success', 'warning', 'violet', 'danger']\n\nconst TONE_BAR_CLASSES: Record<MeterTone, string> = {\n  brand: 'bg-brand-500',\n  info: 'bg-blue-light-500',\n  success: 'bg-success-500',\n  warning: 'bg-warning-500',\n  danger: 'bg-error-500',\n  violet: 'bg-theme-purple-500',\n  neutral: 'bg-gray-400 dark:bg-gray-500',\n}\n\nexport interface MeterGroupProps extends HTMLAttributes<HTMLDivElement> {\n  items: readonly MeterGroupItem[]\n  max?: number\n  unit?: string\n  orientation?: 'horizontal' | 'vertical'\n  labelPosition?: 'start' | 'end'\n  showLegend?: boolean\n  showTotal?: boolean\n  size?: 'sm' | 'md' | 'lg'\n  label?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<MeterGroupLabels>\n}\n\nexport function MeterGroup({\n  items,\n  max: maxProp,\n  unit = '%',\n  orientation = 'horizontal',\n  labelPosition = 'end',\n  showLegend = true,\n  showTotal = false,\n  size = 'md',\n  label,\n  className,\n  labels, ...props\n}: MeterGroupProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedLabel = label ?? select('容量占比', 'Capacity breakdown')\n  const sanitized = items.map((item, idx) => ({\n    ...item,\n    safeValue: Number.isFinite(item.value) ? Math.max(0, item.value) : 0,\n    resolvedTone: item.tone ?? TONE_PALETTE[idx % TONE_PALETTE.length],\n  }))\n\n  const sum = sanitized.reduce((acc, item) => acc + item.safeValue, 0)\n  const max = maxProp !== undefined && maxProp > 0 ? maxProp : Math.max(100, sum)\n  const isVertical = orientation === 'vertical'\n\n  const barThickness =\n    size === 'sm'\n      ? isVertical\n        ? 'w-2.5 h-44'\n        : 'h-2'\n      : size === 'lg'\n        ? isVertical\n          ? 'w-5 h-56'\n          : 'h-4'\n        : isVertical\n          ? 'w-3.5 h-48'\n          : 'h-2.5'\n\n  const legendEl = showLegend ? (\n    <ul\n      className={cn(\n        'flex flex-wrap gap-x-5 gap-y-2 text-xs',\n        isVertical && 'flex-col justify-center',\n      )}\n    >\n      {sanitized.map((item) => {\n        const pct = max > 0 ? Math.min(100, Math.round((item.safeValue / max) * 1000) / 10) : 0\n        return (\n          <li key={item.key ?? item.label} className=\"inline-flex items-center gap-2\">\n            {item.icon ? (\n              <span className=\"inline-flex shrink-0 text-gray-500 dark:text-gray-400 [&_svg]:size-3.5\">\n                {item.icon}\n              </span>\n            ) : (\n              <i\n                aria-hidden=\"true\"\n                className={cn(\n                  'size-2.5 shrink-0 rounded-full',\n                  !item.color && TONE_BAR_CLASSES[item.resolvedTone],\n                )}\n                style={item.color ? { backgroundColor: item.color } : undefined}\n              />\n            )}\n            <span className=\"text-gray-700 dark:text-gray-300\">{item.label}</span>\n            <strong className=\"font-mono font-semibold tabular-nums text-gray-900 dark:text-white\">\n              {item.safeValue.toLocaleString()}\n              {unit}\n            </strong>\n            {unit !== '%' ? (\n              <span className=\"font-mono text-[11px] text-gray-400 tabular-nums dark:text-gray-500\">\n                ({pct}%)\n              </span>\n            ) : null}\n          </li>\n        )\n      })}\n    </ul>\n  ) : null\n\n  const barEl = (\n    <div\n      role=\"meter\"\n      aria-label={resolvedLabel}\n      aria-valuemin={0}\n      aria-valuemax={max}\n      aria-valuenow={Math.min(max, sum)}\n      className={cn(\n        'flex overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800',\n        isVertical ? 'flex-col-reverse' : 'w-full flex-row',\n        barThickness,\n      )}\n    >\n      {sanitized.map((item) => {\n        const ratio = max > 0 ? Math.min(100, (item.safeValue / max) * 100) : 0\n        if (ratio <= 0) return null\n        return (\n          <span\n            key={item.key ?? item.label}\n            title={`${item.label}: ${item.safeValue}${unit}`}\n            data-meter-segment={item.label}\n            className={cn(\n              'block transition-all duration-300',\n              !isVertical && 'border-r border-white/60 last:border-r-0 dark:border-gray-900/60',\n              isVertical && 'border-t border-white/60 last:border-t-0 dark:border-gray-900/60',\n              !item.color && TONE_BAR_CLASSES[item.resolvedTone],\n            )}\n            style={{\n              ...(isVertical ? { height: `${ratio}%` } : { width: `${ratio}%` }),\n              ...(item.color ? { backgroundColor: item.color } : {}),\n            }}\n          />\n        )\n      })}\n    </div>\n  )\n\n  return (\n    <div\n      data-slot=\"meter-group\"\n      className={cn(\n        isVertical ? 'inline-flex items-center gap-4' : 'grid gap-2.5',\n        className,\n      )}\n      {...props}\n    >\n      {showTotal && !isVertical ? (\n        <div className=\"flex items-baseline justify-between text-xs\">\n          <span className=\"font-medium text-gray-600 dark:text-gray-300\">{resolvedLabel}</span>\n          <span className=\"font-mono tabular-nums text-gray-500 dark:text-gray-400\">\n            <strong className=\"font-semibold text-gray-900 dark:text-white\">\n              {sum.toLocaleString()}\n              {unit}\n            </strong>{' '}\n            / {max.toLocaleString()}\n            {unit}\n          </span>\n        </div>\n      ) : null}\n      {labelPosition === 'start' ? legendEl : null}\n      {barEl}\n      {labelPosition === 'end' ? legendEl : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "meter-group",
+    "legacySlug": "vela-meter-group",
+    "aliases": [
+      "vela-meter-group"
+    ],
+    "version": "2.0.2",
+    "sha256": "363a7194b1981e7a",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/meter-group.tsx",
+    "importPath": "@/components/vela/ui/meter-group",
+    "exports": [
+      "MeterGroup",
+      "MeterGroupItem",
+      "MeterGroupLabels",
+      "MeterGroupProps",
+      "MeterTone"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "MeterGroupLabels"
+  }
+}

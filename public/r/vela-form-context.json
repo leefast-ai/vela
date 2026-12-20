@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-context",
+  "type": "registry:ui",
+  "title": "Form Context",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/form-context.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/form-context",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/components/vela/ui/form-context.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/form-context.tsx",
+      "content": "// @vela-source: form-context @2.0.2 sha256:7f46fa654b3d1740\n'use client';\n\nimport * as React from 'react'\n\nexport type FormLayout = 'vertical' | 'horizontal' | 'inline'\nexport type LabelWidth = 'sm' | 'md' | 'lg'\nexport type InputSkin = 'outlined' | 'filled' | 'borderless' | 'underlined'\n\nexport type FormContextValue = {\n  layout: FormLayout\n  labelWidth: LabelWidth\n  inputSkin?: InputSkin\n}\n\nconst defaultValue: FormContextValue = {\n  layout: 'vertical',\n  labelWidth: 'md',\n}\n\nexport const FormContext = React.createContext<FormContextValue>(defaultValue)\n\nexport type FormProviderProps = Partial<FormContextValue> & {\n  children: React.ReactNode\n}\n\nexport function FormProvider({ children, layout, labelWidth, inputSkin }: FormProviderProps) {\n  const parent = React.useContext(FormContext)\n  return (\n    <FormContext.Provider\n      value={{\n        layout: layout ?? parent.layout,\n        labelWidth: labelWidth ?? parent.labelWidth,\n        inputSkin: inputSkin ?? parent.inputSkin,\n      }}\n    >\n      {children}\n    </FormContext.Provider>\n  )\n}\n\nexport function useFormContext() {\n  return React.useContext(FormContext)\n}\n\nexport const labelWidthClass: Record<LabelWidth, string> = {\n  sm: 'sm:w-20',\n  md: 'sm:w-30',\n  lg: 'sm:w-40',\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "form-context",
+    "legacySlug": "vela-form-context",
+    "aliases": [
+      "vela-form-context"
+    ],
+    "version": "2.0.2",
+    "sha256": "7f46fa654b3d1740",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/form-context.tsx",
+    "importPath": "@/components/vela/ui/form-context",
+    "exports": [
+      "FormContext",
+      "FormContextValue",
+      "FormLayout",
+      "FormProvider",
+      "FormProviderProps",
+      "InputSkin",
+      "LabelWidth",
+      "labelWidthClass",
+      "useFormContext"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-form-context"
+  }
+}

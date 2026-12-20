@@ -1,0 +1,125 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-run-card",
+  "type": "registry:component",
+  "title": "Agent Run Card",
+  "description": "Standalone @vela/ai module (ai/src/agents/agent-run-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/agent-run-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/tool-call-row.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-success": "var(--v-success)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-warning": "var(--v-warning)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-warning": "oklch(0.715 0.155 72)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-warning": "oklch(0.785 0.145 72)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/agent-run-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/agent-run-card.tsx",
+      "content": "// @vela-source: agent-run-card @2.0.2 sha256:13ab29a2101b783a\n'use client';\n\nimport { useEffect, useState } from 'react'\nimport {\n  Activity,\n  ChevronDown,\n  ChevronRight,\n  RotateCcw,\n  Square,\n  Timer,\n} from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\nimport { ToolCallRow, type ToolCallRowProps } from '@/components/vela/ai/tool-call-row'\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface AgentRunCardLabels {\n  abort: string\n  retry: string\n  progressStep: string\n  agentTaskExecutionProgress: string\n  executionSteps: string\n}\n\nexport const DEFAULT_AGENT_RUN_CARD_LABELS: AgentRunCardLabels = {\n  abort: \"Abort\",\n  retry: \"Retry\",\n  progressStep: \"Progress: Step {step} / {total}\",\n  agentTaskExecutionProgress: \"Agent task execution progress\",\n  executionSteps: \"Execution steps ({count})\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof AgentRunCardLabels>> = {\n  \"Abort\": \"abort\",\n  \"Retry\": \"retry\",\n  \"Progress: Step {step} / {total}\": \"progressStep\",\n  \"Agent task execution progress\": \"agentTaskExecutionProgress\",\n  \"Execution steps ({count})\": \"executionSteps\",\n}\nfunction _useStandaloneLocale(labels?: Partial<AgentRunCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type AgentRunStatus = 'pending' | 'running' | 'success' | 'error' | 'aborted'\n\nexport interface AgentRunStep extends Omit<ToolCallRowProps, 'className'> {\n  id: string\n}\n\nexport interface AgentRunCardProps {\n  /** 任务标题 */\n  title: string\n  /** 任务副标题或触发来源 */\n  subtitle?: string\n  /** 运行总状态 */\n  status: AgentRunStatus\n  /** 分步工具调用列表 */\n  steps: readonly AgentRunStep[]\n  /** 当前步数（默认按已完成/运行中自动推算） */\n  currentStep?: number\n  /** 总步数（默认 `steps.length`） */\n  totalSteps?: number\n  /** 已运行秒数 */\n  elapsedSeconds?: number\n  /** 运行中是否自动递增计时器 */\n  autoTick?: boolean\n  /** 中止回调 */\n  onAbort?: () => void\n  /** 重试回调 */\n  onRetry?: () => void\n  /** 默认是否展开步骤列表 */\n  defaultExpanded?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<AgentRunCardLabels>\n}\n\nconst RUN_STATUS_META: Record<\n  AgentRunStatus,\n  { zh: string; en: string; color: 'light' | 'info' | 'success' | 'error' | 'warning'; barClass: string }\n> = {\n  pending: { zh: '排队中', en: 'Queued', color: 'light', barClass: 'bg-v-fg-subtle' },\n  running: { zh: '执行中', en: 'Running', color: 'info', barClass: 'bg-v-accent' },\n  success: { zh: '已完成', en: 'Completed', color: 'success', barClass: 'bg-v-success' },\n  error: { zh: '执行失败', en: 'Failed', color: 'error', barClass: 'bg-v-danger' },\n  aborted: { zh: '已中止', en: 'Aborted', color: 'warning', barClass: 'bg-v-warning' },\n}\n\nfunction formatClock(totalSeconds: number): string {\n  const mins = Math.floor(totalSeconds / 60)\n  const secs = totalSeconds % 60\n  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`\n}\n\nexport function AgentRunCard({\n  title,\n  subtitle,\n  status,\n  steps,\n  currentStep,\n  totalSteps,\n  elapsedSeconds = 0,\n  autoTick = true,\n  onAbort,\n  onRetry,\n  defaultExpanded = true,\n  className,\n labels, }: AgentRunCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const [seconds, setSeconds] = useState(elapsedSeconds)\n  const [expanded, setExpanded] = useState(defaultExpanded)\n\n  useEffect(() => {\n    setSeconds(elapsedSeconds)\n  }, [elapsedSeconds])\n\n  useEffect(() => {\n    if (status !== 'running' || !autoTick) return\n    const timer = setInterval(() => {\n      setSeconds((prev) => prev + 1)\n    }, 1000)\n    return () => clearInterval(timer)\n  }, [status, autoTick])\n\n  const total = Math.max(totalSteps ?? steps.length, 1)\n  const completedCount = steps.filter((s) => s.status === 'success').length\n  const runningIndex = steps.findIndex((s) => s.status === 'running')\n  const inferredStep =\n    currentStep ??\n    (status === 'success'\n      ? total\n      : runningIndex >= 0\n        ? runningIndex + 1\n        : completedCount)\n  const progressPct = Math.min(100, Math.round((inferredStep / total) * 100))\n  const meta = RUN_STATUS_META[status]\n\n  return (\n    <motion.section\n      data-slot=\"agent-run-card\"\n      data-status={status}\n      className={cn(\n        'overflow-hidden rounded-2xl border border-v-border-hairline bg-v-surface shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n        className,\n      )}\n    \n      initial={reducedMotion ? false : { opacity: 0.96, y: 4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n    >\n      <div className=\"border-b border-v-border-hairline bg-v-subtle px-4 py-3.5\">\n        <div className=\"flex flex-wrap items-start justify-between gap-3\">\n          <div className=\"flex min-w-0 items-start gap-2.5\">\n            <span className=\"mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-v-accent-soft text-v-accent-text\">\n              <Activity\n                className={cn(\n                  'size-4',\n                  status === 'running' && 'animate-pulse motion-reduce:animate-none',\n                )}\n                aria-hidden=\"true\"\n              />\n            </span>\n            <div className=\"min-w-0\">\n              <div className=\"flex flex-wrap items-center gap-2\">\n                <h3 className=\"truncate text-sm font-semibold text-v-fg\">\n                  {title}\n                </h3>\n                <Badge size=\"xs\" variant=\"light\" color={meta.color}>\n                  {text(meta.zh, meta.en)}\n                </Badge>\n              </div>\n              {subtitle ? (\n                <p className=\"mt-0.5 text-xs text-v-fg-muted\">{subtitle}</p>\n              ) : null}\n            </div>\n          </div>\n\n          <div className=\"flex flex-wrap items-center gap-2\">\n            <span\n              data-slot=\"agent-run-timer\"\n              className=\"inline-flex items-center gap-1 rounded-lg border bg-v-surface px-2 py-1 font-mono text-xs text-v-fg-muted border-v-border-strong\"\n            >\n              <Timer className=\"size-3.5 text-v-fg-subtle\" aria-hidden=\"true\" />\n              <span>{formatClock(seconds)}</span>\n            </span>\n\n            {status === 'running' && onAbort ? (\n              <Button\n                type=\"button\"\n                size=\"xs\"\n                variant=\"danger-outline\"\n                onClick={onAbort}\n                className=\"h-7 gap-1\"\n              >\n                <Square className=\"size-3 fill-current\" aria-hidden=\"true\" />\n                <span>{text('中止', 'Abort')}</span>\n              </Button>\n            ) : null}\n\n            {(status === 'error' || status === 'aborted' || status === 'success') && onRetry ? (\n              <Button\n                type=\"button\"\n                size=\"xs\"\n                variant=\"outline\"\n                onClick={onRetry}\n                className=\"h-7 gap-1\"\n              >\n                <RotateCcw className=\"size-3\" aria-hidden=\"true\" />\n                <span>{text('重试', 'Retry')}</span>\n              </Button>\n            ) : null}\n          </div>\n        </div>\n\n        <div className=\"mt-3 space-y-1.5\">\n          <div className=\"flex items-center justify-between text-xs text-v-fg-muted\">\n            <span>\n              {text('执行进度：第 {step} / {total} 步', 'Progress: Step {step} / {total}', {\n                step: inferredStep,\n                total,\n              })}\n            </span>\n            <span className=\"font-mono font-medium text-v-fg\">\n              {progressPct}%\n            </span>\n          </div>\n          <div\n            role=\"progressbar\"\n            aria-valuenow={progressPct}\n            aria-valuemin={0}\n            aria-valuemax={100}\n            aria-label={text('Agent 任务执行进度', 'Agent task execution progress')}\n            className=\"h-2 w-full overflow-hidden rounded-full bg-v-muted\"\n          >\n            <div\n              style={{ width: `${progressPct}%` }}\n              className={cn(\n                'h-full rounded-full transition-all duration-300 motion-reduce:transition-none',\n                meta.barClass,\n                status === 'running' && 'animate-pulse motion-reduce:animate-none',\n              )}\n            />\n          </div>\n        </div>\n      </div>\n\n      <div className=\"px-4 py-3\">\n        <button\n          type=\"button\"\n          onClick={() => setExpanded((prev) => !prev)}\n          aria-expanded={expanded}\n          className=\"mb-2 flex items-center gap-1.5 text-xs font-medium text-v-fg-muted hover:text-v-fg\"\n        >\n          {expanded ? (\n            <ChevronDown className=\"size-3.5\" aria-hidden=\"true\" />\n          ) : (\n            <ChevronRight className=\"size-3.5\" aria-hidden=\"true\" />\n          )}\n          <span>\n            {text('执行步骤明细（{count}）', 'Execution steps ({count})', {\n              count: steps.length,\n            })}\n          </span>\n        </button>\n\n        {expanded ? (\n          <div className=\"space-y-2\">\n            {steps.map(({ id, ...stepProps }) => (\n              <ToolCallRow key={id} {...stepProps} />\n            ))}\n          </div>\n        ) : null}\n      </div>\n    </motion.section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "agent-run-card",
+    "legacySlug": "vela-agent-run-card",
+    "aliases": [
+      "vela-agent-run-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "13ab29a2101b783a",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/agents/agent-run-card.tsx",
+    "importPath": "@/components/vela/ai/agent-run-card",
+    "exports": [
+      "AgentRunCard",
+      "AgentRunCardLabels",
+      "AgentRunCardProps",
+      "AgentRunStatus",
+      "AgentRunStep"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "AgentRunCardLabels"
+  }
+}

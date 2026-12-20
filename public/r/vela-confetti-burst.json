@@ -1,0 +1,74 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confetti-burst",
+  "type": "registry:ui",
+  "title": "Confetti Burst",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/confetti-burst.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/confetti-burst",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8"
+    },
+    "light": {
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)"
+    },
+    "dark": {
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/confetti-burst.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/confetti-burst.tsx",
+      "content": "// @vela-source: confetti-burst @2.0.2 sha256:8c3ff4f3fcb918e5\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { Sparkles } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface ConfettiBurstLabels {\n  celebrate: string\n}\n\nexport const DEFAULT_CONFETTI_BURST_LABELS: ConfettiBurstLabels = {\n  celebrate: \"Celebrate\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ConfettiBurstLabels>> = {\n  \"Celebrate\": \"celebrate\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ConfettiBurstLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ConfettiBurstProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 触发粒子数量（默认 16） */\n  particleCount?: number\n  /** 自定义调色板 */\n  colors?: readonly string[]\n  /** 手动触发回调（playing 演示模式不触发） */\n  onBurst?: () => void\n  /** 默认按钮文案覆盖 */\n  label?: string\n  /** 画廊悬停微剧本演示：开启时自动触发一次礼花绽放 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ConfettiBurstLabels>\n}\n\nconst DEFAULT_CONFETTI_COLORS = [\n  '#465fff',\n  '#38bdf8',\n  '#10b981',\n  '#f59e0b',\n  '#ec4899',\n  '#8b5cf6',\n] as const\n\nexport const ConfettiBurst = React.forwardRef<HTMLDivElement, ConfettiBurstProps>(\n  (\n    {\n      particleCount = 16,\n      colors = DEFAULT_CONFETTI_COLORS,\n      onBurst,\n      label,\n      playing = false,\n      children,\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const [burstKey, setBurstKey] = React.useState(0)\n    const [activeBurst, setActiveBurst] = React.useState(false)\n\n    const triggerInternalBurst = React.useCallback((notify: boolean) => {\n      setBurstKey((k) => k + 1)\n      setActiveBurst(true)\n      if (notify) onBurst?.()\n    }, [onBurst])\n\n    React.useEffect(() => {\n      if (!activeBurst) return\n      const timer = window.setTimeout(() => setActiveBurst(false), 900)\n      return () => window.clearTimeout(timer)\n    }, [activeBurst, burstKey])\n\n    React.useEffect(() => {\n      if (!playing) return\n      triggerInternalBurst(false)\n      const interval = window.setInterval(() => triggerInternalBurst(false), 1600)\n      return () => window.clearInterval(interval)\n    }, [playing, triggerInternalBurst])\n\n    const particles = React.useMemo(() => {\n      return Array.from({ length: particleCount }, (_, idx) => {\n        const angle = (idx / particleCount) * Math.PI * 2 + (idx % 3) * 0.14\n        const distance = 42 + ((idx * 19) % 34)\n        const dx = Math.round(Math.cos(angle) * distance)\n        const dy = Math.round(Math.sin(angle) * distance - 12)\n        const rotate = ((idx * 47) % 320) - 160\n        const color = colors[idx % colors.length]\n        const shape = idx % 3 === 0 ? 'circle' : idx % 3 === 1 ? 'pill' : 'diamond'\n        return { idx, dx, dy, rotate, color, shape }\n      })\n    }, [particleCount, colors])\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"confetti-burst\"\n        data-locale={locale}\n        data-bursting={activeBurst ? 'true' : 'false'}\n        data-playing={playing ? 'true' : 'false'}\n        className={cn('relative inline-flex items-center justify-center', className)}\n        {...props}\n      >\n        <AnimatePresence>\n          {activeBurst && !reducedMotion ? (\n            <span\n              key={burstKey}\n              aria-hidden=\"true\"\n              data-slot=\"confetti-particles\"\n              className=\"pointer-events-none absolute left-1/2 top-1/2 z-30\"\n            >\n              {particles.map((p) => (\n                <motion.span\n                  key={p.idx}\n                  initial={{ x: 0, y: 0, scale: 0.2, opacity: 1, rotate: 0 }}\n                  animate={{\n                    x: p.dx,\n                    y: p.dy,\n                    scale: [0.4, 1.05, 0.8],\n                    opacity: [1, 1, 0],\n                    rotate: p.rotate,\n                  }}\n                  transition={{\n                    duration: 0.78,\n                    ease: [0.16, 1, 0.3, 1],\n                  }}\n                  style={{ backgroundColor: p.color }}\n                  className={cn(\n                    'absolute -left-1 -top-1 block',\n                    p.shape === 'circle'\n                      ? 'size-2 rounded-full'\n                      : p.shape === 'pill'\n                        ? 'h-1.5 w-3 rounded-full'\n                        : 'size-2 rotate-45 rounded-[2px]',\n                  )}\n                />\n              ))}\n            </span>\n          ) : null}\n        </AnimatePresence>\n\n        {children ? (\n          <div onClick={() => triggerInternalBurst(true)} className=\"inline-flex\">\n            {children}\n          </div>\n        ) : (\n          <motion.button\n            type=\"button\"\n            onClick={() => triggerInternalBurst(true)}\n            whileTap={reducedMotion ? undefined : { scale: 0.95 }}\n            transition={VELA_SPRING.snappy}\n            className=\"inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-[var(--vela-shadow-card)] transition-colors hover:bg-brand-700 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/30\"\n          >\n            <Sparkles className=\"size-3.5\" />\n            <span>{label ?? (select('庆祝一下', 'Celebrate'))}</span>\n          </motion.button>\n        )}\n      </div>\n    )\n  },\n)\n\nConfettiBurst.displayName = 'ConfettiBurst'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "confetti-burst",
+    "legacySlug": "vela-confetti-burst",
+    "aliases": [
+      "vela-confetti-burst"
+    ],
+    "version": "2.0.2",
+    "sha256": "8c3ff4f3fcb918e5",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/confetti-burst.tsx",
+    "importPath": "@/components/vela/ui/confetti-burst",
+    "exports": [
+      "ConfettiBurst",
+      "ConfettiBurstLabels",
+      "ConfettiBurstProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ConfettiBurstLabels",
+    "aliasedFrom": "vela-confetti-burst"
+  }
+}

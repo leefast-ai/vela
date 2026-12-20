@@ -1,0 +1,105 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "follow-up-chips",
+  "type": "registry:component",
+  "title": "Follow Up Chips",
+  "description": "Standalone @vela/ai module (ai/src/chat/follow-up-chips.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/follow-up-chips",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/follow-up-chips.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/follow-up-chips.tsx",
+      "content": "// @vela-source: follow-up-chips @2.0.2 sha256:e299845e46c1d0db\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { ArrowUpRight, Sparkles } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface FollowUpChipItem {\n  id?: string\n  label: string\n  prompt?: string\n  icon?: React.ReactNode\n}\n\nexport interface FollowUpChipsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {\n  /** Follow-up prompt suggestions (strings or structured items) */\n  items: readonly (string | FollowUpChipItem)[]\n  /** Optional heading above the chips */\n  heading?: React.ReactNode\n  /** Fired when a user clicks a follow-up chip */\n  onSelect?: (prompt: string, item: FollowUpChipItem) => void\n  /** Disable all chips */\n  disabled?: boolean\n}\n\nfunction normalizeChip(item: string | FollowUpChipItem, idx: number): FollowUpChipItem {\n  if (typeof item === 'string') {\n    return { id: `chip-${idx}`, label: item, prompt: item }\n  }\n  return { id: item.id ?? `chip-${idx}`, ...item, prompt: item.prompt ?? item.label }\n}\n\n/**\n * FollowUpChips — staggered spring-in AI follow-up suggestion chips consuming OKLCH `--v-*` tokens\n * and `useReducedMotionSafe()`. Zero mandatory locale dependency.\n */\nexport const FollowUpChips = React.forwardRef<HTMLDivElement, FollowUpChipsProps>(\n  ({ items, heading, onSelect, disabled = false, className, ...props }, ref) => {\n    const reducedMotion = useReducedMotionSafe()\n    const normalized = React.useMemo(\n      () => items.map((item, idx) => normalizeChip(item, idx)),\n      [items],\n    )\n\n    if (normalized.length === 0) return null\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"follow-up-chips\"\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn('flex flex-col gap-2', className)}\n        {...props}\n      >\n        {heading ? (\n          <div className=\"inline-flex items-center gap-1.5 text-xs font-medium text-v-fg-muted\">\n            <Sparkles className=\"size-3.5 text-v-accent-text\" aria-hidden=\"true\" />\n            <span>{heading}</span>\n          </div>\n        ) : null}\n\n        <div className=\"flex flex-wrap gap-2\">\n          {normalized.map((item, idx) => (\n            <motion.button\n              key={item.id}\n              type=\"button\"\n              disabled={disabled}\n              data-slot=\"follow-up-chip\"\n              initial={reducedMotion ? { opacity: 0.96 } : { opacity: 0, y: 8, scale: 0.96 }}\n              animate={{ opacity: 1, y: 0, scale: 1 }}\n              whileTap={disabled || reducedMotion ? undefined : { scale: 0.97 }}\n              transition={\n                reducedMotion\n                  ? VELA_REDUCED_TRANSITION\n                  : { ...VELA_SPRING.snappy, delay: Math.min(idx * 0.045, 0.27) }\n              }\n              onClick={() => onSelect?.(item.prompt ?? item.label, item)}\n              className=\"group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-v-border-card bg-v-surface px-3 py-1.5 text-xs font-medium text-v-fg shadow-v-btn-secondary backdrop-blur-[var(--v-glass-blur,0px)] transition-colors hover:border-v-accent/40 hover:bg-v-accent-soft hover:text-v-accent-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring disabled:cursor-not-allowed disabled:opacity-45\"\n            >\n              {item.icon ? (\n                <span className=\"shrink-0 text-v-fg-subtle group-hover:text-v-accent-text\">\n                  {item.icon}\n                </span>\n              ) : null}\n              <span>{item.label}</span>\n              <ArrowUpRight\n                className=\"size-3 shrink-0 text-v-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-v-accent-text\"\n                aria-hidden=\"true\"\n              />\n            </motion.button>\n          ))}\n        </div>\n      </div>\n    )\n  },\n)\nFollowUpChips.displayName = 'FollowUpChips'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "follow-up-chips",
+    "legacySlug": "vela-follow-up-chips",
+    "aliases": [
+      "vela-follow-up-chips"
+    ],
+    "version": "2.0.2",
+    "sha256": "e299845e46c1d0db",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/follow-up-chips.tsx",
+    "importPath": "@/components/vela/ai/follow-up-chips",
+    "exports": [
+      "FollowUpChipItem",
+      "FollowUpChips",
+      "FollowUpChipsProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-follow-up-chips"
+  }
+}

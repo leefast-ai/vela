@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "apexcharts-entry",
+  "type": "registry:lib",
+  "title": "Apexcharts Entry",
+  "description": "Standalone @vela/charts module (charts/src/apexcharts-entry.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [
+    "apexcharts"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/charts-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/charts/apexcharts-entry.ts",
+      "type": "registry:lib",
+      "target": "src/components/vela/charts/apexcharts-entry.ts",
+      "content": "// @vela-source: apexcharts-entry @2.0.2 sha256:697e84e27048f972\nimport ApexCharts from 'apexcharts/core'\nimport 'apexcharts/line'\nimport 'apexcharts/bar'\nimport 'apexcharts/pie'\nimport 'apexcharts/radialBar'\nimport 'apexcharts/heatmap'\nimport 'apexcharts/candlestick'\nimport 'apexcharts/radar'\nimport 'apexcharts/treemap'\nimport 'apexcharts/features/all'\n\nexport default ApexCharts\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "apexcharts-entry",
+    "legacySlug": "vela-apexcharts-entry",
+    "aliases": [
+      "vela-apexcharts-entry"
+    ],
+    "version": "2.0.2",
+    "sha256": "697e84e27048f972",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/apexcharts-entry.ts",
+    "importPath": "@/components/vela/charts/apexcharts-entry",
+    "exports": [
+      "default"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

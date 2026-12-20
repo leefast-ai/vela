@@ -1,0 +1,80 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "top-status-bar",
+  "type": "registry:ui",
+  "title": "Top Status Bar",
+  "description": "Standalone @vela/ui module (ui/src/layouts/top-status-bar.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/top-status-bar",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/navigation.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-blue-light-200": "#b9e6fe",
+      "color-blue-light-50": "#f0f9ff",
+      "color-blue-light-500": "#0ba5ec",
+      "color-blue-light-800": "#065986",
+      "color-brand-400": "#7592ff",
+      "color-brand-600": "#3641f5",
+      "color-error-200": "#fecdca",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-800": "#912018",
+      "color-warning-200": "#fedf89",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-800": "#93370d"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/top-status-bar.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/top-status-bar.tsx",
+      "content": "// @vela-source: top-status-bar @2.0.2 sha256:f98338882ff51710\n'use client';\n\nimport { Fragment, type HTMLAttributes, type ReactNode } from 'react'\nimport { ChevronRight } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport type { LinkRenderer } from '@/components/vela/ui/navigation'\n\nexport interface TopStatusBarLabels {\n  breadcrumb: string\n  globalNodeAndCluster: string\n}\n\nexport const DEFAULT_TOP_STATUS_BAR_LABELS: TopStatusBarLabels = {\n  breadcrumb: \"Breadcrumb\",\n  globalNodeAndCluster: \"Global node and cluster status bar\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof TopStatusBarLabels>> = {\n  \"Breadcrumb\": \"breadcrumb\",\n  \"Global node and cluster status bar\": \"globalNodeAndCluster\",\n}\nfunction _useStandaloneLocale(labels?: Partial<TopStatusBarLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type TopStatusBarTone = 'default' | 'info' | 'warning' | 'danger'\n\nexport interface TopStatusBarBreadcrumbItem {\n  label: string\n  /** 路由目标路径（兼容 React Router `to` 命名） */\n  to?: string\n  /** 链接地址（兼容标准 `href` 命名） */\n  href?: string\n  /** 点击回调 */\n  onClick?: () => void\n}\n\nconst TONE_STYLES: Record<TopStatusBarTone, string> = {\n  default:\n    'border-gray-200 bg-white text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300',\n  info:\n    'border-blue-light-200/80 bg-blue-light-50/60 text-blue-light-800 dark:border-blue-light-500/25 dark:bg-blue-light-500/10 dark:text-blue-light-200',\n  warning:\n    'border-warning-200/80 bg-warning-50/70 text-warning-800 dark:border-warning-500/25 dark:bg-warning-500/10 dark:text-warning-200',\n  danger:\n    'border-error-200/80 bg-error-50/70 text-error-800 dark:border-error-500/25 dark:bg-error-500/10 dark:text-error-200',\n}\n\nexport interface TopStatusBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {\n  /** 左侧状态区：节点名、端点、集群模式、Leader/角色/版本徽章、采样时间等 */\n  left?: ReactNode\n  /** 右侧附加状态区：位于最右侧面包屑左侧的辅助指标或快捷操作 */\n  right?: ReactNode\n  /** 最右侧紧凑面包屑（支持结构化数组或自定义 ReactNode），统一取代页面正文散落面包屑 */\n  breadcrumb?: readonly TopStatusBarBreadcrumbItem[] | ReactNode\n  /** 可选宿主路由链接适配器（如 React Router Link） */\n  renderBreadcrumbLink?: LinkRenderer\n  /** 可选自定义内容（未传 left/right/breadcrumb 时直接渲染） */\n  children?: ReactNode\n  /** 语义色调，默认 default（中性贴顶栏） */\n  tone?: TopStatusBarTone\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<TopStatusBarLabels>\n}\n\nfunction isBreadcrumbItemArray(\n  value: TopStatusBarProps['breadcrumb'],\n): value is readonly TopStatusBarBreadcrumbItem[] {\n  return Array.isArray(value)\n}\n\n/**\n * 贴合 AppHeader 下缘的全宽纯白紧凑状态栏（v0.5.0）。\n * - 纯白底色（`bg-white dark:bg-gray-900`）+ 清晰底边框，锁定紧凑高度（`min-h-10 py-1.5`）；\n * - 左侧承载节点/集群状态、版本徽章与采样时间；\n * - 最右侧原生承载紧凑 `text-xs` 面包屑（`breadcrumb`），页面主体不再各自渲染散落面包屑行；\n * - 无左右外边距、无悬浮圆角外框，推荐直接传入 `<AppShell statusBar={<TopStatusBar ... />} />`。\n */\nexport function TopStatusBar({\n  left,\n  right,\n  breadcrumb,\n  renderBreadcrumbLink,\n  children,\n  tone = 'default',\n  className,\n  labels, ...props\n}: TopStatusBarProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const hasBreadcrumb = isBreadcrumbItemArray(breadcrumb)\n    ? breadcrumb.length > 0\n    : breadcrumb !== undefined && breadcrumb !== null && breadcrumb !== false\n\n  const breadcrumbNode = hasBreadcrumb ? (\n    isBreadcrumbItemArray(breadcrumb) ? (\n      <nav\n        aria-label={select('面包屑', 'Breadcrumb')}\n        data-slot=\"top-status-bar-breadcrumb\"\n        className=\"flex shrink-0 items-center\"\n      >\n        <ol className=\"flex flex-wrap items-center gap-1 text-xs text-gray-500 dark:text-gray-400\">\n          {breadcrumb.map((item, idx) => {\n            const isLast = idx === breadcrumb.length - 1\n            const linkTarget = item.to ?? item.href\n            const interactiveClass =\n              'transition-colors hover:text-brand-600 focus-visible:outline-hidden focus-visible:underline dark:hover:text-brand-400'\n\n            let content: ReactNode\n            if (isLast || (!linkTarget && !item.onClick)) {\n              content = (\n                <span\n                  aria-current={isLast ? 'page' : undefined}\n                  className={cn(\n                    isLast\n                      ? 'font-medium text-gray-800 dark:text-gray-100'\n                      : 'text-gray-500 dark:text-gray-400',\n                  )}\n                >\n                  {item.label}\n                </span>\n              )\n            } else if (linkTarget) {\n              content = renderBreadcrumbLink ? (\n                renderBreadcrumbLink({\n                  href: linkTarget,\n                  className: interactiveClass,\n                  onClick: item.onClick,\n                  children: item.label,\n                })\n              ) : (\n                <a href={linkTarget} onClick={item.onClick} className={interactiveClass}>\n                  {item.label}\n                </a>\n              )\n            } else {\n              content = (\n                <button type=\"button\" onClick={item.onClick} className={interactiveClass}>\n                  {item.label}\n                </button>\n              )\n            }\n\n            return (\n              <Fragment key={`${item.label}-${idx}`}>\n                {idx > 0 ? (\n                  <li role=\"presentation\" aria-hidden=\"true\" className=\"text-gray-400 dark:text-gray-500\">\n                    <ChevronRight className=\"size-3\" />\n                  </li>\n                ) : null}\n                <li className=\"inline-flex items-center\">{content}</li>\n              </Fragment>\n            )\n          })}\n        </ol>\n      </nav>\n    ) : (\n      <div\n        data-slot=\"top-status-bar-breadcrumb\"\n        className=\"flex shrink-0 items-center text-xs text-gray-500 dark:text-gray-400\"\n      >\n        {breadcrumb}\n      </div>\n    )\n  ) : null\n\n  const hasStructuredSlots = left !== undefined || right !== undefined || hasBreadcrumb\n\n  return (\n    <div\n      role=\"region\"\n      aria-label={select('全局节点与集群状态栏', 'Global node and cluster status bar')}\n      data-slot=\"top-status-bar\"\n      data-tone={tone}\n      className={cn(\n        'flex min-h-10 w-full shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-4 py-1.5 text-xs leading-5 md:px-6',\n        TONE_STYLES[tone],\n        className,\n      )}\n      {...props}\n    >\n      {hasStructuredSlots ? (\n        <>\n          <div className=\"flex min-w-0 flex-wrap items-center gap-2\">{left}</div>\n          {right || breadcrumbNode ? (\n            <div className=\"ml-auto flex shrink-0 flex-wrap items-center gap-2.5 text-gray-500 dark:text-gray-400\">\n              {right ? <div className=\"flex shrink-0 flex-wrap items-center gap-2\">{right}</div> : null}\n              {right && breadcrumbNode ? (\n                <span\n                  aria-hidden=\"true\"\n                  className=\"hidden h-3.5 w-px bg-gray-200 sm:inline-block dark:bg-gray-700\"\n                />\n              ) : null}\n              {breadcrumbNode}\n            </div>\n          ) : null}\n        </>\n      ) : (\n        children\n      )}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "top-status-bar",
+    "legacySlug": "vela-top-status-bar",
+    "aliases": [
+      "vela-top-status-bar"
+    ],
+    "version": "2.0.2",
+    "sha256": "f98338882ff51710",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/layouts/top-status-bar.tsx",
+    "importPath": "@/components/vela/ui/top-status-bar",
+    "exports": [
+      "TopStatusBar",
+      "TopStatusBarBreadcrumbItem",
+      "TopStatusBarLabels",
+      "TopStatusBarProps",
+      "TopStatusBarTone"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "TopStatusBarLabels",
+    "aliasedFrom": "vela-top-status-bar"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/slider.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/slider",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-inverse-fg": "var(--v-inverse-fg)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-inverse-fg": "oklch(0.992 0.002 260)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-inverse-fg": "oklch(0.165 0.008 265)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/slider.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/slider.tsx",
+      "content": "// @vela-source: slider @2.0.2 sha256:c5b56f69f3a98d78\n'use client';\n\nimport {\n  useMemo,\n  useRef,\n  useState,\n  type AriaAttributes,\n  type ReactNode,\n} from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface SliderLabels {\n  startValue: string\n  endValue: string\n}\n\nexport const DEFAULT_SLIDER_LABELS: SliderLabels = {\n  startValue: \"Start value\",\n  endValue: \"End value\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof SliderLabels>> = {\n  \"Start value\": \"startValue\",\n  \"End value\": \"endValue\",\n}\nfunction _useStandaloneLocale(labels?: Partial<SliderLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface SliderMark {\n  value: number\n  label?: ReactNode\n}\n\ntype SliderBaseProps = AriaAttributes & {\n  id?: string\n  min?: number\n  max?: number\n  step?: number\n  marks?: boolean | readonly SliderMark[]\n  tooltip?: 'hover' | 'always' | 'none'\n  formatValue?: (value: number) => string\n  disabled?: boolean\n  className?: string\n}\n\nexport type SingleSliderProps = SliderBaseProps & {\n  range?: false\n  value?: number\n  defaultValue?: number\n  onChange?: (value: number) => void\n}\n\nexport type RangeSliderProps = SliderBaseProps & {\n  range: true\n  value?: readonly [number, number]\n  defaultValue?: readonly [number, number]\n  onChange?: (value: [number, number]) => void\n}\n\nexport type SliderProps = SingleSliderProps | RangeSliderProps\n\nfunction snapValue(val: number, min: number, max: number, step: number): number {\n  const safeStep = step > 0 ? step : 1\n  const snapped = min + Math.round((val - min) / safeStep) * safeStep\n  const stepStr = String(safeStep)\n  const decimals = stepStr.includes('.') ? stepStr.split('.')[1].length : 0\n  const rounded = Number(snapped.toFixed(decimals))\n  return Math.min(max, Math.max(min, rounded))\n}\n\nexport function Slider(props: SliderProps) {\n  const {\n    id,\n    min = 0,\n    max = 100,\n    step = 1,\n    range = false,\n    marks,\n    tooltip = 'hover',\n    formatValue = String,\n    disabled = false,\n    className,\n    value: controlledValue,\n    defaultValue,\n    onChange,\n    ...aria\n  } = props as SliderProps & {\n    value?: number | readonly [number, number]\n    defaultValue?: number | readonly [number, number]\n    onChange?: ((v: number) => void) | ((v: [number, number]) => void)\n  }\n\n  const { select } = _useStandaloneLocale()\n  const reducedMotion = useReducedMotionSafe()\n  const isRange = range || Array.isArray(controlledValue) || Array.isArray(defaultValue)\n\n  const [internalSingle, setInternalSingle] = useState<number>(() =>\n    typeof defaultValue === 'number' ? snapValue(defaultValue, min, max, step) : min,\n  )\n  const [internalRange, setInternalRange] = useState<[number, number]>(() =>\n    Array.isArray(defaultValue)\n      ? [\n          snapValue(Math.min(defaultValue[0], defaultValue[1]), min, max, step),\n          snapValue(Math.max(defaultValue[0], defaultValue[1]), min, max, step),\n        ]\n      : [min, snapValue(min + (max - min) * 0.5, min, max, step)],\n  )\n  const [hoveredThumb, setHoveredThumb] = useState<number | null>(null)\n  const [draggingThumb, setDraggingThumb] = useState<number | null>(null)\n  const trackRef = useRef<HTMLDivElement>(null)\n\n  const thumbs: [number] | [number, number] = isRange\n    ? Array.isArray(controlledValue)\n      ? [controlledValue[0], controlledValue[1]]\n      : internalRange\n    : [typeof controlledValue === 'number' ? controlledValue : internalSingle]\n\n  const span = Math.max(1e-6, max - min)\n  const toPercent = (v: number) => Math.min(100, Math.max(0, ((v - min) / span) * 100))\n\n  const resolvedMarks = useMemo<SliderMark[]>(() => {\n    if (!marks) return []\n    if (Array.isArray(marks)) return [...marks]\n    const count = Math.min(20, Math.floor((max - min) / (step > 0 ? step : 1)))\n    if (count <= 0) return []\n    return Array.from({ length: count + 1 }, (_, i) => ({\n      value: snapValue(min + i * step, min, max, step),\n    }))\n  }, [marks, max, min, step])\n\n  const updateThumb = (index: number, rawNext: number) => {\n    if (disabled) return\n    const snapped = snapValue(rawNext, min, max, step)\n    if (isRange) {\n      const [low, high] = thumbs as [number, number]\n      const nextPair: [number, number] =\n        index === 0\n          ? [Math.min(snapped, high), high]\n          : [low, Math.max(snapped, low)]\n      if (controlledValue === undefined) setInternalRange(nextPair)\n      ;(onChange as ((v: [number, number]) => void) | undefined)?.(nextPair)\n    } else {\n      if (controlledValue === undefined) setInternalSingle(snapped)\n      ;(onChange as ((v: number) => void) | undefined)?.(snapped)\n    }\n  }\n\n  const valueFromClientX = (clientX: number): number => {\n    const rect = trackRef.current?.getBoundingClientRect()\n    const width = rect?.width || 240\n    const left = rect?.left || 0\n    const ratio = Math.min(1, Math.max(0, (clientX - left) / width))\n    return snapValue(min + ratio * (max - min), min, max, step)\n  }\n\n  const fillLeft = isRange ? toPercent(thumbs[0]) : 0\n  const fillWidth = isRange\n    ? toPercent((thumbs as [number, number])[1]) - toPercent(thumbs[0])\n    : toPercent(thumbs[0])\n\n  return (\n    <div\n      data-slot=\"slider\"\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      className={cn(\n        'relative w-full py-3 select-none',\n        resolvedMarks.some((m) => m.label !== undefined) && 'pb-7',\n        disabled && 'cursor-not-allowed opacity-45',\n        className,\n      )}\n    >\n      <div\n        ref={trackRef}\n        onClick={(e) => {\n          if (disabled) return\n          const nextVal = valueFromClientX(e.clientX)\n          if (!isRange) {\n            updateThumb(0, nextVal)\n          } else {\n            const [low, high] = thumbs as [number, number]\n            const targetIdx = Math.abs(nextVal - low) <= Math.abs(nextVal - high) ? 0 : 1\n            updateThumb(targetIdx, nextVal)\n          }\n        }}\n        className=\"relative h-2 w-full cursor-pointer rounded-full bg-v-track\"\n      >\n        <div\n          data-slot=\"slider-range\"\n          style={{ left: `${fillLeft}%`, width: `${Math.max(0, fillWidth)}%` }}\n          className={cn(\n            'absolute inset-y-0 rounded-full bg-v-accent',\n            !reducedMotion && 'transition-[left,width] duration-75',\n          )}\n        />\n\n        {resolvedMarks.map((m) => {\n          const pct = toPercent(m.value)\n          const active = isRange\n            ? m.value >= thumbs[0] && m.value <= (thumbs as [number, number])[1]\n            : m.value <= thumbs[0]\n          return (\n            <span\n              key={m.value}\n              style={{ left: `${pct}%` }}\n              className=\"pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2\"\n            >\n              <i\n                className={cn(\n                  'block size-1.5 rounded-full border',\n                  active\n                    ? 'border-v-surface bg-v-accent'\n                    : 'border-v-border-strong bg-v-surface',\n                )}\n              />\n              {m.label !== undefined ? (\n                <span className=\"absolute left-1/2 top-3.5 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] tabular-nums text-v-fg-muted\">\n                  {m.label}\n                </span>\n              ) : null}\n            </span>\n          )\n        })}\n\n        {thumbs.map((val, idx) => {\n          const pct = toPercent(val)\n          const showTip =\n            tooltip === 'always' ||\n            (tooltip === 'hover' && (hoveredThumb === idx || draggingThumb === idx))\n\n          return (\n            <div\n              key={idx}\n              id={idx === 0 ? id : undefined}\n              {...(idx === 0 ? aria : {})}\n              role=\"slider\"\n              tabIndex={disabled ? -1 : 0}\n              aria-label={\n                aria['aria-label'] ??\n                (isRange\n                  ? idx === 0\n                    ? select('起始值', 'Start value')\n                    : select('结束值', 'End value')\n                  : undefined)\n              }\n              aria-valuemin={isRange && idx === 1 ? thumbs[0] : min}\n              aria-valuemax={isRange && idx === 0 ? (thumbs as [number, number])[1] : max}\n              aria-valuenow={val}\n              aria-valuetext={formatValue(val)}\n              aria-disabled={disabled || undefined}\n              style={{ left: `${pct}%` }}\n              onClick={(e) => e.stopPropagation()}\n              onMouseEnter={() => setHoveredThumb(idx)}\n              onMouseLeave={() => setHoveredThumb((prev) => (prev === idx ? null : prev))}\n              onFocus={() => setHoveredThumb(idx)}\n              onBlur={() => setHoveredThumb((prev) => (prev === idx ? null : prev))}\n              onPointerDown={(e) => {\n                if (disabled) return\n                e.stopPropagation()\n                e.currentTarget.setPointerCapture?.(e.pointerId)\n                setDraggingThumb(idx)\n              }}\n              onPointerMove={(e) => {\n                if (draggingThumb !== idx || disabled) return\n                updateThumb(idx, valueFromClientX(e.clientX))\n              }}\n              onPointerUp={(e) => {\n                if (draggingThumb === idx) {\n                  e.currentTarget.releasePointerCapture?.(e.pointerId)\n                  setDraggingThumb(null)\n                }\n              }}\n              onKeyDown={(e) => {\n                if (disabled) return\n                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {\n                  e.preventDefault()\n                  updateThumb(idx, val + step)\n                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {\n                  e.preventDefault()\n                  updateThumb(idx, val - step)\n                } else if (e.key === 'PageUp') {\n                  e.preventDefault()\n                  updateThumb(idx, val + step * 10)\n                } else if (e.key === 'PageDown') {\n                  e.preventDefault()\n                  updateThumb(idx, val - step * 10)\n                } else if (e.key === 'Home') {\n                  e.preventDefault()\n                  updateThumb(idx, min)\n                } else if (e.key === 'End') {\n                  e.preventDefault()\n                  updateThumb(idx, max)\n                }\n              }}\n              className=\"absolute top-1/2 z-10 size-4.5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-v-accent bg-v-surface shadow-v-btn-secondary transition-transform hover:scale-110 active:cursor-grabbing focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-v-accent-ring\"\n            >\n              <AnimatePresence>\n                {showTip ? (\n                  <motion.span\n                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.92 }}\n                    animate={{ opacity: 1, y: 0, scale: 1 }}\n                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.92 }}\n                    transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                    className=\"pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-v-fg px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-v-inverse-fg shadow-v-overlay\"\n                  >\n                    {formatValue(val)}\n                  </motion.span>\n                ) : null}\n              </AnimatePresence>\n            </div>\n          )\n        })}\n      </div>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "slider",
+    "legacySlug": "vela-slider",
+    "aliases": [
+      "vela-slider"
+    ],
+    "version": "2.0.2",
+    "sha256": "c5b56f69f3a98d78",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/slider.tsx",
+    "importPath": "@/components/vela/ui/slider",
+    "exports": [
+      "RangeSliderProps",
+      "SingleSliderProps",
+      "Slider",
+      "SliderLabels",
+      "SliderMark",
+      "SliderProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "SliderLabels",
+    "aliasedFrom": "vela-slider"
+  }
+}

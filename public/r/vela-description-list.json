@@ -1,0 +1,68 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "description-list",
+  "type": "registry:ui",
+  "title": "Description List",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/description-list.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/description-list",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/card.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "text-theme-sm": "14px",
+      "text-theme-sm--line-height": "20px"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/description-list.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/description-list.tsx",
+      "content": "// @vela-source: description-list @2.0.2 sha256:7600b4050527b4b4\nimport * as React from \"react\";\nimport { cn } from '@/lib/vela/utils'\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from '@/components/vela/ui/card'\n\nexport type DescriptionItem = {\n  label: React.ReactNode;\n  value: React.ReactNode;\n  span?: 1 | 2;\n  className?: string;\n};\n\nexport type DescriptionListLayout = \"horizontal\" | \"vertical\" | \"stack-on-mobile\";\n\nexport type DescriptionListSize = \"sm\" | \"md\";\n\nexport type DescriptionSectionProps = {\n  title?: React.ReactNode;\n  description?: React.ReactNode;\n  items: DescriptionItem[];\n  columns?: 1 | 2;\n  layout?: DescriptionListLayout;\n  size?: DescriptionListSize;\n  bordered?: boolean;\n  className?: string;\n};\n\nexport type DescriptionListProps = {\n  items: DescriptionItem[];\n  columns?: 1 | 2;\n  labelWidth?: \"sm\" | \"md\" | \"lg\";\n  layout?: DescriptionListLayout;\n  size?: DescriptionListSize;\n  className?: string;\n};\n\nconst labelWidthClass: Record<NonNullable<DescriptionListProps[\"labelWidth\"]>, string> = {\n  sm: \"sm:max-w-[120px]\",\n  md: \"sm:max-w-[160px]\",\n  lg: \"sm:max-w-[200px]\",\n};\n\nconst labelTrackClass: Record<DescriptionListSize, string> = {\n  sm: \"grid-cols-[minmax(6.5rem,max-content)_minmax(0,1fr)]\",\n  md: \"grid-cols-[minmax(8rem,max-content)_minmax(0,1fr)]\",\n};\n\nconst stackLabelTrackClass: Record<DescriptionListSize, string> = {\n  sm: \"max-md:grid-cols-1 md:grid-cols-[minmax(6.5rem,max-content)_minmax(0,1fr)] md:items-start\",\n  md: \"max-md:grid-cols-1 md:grid-cols-[minmax(8rem,max-content)_minmax(0,1fr)] md:items-start\",\n};\n\nfunction itemPairClass(layout: DescriptionListLayout, size: DescriptionListSize) {\n  if (layout === \"vertical\") {\n    return \"grid grid-cols-1 gap-1\";\n  }\n  if (layout === \"stack-on-mobile\") {\n    return cn(\"grid gap-1\", stackLabelTrackClass[size]);\n  }\n  return cn(\"grid items-start gap-1\", labelTrackClass[size]);\n}\n\nexport function DescriptionList({\n  items,\n  columns = 2,\n  labelWidth = \"md\",\n  layout = \"horizontal\",\n  size = \"md\",\n  className,\n}: DescriptionListProps) {\n  return (\n    <dl\n      className={cn(\n        \"grid gap-x-6 gap-y-4\",\n        columns === 2 ? \"sm:grid-cols-2\" : \"grid-cols-1\",\n        className,\n      )}\n      data-layout={layout}\n      data-size={size}\n    >\n      {items.map((item, index) => {\n        // Full-row items must keep the same label/value track as a single column,\n        // otherwise 1fr/2fr over the full width pushes the value right.\n        const fullRow = item.span === 2 && columns === 2;\n        const pair = (\n          <>\n            <dt\n              className={cn(\n                \"min-w-[6.5rem] text-xs font-medium text-gray-500 dark:text-gray-400\",\n                labelWidthClass[labelWidth],\n              )}\n            >\n              {item.label}\n            </dt>\n            <dd className=\"text-sm font-medium text-gray-900 dark:text-white/90\">\n              {item.value}\n            </dd>\n          </>\n        );\n\n        if (fullRow) {\n          return (\n            <div\n              key={index}\n              className={cn(\"sm:col-span-2 sm:grid sm:grid-cols-2 sm:gap-x-6\", item.className)}\n            >\n              <div className={itemPairClass(layout, size)}>{pair}</div>\n            </div>\n          );\n        }\n\n        return (\n          <div key={index} className={cn(itemPairClass(layout, size), item.className)}>\n            {pair}\n          </div>\n        );\n      })}\n    </dl>\n  );\n}\n\nexport function DescriptionSection({\n  title,\n  description,\n  items,\n  columns = 2,\n  layout,\n  size,\n  bordered = true,\n  className,\n}: DescriptionSectionProps) {\n  if (items.length === 0) return null;\n\n  if (!bordered) {\n    return (\n      <section className={cn(\"grid gap-4\", className)}>\n        {(title || description) && (\n          <div className=\"grid gap-1\">\n            {title ? (\n              <h3 className=\"text-base font-semibold text-gray-800 dark:text-white/90\">{title}</h3>\n            ) : null}\n            {description ? (\n              <p className=\"text-theme-sm text-gray-500 dark:text-gray-400\">{description}</p>\n            ) : null}\n          </div>\n        )}\n        <DescriptionList items={items} columns={columns} layout={layout} size={size} />\n      </section>\n    );\n  }\n\n  return (\n    <Card className={className}>\n      {(title || description) && (\n        <CardHeader>\n          {title ? <CardTitle>{title}</CardTitle> : null}\n          {description ? <CardDescription>{description}</CardDescription> : null}\n        </CardHeader>\n      )}\n      <CardContent>\n        <DescriptionList items={items} columns={columns} layout={layout} size={size} />\n      </CardContent>\n    </Card>\n  );\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "description-list",
+    "legacySlug": "vela-description-list",
+    "aliases": [
+      "vela-description-list"
+    ],
+    "version": "2.0.2",
+    "sha256": "7600b4050527b4b4",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/description-list.tsx",
+    "importPath": "@/components/vela/ui/description-list",
+    "exports": [
+      "DescriptionItem",
+      "DescriptionList",
+      "DescriptionListLayout",
+      "DescriptionListProps",
+      "DescriptionListSize",
+      "DescriptionSection",
+      "DescriptionSectionProps"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-description-list"
+  }
+}

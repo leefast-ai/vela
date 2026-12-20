@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dashboard-grid",
+  "type": "registry:component",
+  "title": "Dashboard Grid",
+  "description": "Standalone @vela/dashboard module (dashboard/src/dashboard-grid.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "dashboard"
+  ],
+  "docs": "https://vela.leefast.com/components/dashboard-grid",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/screen-context.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/dashboard/dashboard-grid.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/dashboard/dashboard-grid.tsx",
+      "content": "// @vela-source: dashboard-grid @2.0.2 sha256:1b00f756754a1c32\n'use client';\n\nimport { isValidElement, type HTMLAttributes, type ReactNode } from 'react'\nimport type { LucideIcon } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { useScreenMode } from '@/components/vela/dashboard/screen-context'\n\nexport type ResponsiveSpanObject = {\n  default?: number\n  sm?: number\n  md?: number\n  lg?: number\n  xl?: number\n}\n\nexport type DashboardSpan = number | ResponsiveSpanObject\n\nconst GAP_CLASSES = {\n  sm: 'gap-3',\n  md: 'gap-4',\n  lg: 'gap-5',\n} as const\n\nconst BASE_COL_SPAN: Record<number, string> = {\n  1: 'col-span-1',\n  2: 'col-span-2',\n  3: 'col-span-3',\n  4: 'col-span-4',\n  5: 'col-span-5',\n  6: 'col-span-6',\n  7: 'col-span-7',\n  8: 'col-span-8',\n  9: 'col-span-9',\n  10: 'col-span-10',\n  11: 'col-span-11',\n  12: 'col-span-12',\n}\n\nconst SM_COL_SPAN: Record<number, string> = {\n  1: 'sm:col-span-1',\n  2: 'sm:col-span-2',\n  3: 'sm:col-span-3',\n  4: 'sm:col-span-4',\n  5: 'sm:col-span-5',\n  6: 'sm:col-span-6',\n  7: 'sm:col-span-7',\n  8: 'sm:col-span-8',\n  9: 'sm:col-span-9',\n  10: 'sm:col-span-10',\n  11: 'sm:col-span-11',\n  12: 'sm:col-span-12',\n}\n\nconst MD_COL_SPAN: Record<number, string> = {\n  1: 'md:col-span-1',\n  2: 'md:col-span-2',\n  3: 'md:col-span-3',\n  4: 'md:col-span-4',\n  5: 'md:col-span-5',\n  6: 'md:col-span-6',\n  7: 'md:col-span-7',\n  8: 'md:col-span-8',\n  9: 'md:col-span-9',\n  10: 'md:col-span-10',\n  11: 'md:col-span-11',\n  12: 'md:col-span-12',\n}\n\nconst LG_COL_SPAN: Record<number, string> = {\n  1: 'lg:col-span-1',\n  2: 'lg:col-span-2',\n  3: 'lg:col-span-3',\n  4: 'lg:col-span-4',\n  5: 'lg:col-span-5',\n  6: 'lg:col-span-6',\n  7: 'lg:col-span-7',\n  8: 'lg:col-span-8',\n  9: 'lg:col-span-9',\n  10: 'lg:col-span-10',\n  11: 'lg:col-span-11',\n  12: 'lg:col-span-12',\n}\n\nconst XL_COL_SPAN: Record<number, string> = {\n  1: 'xl:col-span-1',\n  2: 'xl:col-span-2',\n  3: 'xl:col-span-3',\n  4: 'xl:col-span-4',\n  5: 'xl:col-span-5',\n  6: 'xl:col-span-6',\n  7: 'xl:col-span-7',\n  8: 'xl:col-span-8',\n  9: 'xl:col-span-9',\n  10: 'xl:col-span-10',\n  11: 'xl:col-span-11',\n  12: 'xl:col-span-12',\n}\n\nconst BASE_ROW_SPAN: Record<number, string> = {\n  1: 'row-span-1',\n  2: 'row-span-2',\n  3: 'row-span-3',\n  4: 'row-span-4',\n  5: 'row-span-5',\n  6: 'row-span-6',\n}\n\nconst MD_ROW_SPAN: Record<number, string> = {\n  1: 'md:row-span-1',\n  2: 'md:row-span-2',\n  3: 'md:row-span-3',\n  4: 'md:row-span-4',\n  5: 'md:row-span-5',\n  6: 'md:row-span-6',\n}\n\nconst LG_ROW_SPAN: Record<number, string> = {\n  1: 'lg:row-span-1',\n  2: 'lg:row-span-2',\n  3: 'lg:row-span-3',\n  4: 'lg:row-span-4',\n  5: 'lg:row-span-5',\n  6: 'lg:row-span-6',\n}\n\nconst XL_ROW_SPAN: Record<number, string> = {\n  1: 'xl:row-span-1',\n  2: 'xl:row-span-2',\n  3: 'xl:row-span-3',\n  4: 'xl:row-span-4',\n  5: 'xl:row-span-5',\n  6: 'xl:row-span-6',\n}\n\nfunction clamp(val: number, min: number, max: number): number {\n  return Math.max(min, Math.min(max, Math.round(val)))\n}\n\nexport function resolveColSpanClasses(span: DashboardSpan = 12): string {\n  if (typeof span === 'number') {\n    const n = clamp(span, 1, 12)\n    if (n === 12) return 'col-span-12'\n    if (n <= 3) return cn('col-span-12 sm:col-span-6', LG_COL_SPAN[n])\n    if (n <= 6) return cn('col-span-12 md:col-span-6', LG_COL_SPAN[n])\n    return cn('col-span-12', LG_COL_SPAN[n])\n  }\n\n  return cn(\n    BASE_COL_SPAN[clamp(span.default ?? 12, 1, 12)],\n    span.sm !== undefined && SM_COL_SPAN[clamp(span.sm, 1, 12)],\n    span.md !== undefined && MD_COL_SPAN[clamp(span.md, 1, 12)],\n    span.lg !== undefined && LG_COL_SPAN[clamp(span.lg, 1, 12)],\n    span.xl !== undefined && XL_COL_SPAN[clamp(span.xl, 1, 12)],\n  )\n}\n\nexport function resolveRowSpanClasses(span?: DashboardSpan): string {\n  if (!span) return ''\n  if (typeof span === 'number') {\n    const n = clamp(span, 1, 6)\n    return n > 1 ? LG_ROW_SPAN[n] : ''\n  }\n  return cn(\n    span.default !== undefined && BASE_ROW_SPAN[clamp(span.default, 1, 6)],\n    span.md !== undefined && MD_ROW_SPAN[clamp(span.md, 1, 6)],\n    span.lg !== undefined && LG_ROW_SPAN[clamp(span.lg, 1, 6)],\n    span.xl !== undefined && XL_ROW_SPAN[clamp(span.xl, 1, 6)],\n  )\n}\n\nexport interface DashboardGridProps extends HTMLAttributes<HTMLDivElement> {\n  gap?: 'sm' | 'md' | 'lg'\n}\n\nexport function DashboardGrid({\n  gap = 'md',\n  className,\n  children,\n  ...props\n}: DashboardGridProps) {\n  return (\n    <div\n      data-slot=\"dashboard-grid\"\n      className={cn('grid min-w-0 grid-cols-12 items-stretch', GAP_CLASSES[gap], className)}\n      {...props}\n    >\n      {children}\n    </div>\n  )\n}\n\nexport interface DashboardGridItemProps extends HTMLAttributes<HTMLDivElement> {\n  colSpan?: DashboardSpan\n  rowSpan?: DashboardSpan\n}\n\nexport function DashboardGridItem({\n  colSpan = 12,\n  rowSpan,\n  className,\n  children,\n  ...props\n}: DashboardGridItemProps) {\n  return (\n    <div\n      data-slot=\"dashboard-grid-item\"\n      className={cn(\n        'min-w-0 flex flex-col [&>*]:flex-1',\n        resolveColSpanClasses(colSpan),\n        resolveRowSpanClasses(rowSpan),\n        className,\n      )}\n      {...props}\n    >\n      {children}\n    </div>\n  )\n}\n\nexport interface DashboardSectionProps {\n  title: string\n  subtitle?: string\n  icon?: LucideIcon | ReactNode\n  badge?: ReactNode\n  actions?: ReactNode\n  className?: string\n  children: ReactNode\n}\n\nexport function DashboardSection({\n  title,\n  subtitle,\n  icon,\n  badge,\n  actions,\n  className,\n  children,\n}: DashboardSectionProps) {\n  const mode = useScreenMode()\n  const renderedIcon =\n    icon === undefined\n      ? null\n      : typeof icon === 'function' ||\n          (typeof icon === 'object' && icon !== null && !isValidElement(icon) && 'render' in icon)\n        ? (() => {\n            const Comp = icon as LucideIcon\n            return <Comp className=\"size-4\" aria-hidden=\"true\" />\n          })()\n        : icon\n\n  return (\n    <section data-slot=\"dashboard-section\" className={cn('grid min-w-0 gap-3', className)}>\n      <div className=\"flex flex-wrap items-center justify-between gap-2\">\n        <div className=\"flex min-w-0 items-center gap-2.5\">\n          {renderedIcon ? (\n            <span\n              className={cn(\n                'inline-flex size-7 shrink-0 items-center justify-center rounded-lg',\n                mode === 'screen'\n                  ? 'border border-cyan-500/30 bg-cyan-500/15 text-cyan-300'\n                  : 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400',\n              )}\n            >\n              {renderedIcon}\n            </span>\n          ) : (\n            <span\n              aria-hidden=\"true\"\n              className={cn(\n                'h-4 w-1 rounded-full',\n                mode === 'screen' ? 'bg-cyan-400' : 'bg-brand-500',\n              )}\n            />\n          )}\n          <div className=\"min-w-0\">\n            <div className=\"flex items-center gap-2\">\n              <h2\n                className={cn(\n                  'text-sm font-semibold tracking-tight sm:text-base',\n                  mode === 'screen' ? 'text-slate-100' : 'text-gray-900 dark:text-white',\n                )}\n              >\n                {title}\n              </h2>\n              {badge}\n            </div>\n            {subtitle ? (\n              <p\n                className={cn(\n                  'text-xs',\n                  mode === 'screen' ? 'text-slate-400' : 'text-gray-500 dark:text-gray-400',\n                )}\n              >\n                {subtitle}\n              </p>\n            ) : null}\n          </div>\n        </div>\n        {actions ? <div className=\"flex items-center gap-2\">{actions}</div> : null}\n      </div>\n      {children}\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "dashboard-grid",
+    "legacySlug": "vela-dashboard-grid",
+    "aliases": [
+      "vela-dashboard-grid"
+    ],
+    "version": "2.0.2",
+    "sha256": "1b00f756754a1c32",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/dashboard",
+    "sourcePath": "dashboard/src/dashboard-grid.tsx",
+    "importPath": "@/components/vela/dashboard/dashboard-grid",
+    "exports": [
+      "DashboardGrid",
+      "DashboardGridItem",
+      "DashboardGridItemProps",
+      "DashboardGridProps",
+      "DashboardSection",
+      "DashboardSectionProps",
+      "DashboardSpan",
+      "ResponsiveSpanObject",
+      "resolveColSpanClasses",
+      "resolveRowSpanClasses"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-dashboard-grid"
+  }
+}

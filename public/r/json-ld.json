@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "json-ld",
+  "type": "registry:component",
+  "title": "Json Ld",
+  "description": "Standalone @vela/growth module (growth/src/seo/json-ld.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/json-ld",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/growth-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/growth/json-ld.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/json-ld.tsx",
+      "content": "// @vela-source: json-ld @2.0.2 sha256:11d5cee42d398998\nexport interface JsonLdProps {\n  /** Schema.org 结构化数据对象或数组 */\n  data: Record<string, unknown> | readonly Record<string, unknown>[]\n  /** 可选 script 标签 ID，便于去重或测试定位 */\n  id?: string\n}\n\nconst ESCAPE_MAP: Record<string, string> = {\n  '<': '\\\\u003c',\n  '>': '\\\\u003e',\n  '&': '\\\\u0026',\n  '\\u2028': '\\\\u2028',\n  '\\u2029': '\\\\u2029',\n}\n\n/**\n * 安全序列化 JSON-LD：转义 `<`、`>`、`&` 及行分隔符，防止 `</script>` 注入与 XSS。\n */\nexport function serializeJsonLd(data: unknown): string {\n  const json = JSON.stringify(data)\n  if (!json) return '{}'\n  return json.replace(/[<>&\\u2028\\u2029]/g, (ch) => ESCAPE_MAP[ch] ?? ch)\n}\n\nexport function JsonLd({ data, id }: JsonLdProps) {\n  const serialized = serializeJsonLd(data)\n  return (\n    <script\n      id={id}\n      type=\"application/ld+json\"\n      data-slot=\"json-ld\"\n      dangerouslySetInnerHTML={{ __html: serialized }}\n    />\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "json-ld",
+    "legacySlug": "vela-json-ld",
+    "aliases": [
+      "vela-json-ld"
+    ],
+    "version": "2.0.2",
+    "sha256": "11d5cee42d398998",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/seo/json-ld.tsx",
+    "importPath": "@/components/vela/growth/json-ld",
+    "exports": [
+      "JsonLd",
+      "JsonLdProps",
+      "serializeJsonLd"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

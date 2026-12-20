@@ -1,0 +1,76 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion-form-section",
+  "type": "registry:ui",
+  "title": "Accordion Form Section",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/accordion-form-section.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/accordion-form-section",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/form-context.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-error-200": "#fecdca",
+      "color-error-300": "#fda29b",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-error-700": "#b42318",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/accordion-form-section.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/accordion-form-section.tsx",
+      "content": "// @vela-source: accordion-form-section @2.0.2 sha256:e37edd35b780be65\n'use client';\n\nimport { useId, useState, type HTMLAttributes, type ReactNode } from 'react'\nimport { AlertCircle, CheckCircle2, ChevronDown } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport {\n  FormProvider,\n  type FormLayout,\n  type InputSkin,\n  type LabelWidth,\n} from '@/components/vela/ui/form-context'\n\nfunction _useStandaloneLocale() {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface AccordionFormSectionProps\n  extends Omit<HTMLAttributes<HTMLElement>, 'title'> {\n  title: ReactNode\n  subtitle?: ReactNode\n  icon?: ReactNode\n  filledCount?: number\n  totalCount?: number\n  errorCount?: number\n  open?: boolean\n  defaultOpen?: boolean\n  onOpenChange?: (open: boolean) => void\n  columns?: 1 | 2\n  layout?: FormLayout\n  labelWidth?: LabelWidth\n  inputSkin?: InputSkin\n  actions?: ReactNode\n  contentClassName?: string\n}\n\nexport function AccordionFormSection({\n  title,\n  subtitle,\n  icon,\n  filledCount,\n  totalCount,\n  errorCount = 0,\n  open: controlledOpen,\n  defaultOpen = true,\n  onOpenChange,\n  columns = 2,\n  layout,\n  labelWidth,\n  inputSkin,\n  actions,\n  contentClassName,\n  className,\n  children,\n  ...props\n}: AccordionFormSectionProps) {\n  const { select } = _useStandaloneLocale()\n  const [internalOpen, setInternalOpen] = useState(defaultOpen)\n  const isOpen = controlledOpen ?? internalOpen\n  const panelId = useId()\n  const triggerId = useId()\n\n  const hasErrors = errorCount > 0\n  const hasProgress = filledCount !== undefined && totalCount !== undefined && totalCount > 0\n  const allFilled = hasProgress && filledCount >= totalCount\n\n  const toggle = () => {\n    const next = !isOpen\n    if (controlledOpen === undefined) setInternalOpen(next)\n    onOpenChange?.(next)\n  }\n\n  const gridClass =\n    columns === 2\n      ? 'grid items-start gap-x-5 gap-y-4 sm:grid-cols-2'\n      : 'grid items-start gap-4'\n\n  return (\n    <FormProvider layout={layout} labelWidth={labelWidth} inputSkin={inputSkin}>\n      <section\n        data-slot=\"accordion-form-section\"\n        data-state={isOpen ? 'open' : 'closed'}\n        data-has-error={hasErrors || undefined}\n        className={cn(\n          'overflow-hidden rounded-2xl border bg-white transition-colors dark:bg-gray-900',\n          hasErrors\n            ? 'border-error-300 dark:border-error-500/40'\n            : isOpen\n              ? 'border-gray-200 shadow-theme-xs dark:border-gray-800'\n              : 'border-gray-200 dark:border-gray-800',\n          className,\n        )}\n        {...props}\n      >\n        <div\n          className={cn(\n            'flex items-center justify-between gap-3 px-5 py-3.5',\n            isOpen && 'border-b border-gray-100 dark:border-gray-800',\n          )}\n        >\n          <button\n            type=\"button\"\n            id={triggerId}\n            aria-expanded={isOpen}\n            aria-controls={panelId}\n            onClick={toggle}\n            className=\"flex min-w-0 flex-1 items-center justify-between gap-3 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30\"\n          >\n            <span className=\"flex min-w-0 items-center gap-3\">\n              {icon ? (\n                <span\n                  className={cn(\n                    'inline-flex size-8 shrink-0 items-center justify-center rounded-xl [&_svg]:size-4',\n                    hasErrors\n                      ? 'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-400'\n                      : 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300',\n                  )}\n                >\n                  {icon}\n                </span>\n              ) : null}\n              <span className=\"min-w-0\">\n                <span className=\"block truncate text-sm font-semibold text-gray-900 dark:text-white/90\">\n                  {title}\n                </span>\n                {subtitle ? (\n                  <span className=\"mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400\">\n                    {subtitle}\n                  </span>\n                ) : null}\n              </span>\n            </span>\n\n            <span className=\"flex shrink-0 items-center gap-2\">\n              {hasErrors ? (\n                <span\n                  data-slot=\"section-error-badge\"\n                  className=\"inline-flex items-center gap-1 rounded-full bg-error-50 px-2.5 py-0.5 text-xs font-semibold text-error-700 ring-1 ring-inset ring-error-200 dark:bg-error-500/15 dark:text-error-300 dark:ring-error-500/30\"\n                >\n                  <AlertCircle className=\"size-3.5\" />\n                  <span>\n                    {select(\n                      `${errorCount} 项错误`,\n                      errorCount === 1 ? '1 error' : `${errorCount} errors`,\n                    )}\n                  </span>\n                </span>\n              ) : null}\n\n              {hasProgress ? (\n                <Badge\n                  variant=\"light\"\n                  color={allFilled ? 'success' : 'light'}\n                  size=\"sm\"\n                  startIcon={allFilled ? <CheckCircle2 className=\"size-3\" /> : undefined}\n                >\n                  {select(`${filledCount}/${totalCount} 已填`, `${filledCount}/${totalCount} filled`)}\n                </Badge>\n              ) : null}\n\n              <ChevronDown\n                className={cn(\n                  'size-4 text-gray-400 transition-transform duration-200',\n                  isOpen && 'rotate-180 text-brand-500',\n                )}\n              />\n            </span>\n          </button>\n\n          {actions ? <div className=\"shrink-0\">{actions}</div> : null}\n        </div>\n\n        {isOpen ? (\n          <div\n            id={panelId}\n            role=\"region\"\n            aria-labelledby={triggerId}\n            className={cn('p-5', gridClass, contentClassName)}\n          >\n            {children}\n          </div>\n        ) : null}\n      </section>\n    </FormProvider>\n  )\n}\n\nexport function AccordionFormGroup({\n  className,\n  children,\n  ...props\n}: HTMLAttributes<HTMLDivElement>) {\n  return (\n    <div data-slot=\"accordion-form-group\" className={cn('grid gap-3', className)} {...props}>\n      {children}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "accordion-form-section",
+    "legacySlug": "vela-accordion-form-section",
+    "aliases": [
+      "vela-accordion-form-section"
+    ],
+    "version": "2.0.2",
+    "sha256": "e37edd35b780be65",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/accordion-form-section.tsx",
+    "importPath": "@/components/vela/ui/accordion-form-section",
+    "exports": [
+      "AccordionFormGroup",
+      "AccordionFormSection",
+      "AccordionFormSectionProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "aliasedFrom": "vela-accordion-form-section"
+  }
+}

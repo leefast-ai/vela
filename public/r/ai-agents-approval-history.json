@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ai-agents-approval-history",
+  "type": "registry:block",
+  "title": "带运行历史审批 · Approval with run history",
+  "description": "左侧人工确认关卡 HumanCheckpoint 与高危参数审查，右侧完整工具调用历史 AgentRunCard，保障人机协同安全落地。",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "block",
+    "ai-agents",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/blocks/ai-agents-approval-history",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/agent-run-card.json",
+    "https://vela.leefast.com/r/human-checkpoint.json"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/vela/ai-agents/ai-agents-approval-history.tsx",
+      "type": "registry:block",
+      "target": "src/blocks/vela/ai-agents/ai-agents-approval-history.tsx",
+      "content": "// @vela-source: ai-agents-approval-history @2.0.2 sha256:42ca4491c35bcb92\nimport { AgentRunCard } from '@/components/vela/ai/agent-run-card'\nimport { HumanCheckpoint } from '@/components/vela/ai/human-checkpoint'\n\nexport function AiAgentsApprovalHistoryBlock() {\n  return (\n    <div className=\"grid gap-4 lg:grid-cols-2\">\n      <HumanCheckpoint />\n      <AgentRunCard\n        title=\"生产数据库索引在线迁移\"\n        subtitle=\"Triggered by release-bot · run_9481\"\n        status=\"running\"\n        steps={[\n          { id: '1', name: 'inspect_table_stats', status: 'success', durationMs: 420 },\n          { id: '2', name: 'generate_concurrent_ddl', status: 'success', durationMs: 890 },\n          { id: '3', name: 'await_human_approval', status: 'running', durationMs: 1200 },\n        ]}\n      />\n    </div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "ai-agents-approval-history",
+    "version": "2.0.2",
+    "sha256": "42ca4491c35bcb92",
+    "layer": "block",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/blocks",
+    "sourcePath": "blocks/src/domains/ai-agents/ai-agents-approval-history/ai-agents-approval-history.tsx",
+    "importPath": "@/blocks/vela/ai-agents/ai-agents-approval-history",
+    "exports": [
+      "AiAgentsApprovalHistoryBlock"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "domain": "ai-agents",
+    "domainLabel": "AI Agents 智能体编排",
+    "enTitle": "Approval with run history",
+    "tags": [
+      "AI Agents",
+      "Approval",
+      "HumanCheckpoint",
+      "RunHistory",
+      "HITL"
+    ]
+  }
+}

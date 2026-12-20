@@ -1,0 +1,94 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pricing-table",
+  "type": "registry:ui",
+  "title": "Pricing Table",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/pricing-table.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/pricing-table",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/motion-primitives.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-fg-muted": "#535358",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-shadow-card-hover": "0 0 0 1px rgb(0 0 0 / 0.16), 0 2px 4px rgb(0 0 0 / 0.06), 0 8px 20px rgb(0 0 0 / 0.07), 0 16px 32px rgb(0 0 0 / 0.06)",
+      "vela-subtle": "#f4f4f5",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-fg-muted": "#a1a1aa",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-shadow-card-hover": "0 0 0 1px rgb(255 255 255 / 0.2), 0 8px 24px rgb(0 0 0 / 0.5)",
+      "vela-subtle": "#1c1c1c",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/pricing-table.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/pricing-table.tsx",
+      "content": "// @vela-source: pricing-table @2.0.2 sha256:192e747073b64121\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { Check } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport { SlidingIndicator } from '@/lib/vela/motion-primitives'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface PricingTableLabels {\n  label: string\n  starter: string\n  forSoloBuildersPrototypes: string\n  pro: string\n  forFastMovingProduct: string\n  enterprise: string\n  dedicatedVpcCustomGovernance: string\n  billingCycle: string\n  monthly: string\n  yearly: string\n  popular: string\n  mo: string\n  choosePlan: string\n}\n\nexport const DEFAULT_PRICING_TABLE_LABELS: PricingTableLabels = {\n  label: \"$\",\n  starter: \"Starter\",\n  forSoloBuildersPrototypes: \"For solo builders & prototypes\",\n  pro: \"Pro\",\n  forFastMovingProduct: \"For fast-moving product teams\",\n  enterprise: \"Enterprise\",\n  dedicatedVpcCustomGovernance: \"Dedicated VPC & custom governance\",\n  billingCycle: \"Billing cycle\",\n  monthly: \"Monthly\",\n  yearly: \"Yearly\",\n  popular: \"Popular\",\n  mo: \"/mo\",\n  choosePlan: \"Choose plan\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof PricingTableLabels>> = {\n  \"$\": \"label\",\n  \"Starter\": \"starter\",\n  \"For solo builders & prototypes\": \"forSoloBuildersPrototypes\",\n  \"Pro\": \"pro\",\n  \"For fast-moving product teams\": \"forFastMovingProduct\",\n  \"Enterprise\": \"enterprise\",\n  \"Dedicated VPC & custom governance\": \"dedicatedVpcCustomGovernance\",\n  \"Billing cycle\": \"billingCycle\",\n  \"Monthly\": \"monthly\",\n  \"Yearly\": \"yearly\",\n  \"Popular\": \"popular\",\n  \"/mo\": \"mo\",\n  \"Choose plan\": \"choosePlan\",\n}\nfunction _useStandaloneLocale(labels?: Partial<PricingTableLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type BillingCycle = 'monthly' | 'yearly'\n\nexport interface PricingPlan {\n  id: string\n  name: string\n  description: string\n  monthlyPrice: number\n  yearlyPrice: number\n  features: readonly string[]\n  recommended?: boolean\n  ctaLabel?: string\n}\n\nexport interface PricingTableProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 定价方案列表（默认 3 档双语方案） */\n  plans?: readonly PricingPlan[]\n  /** 受控计费周期 */\n  billing?: BillingCycle\n  /** 非受控默认周期（默认 `'monthly'`） */\n  defaultBilling?: BillingCycle\n  /** 周期切换回调 */\n  onBillingChange?: (cycle: BillingCycle) => void\n  /** 选择方案回调 */\n  onSelectPlan?: (plan: PricingPlan, billing: BillingCycle) => void\n  /** 货币符号 */\n  currency?: string\n  /** 画廊悬停微剧本演示：自动在按月/按年之间切换展示 RollingNumber 价格滚动 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<PricingTableLabels>\n}\n\nexport const PricingTable = React.forwardRef<HTMLDivElement, PricingTableProps>(\n  (\n    {\n      plans,\n      billing: controlledBilling,\n      defaultBilling = 'monthly',\n      onBillingChange,\n      onSelectPlan,\n      currency,\n      playing = false,\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const toggleLayoutId = React.useId()\n    const [internalBilling, setInternalBilling] = React.useState<BillingCycle>(defaultBilling)\n    const [demoBilling, setDemoBilling] = React.useState<BillingCycle | null>(null)\n\n    const resolvedCurrency = currency ?? (select('¥', '$'))\n    const activeBilling = demoBilling ?? controlledBilling ?? internalBilling\n\n    const defaultPlans = React.useMemo<readonly PricingPlan[]>(\n      () => [\n        {\n          id: 'starter',\n          name: select('基础版', 'Starter'),\n          description: select('适合个人开发者与原型验证', 'For solo builders & prototypes'),\n          monthlyPrice: isEn ? 19 : 129,\n          yearlyPrice: isEn ? 15 : 99,\n          features: isEn\n            ? ['3 workspaces', '100K monthly requests', 'Community support']\n            : ['3 个工作区', '每月 10 万次调用', '社区技术支持'],\n        },\n        {\n          id: 'pro',\n          name: select('专业版', 'Pro'),\n          description: select('适合高速迭代的研发团队', 'For fast-moving product teams'),\n          monthlyPrice: isEn ? 49 : 349,\n          yearlyPrice: isEn ? 39 : 279,\n          recommended: true,\n          features: isEn\n            ? ['Unlimited workspaces', '2M monthly requests', 'Priority SLA & audit logs']\n            : ['不限工作区数量', '每月 200 万次调用', '优先 SLA 与审计日志'],\n        },\n        {\n          id: 'enterprise',\n          name: select('企业版', 'Enterprise'),\n          description: select('专属集群隔离与合规治理', 'Dedicated VPC & custom governance'),\n          monthlyPrice: isEn ? 149 : 999,\n          yearlyPrice: isEn ? 119 : 799,\n          features: isEn\n            ? ['Dedicated cluster', 'SSO / SAML & RBAC', '24/7 dedicated architect']\n            : ['独占集群部署', 'SSO / SAML 与细粒度权限', '7×24 专属架构师支持'],\n        },\n      ],\n      [isEn],\n    )\n\n    const resolvedPlans = plans ?? defaultPlans\n\n    React.useEffect(() => {\n      if (!playing) {\n        setDemoBilling(null)\n        return\n      }\n      setDemoBilling('yearly')\n      const timer = window.setInterval(() => {\n        setDemoBilling((prev) => (prev === 'yearly' ? 'monthly' : 'yearly'))\n      }, 1700)\n      return () => {\n        window.clearInterval(timer)\n        setDemoBilling(null)\n      }\n    }, [playing])\n\n    const setBilling = (next: BillingCycle) => {\n      setDemoBilling(null)\n      if (controlledBilling === undefined) setInternalBilling(next)\n      onBillingChange?.(next)\n    }\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"pricing-table\"\n        data-billing={activeBilling}\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        className={cn('flex flex-col gap-4', className)}\n        {...props}\n      >\n        {/* Billing cycle sliding toggle */}\n        <div className=\"flex items-center justify-center\">\n          <div\n            role=\"tablist\"\n            aria-label={select('计费周期切换', 'Billing cycle')}\n            className=\"inline-flex items-center gap-1 rounded-full border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-subtle,#f4f4f5)] p-1 text-xs dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-subtle,#1c1c1c)]\"\n          >\n            {(['monthly', 'yearly'] as const).map((cycle) => {\n              const selected = activeBilling === cycle\n              return (\n                <button\n                  key={cycle}\n                  type=\"button\"\n                  role=\"tab\"\n                  aria-selected={selected}\n                  onClick={() => setBilling(cycle)}\n                  className={cn(\n                    'relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-medium transition-colors',\n                    selected\n                      ? 'text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg,#ededed)]'\n                      : 'text-[var(--vela-fg-muted,#535358)] hover:text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg-muted,#a1a1aa)]',\n                  )}\n                >\n                  {selected ? (\n                    <SlidingIndicator\n                      layoutId={`pricing-billing-${toggleLayoutId}`}\n                      className=\"rounded-full bg-[var(--vela-surface,#ffffff)] shadow-theme-xs dark:bg-[var(--vela-surface,#222222)]\"\n                    />\n                  ) : null}\n                  <span className=\"relative z-10 inline-flex items-center gap-1.5\">\n                    <span>\n                      {cycle === 'monthly'\n                        ? select('按月付', 'Monthly')\n                        : select('按年付', 'Yearly')}\n                    </span>\n                    {cycle === 'yearly' ? (\n                      <span className=\"rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300\">\n                        -20%\n                      </span>\n                    ) : null}\n                  </span>\n                </button>\n              )\n            })}\n          </div>\n        </div>\n\n        {/* Plan cards */}\n        <div className=\"grid grid-cols-1 gap-3 md:grid-cols-3\">\n          {resolvedPlans.map((plan) => {\n            const price = activeBilling === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice\n            return (\n              <motion.div\n                key={plan.id}\n                layout={!reducedMotion}\n                transition={reducedMotion ? { duration: 0 } : VELA_SPRING.gentle}\n                data-slot=\"pricing-plan\"\n                data-recommended={plan.recommended ? 'true' : 'false'}\n                className={cn(\n                  'flex flex-col justify-between gap-4 rounded-2xl border p-4 shadow-[var(--vela-shadow-card)] transition-shadow hover:shadow-[var(--vela-shadow-card-hover)]',\n                  plan.recommended\n                    ? 'border-brand-500/50 bg-[var(--vela-surface,#ffffff)] ring-1 ring-brand-500/20 dark:border-brand-400/50 dark:bg-[var(--vela-surface,#222222)]'\n                    : 'border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)]',\n                )}\n              >\n                <div className=\"space-y-3\">\n                  <div className=\"flex items-center justify-between gap-2\">\n                    <h3 className=\"text-sm font-semibold text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg,#ededed)]\">\n                      {plan.name}\n                    </h3>\n                    {plan.recommended ? (\n                      <span className=\"rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300\">\n                        {select('推荐', 'Popular')}\n                      </span>\n                    ) : null}\n                  </div>\n\n                  <p className=\"text-xs text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                    {plan.description}\n                  </p>\n\n                  <div className=\"flex items-baseline gap-1 font-mono\">\n                    <RollingNumber\n                      value={price}\n                      prefix={resolvedCurrency}\n                      className=\"text-2xl font-bold tracking-tight text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg,#ededed)]\"\n                    />\n                    <span className=\"text-xs text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                      {select('/月', '/mo')}\n                    </span>\n                  </div>\n\n                  <ul className=\"space-y-1.5 pt-1 text-xs text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                    {plan.features.map((feat) => (\n                      <li key={feat} className=\"flex items-center gap-2\">\n                        <Check className=\"size-3.5 shrink-0 text-brand-600 dark:text-brand-400\" />\n                        <span>{feat}</span>\n                      </li>\n                    ))}\n                  </ul>\n                </div>\n\n                <button\n                  type=\"button\"\n                  onClick={() => onSelectPlan?.(plan, activeBilling)}\n                  className={cn(\n                    'inline-flex h-9 w-full items-center justify-center rounded-xl text-xs font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/25',\n                    plan.recommended\n                      ? 'bg-brand-600 text-white hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400'\n                      : 'bg-[var(--vela-subtle,#f4f4f5)] text-[var(--vela-fg,#18181b)] hover:bg-brand-50 hover:text-brand-600 dark:bg-[var(--vela-subtle,#1c1c1c)] dark:text-[var(--vela-fg,#ededed)] dark:hover:bg-brand-500/15 dark:hover:text-brand-300',\n                  )}\n                >\n                  {plan.ctaLabel ?? (select('选择方案', 'Choose plan'))}\n                </button>\n              </motion.div>\n            )\n          })}\n        </div>\n      </div>\n    )\n  },\n)\n\nPricingTable.displayName = 'PricingTable'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "pricing-table",
+    "legacySlug": "vela-pricing-table",
+    "aliases": [
+      "vela-pricing-table"
+    ],
+    "version": "2.0.2",
+    "sha256": "192e747073b64121",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/pricing-table.tsx",
+    "importPath": "@/components/vela/ui/pricing-table",
+    "exports": [
+      "BillingCycle",
+      "PricingPlan",
+      "PricingTable",
+      "PricingTableLabels",
+      "PricingTableProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "PricingTableLabels",
+    "aliasedFrom": "vela-pricing-table"
+  }
+}

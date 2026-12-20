@@ -1,0 +1,56 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "crm-sales-kpi-row",
+  "type": "registry:block",
+  "title": "销售核心指标带 · Sales KPI row",
+  "description": "ARR、本季成单额、商机赢单率与平均客单价四联指标带，联动 GlowLineCard 营收增长曲线与地区成交明细。",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "block",
+    "sales-crm",
+    "crm"
+  ],
+  "docs": "https://vela.leefast.com/blocks/crm-sales-kpi-row",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/glow-line-card.json",
+    "https://vela.leefast.com/r/metric-strip.json",
+    "https://vela.leefast.com/r/sparkline-row-card.json"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/vela/sales-crm/crm-sales-kpi-row.tsx",
+      "type": "registry:block",
+      "target": "src/blocks/vela/sales-crm/crm-sales-kpi-row.tsx",
+      "content": "// @vela-source: crm-sales-kpi-row @2.0.2 sha256:2882f16c3b6d3814\nimport { MetricStrip } from '@/components/vela/ui/metric-strip'\nimport { GlowLineCard } from '@/components/vela/charts/glow-line-card'\nimport { SparklineRowCard } from '@/components/vela/charts/sparkline-row-card'\n\nexport function CrmSalesKpiRowBlock() {\n  return (\n    <div className=\"space-y-4\">\n      <MetricStrip />\n      <div className=\"grid gap-4 lg:grid-cols-2\">\n        <GlowLineCard title=\"季度签约 ARR 增长曲线\" description=\"已完成 Q4 目标 108.4%\" />\n        <SparklineRowCard title=\"各大区销售团队达成率\" description=\"按周滚动作业\" />\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "crm-sales-kpi-row",
+    "version": "2.0.2",
+    "sha256": "2882f16c3b6d3814",
+    "layer": "block",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/blocks",
+    "sourcePath": "blocks/src/domains/sales-crm/crm-sales-kpi-row/crm-sales-kpi-row.tsx",
+    "importPath": "@/blocks/vela/sales-crm/crm-sales-kpi-row",
+    "exports": [
+      "CrmSalesKpiRowBlock"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "domain": "sales-crm",
+    "domainLabel": "Sales & CRM 销售与客服",
+    "enTitle": "Sales KPI row",
+    "tags": [
+      "CRM",
+      "Sales",
+      "KPI",
+      "ARR",
+      "GlowLine"
+    ]
+  }
+}

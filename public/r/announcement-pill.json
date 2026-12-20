@@ -1,0 +1,108 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "announcement-pill",
+  "type": "registry:ui",
+  "title": "Announcement Pill",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/announcement-pill.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/announcement-pill",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "shadow-v-card-hover": "var(--v-shadow-card-hover)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), 0 2px 4px -0.5px oklch(0.15 0.01 260 / 0.06), 0 8px 18px -4px oklch(0.15 0.01 260 / 0.07), 0 16px 32px -8px oklch(0.15 0.01 260 / 0.06)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 4px 12px -2px oklch(0 0 0 / 0.38), 0 12px 28px -6px oklch(0 0 0 / 0.52)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/announcement-pill.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/announcement-pill.tsx",
+      "content": "// @vela-source: announcement-pill @2.0.2 sha256:aaab0b0dc47fed21\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { ArrowRight } from 'lucide-react'\nimport { cn, sanitizeUrl } from '@/lib/vela/utils'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface AnnouncementPillLabels {\n  announcement: string\n}\n\nexport const DEFAULT_ANNOUNCEMENT_PILL_LABELS: AnnouncementPillLabels = {\n  announcement: \"Announcement\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof AnnouncementPillLabels>> = {\n  \"Announcement\": \"announcement\",\n}\nfunction _useStandaloneLocale(labels?: Partial<AnnouncementPillLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface AnnouncementItem {\n  badge?: string\n  headline: string\n  href?: string\n}\n\nexport interface AnnouncementPillProps\n  extends Omit<React.HTMLAttributes<HTMLElement>, 'onSelect'> {\n  /** 轮播公告列表 */\n  items?: readonly AnnouncementItem[]\n  /** 单条标题快捷写法 */\n  headline?: string\n  /** 文本快捷写法（优先级高于 label / headline / items） */\n  text?: React.ReactNode\n  /** 标签快捷写法（优先级高于 headline / items） */\n  label?: React.ReactNode\n  /** 徽章文案 */\n  badge?: string\n  /** 跳转链接（传入时渲染为 <a>） */\n  href?: string\n  /** 自动轮播间隔（ms，默认 3600） */\n  intervalMs?: number\n  /** 点击回调 */\n  onSelect?: (item: AnnouncementItem) => void\n  /** 画廊悬停微剧本演示：加快标题滚动切换 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<AnnouncementPillLabels>\n}\n\nfunction hasRenderableNode(node: React.ReactNode): boolean {\n  if (node === null || node === undefined || typeof node === 'boolean') return false\n  if (typeof node === 'string') return node.trim().length > 0\n  if (Array.isArray(node)) return node.some(hasRenderableNode)\n  return true\n}\n\nexport const AnnouncementPill = React.forwardRef<HTMLElement, AnnouncementPillProps>(\n  (\n    {\n      items,\n      headline,\n      text,\n      label,\n      badge,\n      href,\n      intervalMs = 3600,\n      onSelect,\n      playing = false,\n      children,\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const [index, setIndex] = React.useState(0)\n\n    const validItems = React.useMemo<readonly AnnouncementItem[]>(\n      () => (items ?? []).filter((it) => Boolean(it && it.headline?.trim())),\n      [items],\n    )\n\n    const inlineNode = hasRenderableNode(children)\n      ? children\n      : hasRenderableNode(text)\n        ? text\n        : hasRenderableNode(label)\n          ? label\n          : null\n\n    const trimmedHeadline = headline?.trim() || ''\n\n    const resolvedItems = React.useMemo<readonly AnnouncementItem[]>(() => {\n      if (inlineNode !== null) return []\n      if (trimmedHeadline) return [{ badge, headline: trimmedHeadline, href }]\n      return validItems\n    }, [inlineNode, trimmedHeadline, badge, href, validItems])\n\n    React.useEffect(() => {\n      if (resolvedItems.length <= 1 || reducedMotion) return\n      const period = playing ? Math.min(1400, intervalMs) : intervalMs\n      const timer = window.setInterval(() => {\n        setIndex((prev) => (prev + 1) % resolvedItems.length)\n      }, period)\n      return () => window.clearInterval(timer)\n    }, [resolvedItems.length, reducedMotion, playing, intervalMs])\n\n    if (inlineNode === null && resolvedItems.length === 0) {\n      return null\n    }\n\n    const current: AnnouncementItem | undefined =\n      inlineNode !== null\n        ? {\n            badge,\n            headline: typeof inlineNode === 'string' ? inlineNode : '',\n            href,\n          }\n        : (resolvedItems[index % resolvedItems.length] ?? resolvedItems[0])\n\n    const resolvedHref = sanitizeUrl(current?.href ?? href)\n    const resolvedBadge = current?.badge ?? badge\n\n    const content = (\n      <>\n        {resolvedBadge ? (\n          <span className=\"shrink-0 rounded-full bg-v-accent px-2 py-0.5 text-[10px] font-bold tracking-wide text-v-accent-fg\">\n            {resolvedBadge}\n          </span>\n        ) : null}\n\n        <span className=\"relative flex min-h-5 items-center overflow-hidden text-xs font-medium\">\n          {inlineNode !== null ? (\n            <span className=\"inline-flex items-center gap-1.5 truncate\">{inlineNode}</span>\n          ) : (\n            <motion.span\n              key={current?.headline}\n              initial={reducedMotion ? false : { y: 10, opacity: 0 }}\n              animate={{ y: 0, opacity: 1 }}\n              transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n              className=\"truncate\"\n            >\n              {current?.headline}\n            </motion.span>\n          )}\n        </span>\n\n        <ArrowRight className=\"size-3.5 shrink-0 text-v-fg-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-v-accent-text\" />\n      </>\n    )\n\n    const sharedClass = cn(\n      'group inline-flex max-w-full items-center gap-2.5 rounded-full border border-v-border-card bg-v-surface py-1.5 pl-2 pr-3 text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] transition-all hover:border-v-accent/40 hover:shadow-v-card-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring',\n      resolvedBadge && 'pl-1.5',\n      className,\n    )\n\n    if (resolvedHref) {\n      return (\n        <a\n          ref={ref as React.Ref<HTMLAnchorElement>}\n          href={resolvedHref}\n          data-slot=\"announcement-pill\"\n          data-locale={locale}\n          data-playing={playing ? 'true' : 'false'}\n          aria-label={props['aria-label'] ?? (select('发布公告', 'Announcement'))}\n          onClick={() => current && onSelect?.(current)}\n          className={sharedClass}\n          {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}\n        >\n          {content}\n        </a>\n      )\n    }\n\n    return (\n      <button\n        ref={ref as React.Ref<HTMLButtonElement>}\n        type=\"button\"\n        data-slot=\"announcement-pill\"\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        onClick={() => {\n          if (current) onSelect?.(current)\n          if (resolvedItems.length > 1) {\n            setIndex((prev) => (prev + 1) % resolvedItems.length)\n          }\n        }}\n        className={sharedClass}\n        {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}\n      >\n        {content}\n      </button>\n    )\n  },\n)\n\nAnnouncementPill.displayName = 'AnnouncementPill'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "announcement-pill",
+    "legacySlug": "vela-announcement-pill",
+    "aliases": [
+      "vela-announcement-pill"
+    ],
+    "version": "2.0.2",
+    "sha256": "aaab0b0dc47fed21",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/announcement-pill.tsx",
+    "importPath": "@/components/vela/ui/announcement-pill",
+    "exports": [
+      "AnnouncementItem",
+      "AnnouncementPill",
+      "AnnouncementPillLabels",
+      "AnnouncementPillProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "AnnouncementPillLabels"
+  }
+}

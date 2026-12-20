@@ -1,0 +1,90 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/switch.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/switch",
+  "dependencies": [
+    "@radix-ui/react-switch",
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/switch.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/switch.tsx",
+      "content": "// @vela-source: switch @2.0.2 sha256:bebbac436d416575\n'use client';\n\nimport * as React from \"react\";\nimport * as SwitchPrimitives from \"@radix-ui/react-switch\";\nimport { motion } from \"motion/react\";\nimport { Loader2 } from \"lucide-react\";\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport type SwitchProps = React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root> & {\n  loading?: boolean;\n};\n\nconst Switch = React.forwardRef<\n  React.ElementRef<typeof SwitchPrimitives.Root>,\n  SwitchProps\n>(({ className, loading = false, disabled, checked, defaultChecked, onCheckedChange, ...props }, ref) => {\n  const reducedMotion = useReducedMotionSafe();\n  const [uncontrolled, setUncontrolled] = React.useState(Boolean(defaultChecked));\n  const isControlled = checked !== undefined;\n  const isChecked = isControlled ? checked : uncontrolled;\n\n  const handleCheckedChange = (next: boolean) => {\n    if (!isControlled) setUncontrolled(next);\n    onCheckedChange?.(next);\n  };\n\n  return (\n    <SwitchPrimitives.Root\n      data-slot=\"switch\"\n      data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n      checked={checked}\n      defaultChecked={defaultChecked}\n      onCheckedChange={handleCheckedChange}\n      className={cn(\n        \"peer relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-v-btn-secondary transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-v-bg disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-v-accent data-[state=unchecked]:bg-v-track\",\n        loading && \"cursor-wait opacity-80\",\n        className,\n      )}\n      disabled={disabled || loading}\n      aria-busy={loading || undefined}\n      data-loading={loading || undefined}\n      {...props}\n      ref={ref}\n    >\n      <SwitchPrimitives.Thumb asChild>\n        <motion.span\n          animate={{ x: isChecked ? 20 : 0 }}\n          transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n          className=\"pointer-events-none block size-5 rounded-full bg-v-surface shadow-v-btn-secondary ring-0\"\n        />\n      </SwitchPrimitives.Thumb>\n      {loading ? (\n        <Loader2\n          className={cn(\n            \"pointer-events-none absolute left-1/2 top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 text-v-accent-text\",\n            !reducedMotion && \"animate-spin\",\n          )}\n          aria-hidden\n        />\n      ) : null}\n    </SwitchPrimitives.Root>\n  );\n});\nSwitch.displayName = SwitchPrimitives.Root.displayName;\n\nexport { Switch };\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "switch",
+    "legacySlug": "vela-switch",
+    "aliases": [
+      "vela-switch"
+    ],
+    "version": "2.0.2",
+    "sha256": "bebbac436d416575",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/switch.tsx",
+    "importPath": "@/components/vela/ui/switch",
+    "exports": [
+      "Switch",
+      "SwitchProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-switch"
+  }
+}

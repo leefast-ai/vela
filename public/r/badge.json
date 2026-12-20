@@ -1,0 +1,153 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/badge.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/badge",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-fg": "var(--v-danger-fg)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-info": "var(--v-info)",
+      "color-v-info-fg": "var(--v-info-fg)",
+      "color-v-info-soft": "var(--v-info-soft)",
+      "color-v-info-text": "var(--v-info-text)",
+      "color-v-inverse-fg": "var(--v-inverse-fg)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-success": "var(--v-success)",
+      "color-v-success-fg": "var(--v-success-fg)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-track": "var(--v-track)",
+      "color-v-warning": "var(--v-warning)",
+      "color-v-warning-fg": "var(--v-warning-fg)",
+      "color-v-warning-soft": "var(--v-warning-soft)",
+      "color-v-warning-text": "var(--v-warning-text)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-fg": "oklch(0.992 0.002 260)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-info": "oklch(0.540 0.155 240)",
+      "v-info-fg": "oklch(0.992 0.002 260)",
+      "v-info-soft": "oklch(0.540 0.155 240 / 0.11)",
+      "v-info-text": "oklch(0.440 0.140 240)",
+      "v-inverse-fg": "oklch(0.992 0.002 260)",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-success-fg": "oklch(0.992 0.002 260)",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-track": "oklch(0.905 0.007 260)",
+      "v-warning": "oklch(0.715 0.155 72)",
+      "v-warning-fg": "oklch(0.195 0.020 62)",
+      "v-warning-soft": "oklch(0.715 0.155 72 / 0.14)",
+      "v-warning-text": "oklch(0.450 0.120 62)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-fg": "oklch(0.145 0.015 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-info": "oklch(0.735 0.135 240)",
+      "v-info-fg": "oklch(0.145 0.015 240)",
+      "v-info-soft": "oklch(0.735 0.135 240 / 0.16)",
+      "v-info-text": "oklch(0.830 0.110 240)",
+      "v-inverse-fg": "oklch(0.165 0.008 265)",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-success-fg": "oklch(0.145 0.015 152)",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-track": "oklch(0.305 0.012 265)",
+      "v-warning": "oklch(0.785 0.145 72)",
+      "v-warning-fg": "oklch(0.155 0.020 65)",
+      "v-warning-soft": "oklch(0.785 0.145 72 / 0.16)",
+      "v-warning-text": "oklch(0.855 0.125 74)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/badge.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/badge.tsx",
+      "content": "// @vela-source: badge @2.0.2 sha256:cf1d68dbfc644cb1\n'use client';\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nconst badgeVariants = cva(\n  \"inline-flex shrink-0 items-center justify-center gap-1 rounded-full font-medium whitespace-nowrap align-middle transition-[background-color,color,border-color,transform] duration-150\",\n  {\n    variants: {\n      variant: {\n        light: \"\",\n        solid: \"\",\n        outline: \"border bg-transparent\",\n        subtle: \"\",\n        surface: \"border\",\n      },\n      color: {\n        primary: \"\",\n        success: \"\",\n        error: \"\",\n        warning: \"\",\n        info: \"\",\n        light: \"\",\n        dark: \"\",\n      },\n      size: {\n        xs: \"px-1.5 py-0.5 text-[11px] leading-4\",\n        sm: \"px-2 py-0.5 text-xs leading-4\",\n        md: \"px-2.5 py-1 text-xs leading-5\",\n      },\n    },\n    compoundVariants: [\n      {\n        variant: \"light\",\n        color: \"primary\",\n        className: \"bg-v-accent-soft text-v-accent-text\",\n      },\n      {\n        variant: \"light\",\n        color: \"success\",\n        className: \"bg-v-success-soft text-v-success-text\",\n      },\n      {\n        variant: \"light\",\n        color: \"error\",\n        className: \"bg-v-danger-soft text-v-danger-text\",\n      },\n      {\n        variant: \"light\",\n        color: \"warning\",\n        className: \"bg-v-warning-soft text-v-warning-text\",\n      },\n      {\n        variant: \"light\",\n        color: \"info\",\n        className: \"bg-v-info-soft text-v-info-text\",\n      },\n      {\n        variant: \"light\",\n        color: \"light\",\n        className: \"bg-v-muted text-v-fg-muted\",\n      },\n      {\n        variant: \"light\",\n        color: \"dark\",\n        className: \"bg-v-fg text-v-inverse-fg\",\n      },\n      {\n        variant: \"solid\",\n        color: \"primary\",\n        className: \"bg-v-accent text-v-accent-fg\",\n      },\n      {\n        variant: \"solid\",\n        color: \"success\",\n        className: \"bg-v-success text-v-success-fg\",\n      },\n      {\n        variant: \"solid\",\n        color: \"error\",\n        className: \"bg-v-danger text-v-danger-fg\",\n      },\n      {\n        variant: \"solid\",\n        color: \"warning\",\n        className: \"bg-v-warning text-v-warning-fg\",\n      },\n      {\n        variant: \"solid\",\n        color: \"info\",\n        className: \"bg-v-info text-v-info-fg\",\n      },\n      {\n        variant: \"solid\",\n        color: \"light\",\n        className: \"bg-v-track text-v-fg\",\n      },\n      {\n        variant: \"solid\",\n        color: \"dark\",\n        className: \"bg-v-fg text-v-inverse-fg\",\n      },\n      {\n        variant: \"outline\",\n        color: \"primary\",\n        className: \"border-v-accent/60 text-v-accent-text\",\n      },\n      {\n        variant: \"outline\",\n        color: \"success\",\n        className: \"border-v-success/60 text-v-success-text\",\n      },\n      {\n        variant: \"outline\",\n        color: \"error\",\n        className: \"border-v-danger/60 text-v-danger-text\",\n      },\n      {\n        variant: \"outline\",\n        color: \"warning\",\n        className: \"border-v-warning/60 text-v-warning-text\",\n      },\n      {\n        variant: \"outline\",\n        color: \"info\",\n        className: \"border-v-info/60 text-v-info-text\",\n      },\n      {\n        variant: \"outline\",\n        color: \"light\",\n        className: \"border-v-border-strong text-v-fg-muted\",\n      },\n      {\n        variant: \"outline\",\n        color: \"dark\",\n        className: \"border-v-fg/50 text-v-fg\",\n      },\n      {\n        variant: \"subtle\",\n        color: \"primary\",\n        className: \"bg-v-accent-soft text-v-accent-text\",\n      },\n      {\n        variant: \"subtle\",\n        color: \"success\",\n        className: \"bg-v-success-soft text-v-success-text\",\n      },\n      {\n        variant: \"subtle\",\n        color: \"error\",\n        className: \"bg-v-danger-soft text-v-danger-text\",\n      },\n      {\n        variant: \"subtle\",\n        color: \"warning\",\n        className: \"bg-v-warning-soft text-v-warning-text\",\n      },\n      {\n        variant: \"subtle\",\n        color: \"info\",\n        className: \"bg-v-info-soft text-v-info-text\",\n      },\n      {\n        variant: \"subtle\",\n        color: \"light\",\n        className: \"bg-v-muted text-v-fg-muted\",\n      },\n      {\n        variant: \"subtle\",\n        color: \"dark\",\n        className: \"bg-v-track text-v-fg\",\n      },\n      {\n        variant: \"surface\",\n        color: \"primary\",\n        className: \"border-v-accent/25 bg-v-accent-soft text-v-accent-text\",\n      },\n      {\n        variant: \"surface\",\n        color: \"success\",\n        className: \"border-v-success/25 bg-v-success-soft text-v-success-text\",\n      },\n      {\n        variant: \"surface\",\n        color: \"error\",\n        className: \"border-v-danger/25 bg-v-danger-soft text-v-danger-text\",\n      },\n      {\n        variant: \"surface\",\n        color: \"warning\",\n        className: \"border-v-warning/25 bg-v-warning-soft text-v-warning-text\",\n      },\n      {\n        variant: \"surface\",\n        color: \"info\",\n        className: \"border-v-info/25 bg-v-info-soft text-v-info-text\",\n      },\n      {\n        variant: \"surface\",\n        color: \"light\",\n        className: \"border-v-border-hairline bg-v-subtle text-v-fg-muted\",\n      },\n      {\n        variant: \"surface\",\n        color: \"dark\",\n        className: \"border-v-border-strong bg-v-muted text-v-fg\",\n      },\n    ],\n    defaultVariants: {\n      variant: \"light\",\n      color: \"primary\",\n      size: \"sm\",\n    },\n  },\n);\n\nexport interface BadgeProps\n  extends Omit<React.HTMLAttributes<HTMLSpanElement>, \"color\">,\n    VariantProps<typeof badgeVariants> {\n  startIcon?: React.ReactNode;\n  endIcon?: React.ReactNode;\n}\n\nfunction Badge({\n  className,\n  variant,\n  color,\n  size,\n  startIcon,\n  endIcon,\n  children,\n  ...props\n}: BadgeProps) {\n  const reducedMotion = useReducedMotionSafe();\n\n  return (\n    <span\n      data-slot=\"badge\"\n      data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n      className={cn(\n        badgeVariants({ variant, color, size }),\n        reducedMotion && \"transition-none\",\n        className,\n      )}\n      {...props}\n    >\n      {startIcon}\n      {children}\n      {endIcon}\n    </span>\n  );\n}\n\nexport type BadgeColor = NonNullable<VariantProps<typeof badgeVariants>[\"color\"]>;\nexport type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>[\"variant\"]>;\n\nexport { Badge, badgeVariants };\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "badge",
+    "legacySlug": "vela-badge",
+    "aliases": [
+      "vela-badge"
+    ],
+    "version": "2.0.2",
+    "sha256": "cf1d68dbfc644cb1",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/badge.tsx",
+    "importPath": "@/components/vela/ui/badge",
+    "exports": [
+      "Badge",
+      "BadgeColor",
+      "BadgeProps",
+      "BadgeVariant",
+      "badgeVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

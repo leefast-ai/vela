@@ -1,0 +1,85 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-header",
+  "type": "registry:ui",
+  "title": "Page Header",
+  "description": "Standalone @vela/ui module (ui/src/layouts/page-header.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/page-header",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/card.json",
+    "https://vela.leefast.com/r/tooltip.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-blue-light-400": "#36bffa",
+      "color-blue-light-50": "#f0f9ff",
+      "color-blue-light-500": "#0ba5ec",
+      "color-blue-light-600": "#0086c9",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-success-400": "#32d583",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-600": "#039855",
+      "color-theme-purple-500": "#7a5af8",
+      "color-warning-400": "#fdb022",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/page-header.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/page-header.tsx",
+      "content": "// @vela-source: page-header @2.0.2 sha256:53145beff5ad450d\n'use client';\n\nimport { CircleHelp, Clock3, RefreshCw, type LucideIcon } from 'lucide-react'\nimport type { ReactNode } from 'react'\nimport { Card, CardContent } from '@/components/vela/ui/card'\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from '@/components/vela/ui/tooltip'\nimport { Button } from '@/components/vela/ui/button'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface PageHeaderLabels {\n  refreshLabel: string\n  pageHelp: string\n}\n\nexport const DEFAULT_PAGE_HEADER_LABELS: PageHeaderLabels = {\n  refreshLabel: \"Refresh\",\n  pageHelp: \"Page help\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof PageHeaderLabels>> = {\n  \"Refresh\": \"refreshLabel\",\n  \"Page help\": \"pageHelp\",\n}\nfunction _useStandaloneLocale(labels?: Partial<PageHeaderLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type PageHeaderTone = 'brand' | 'sky' | 'violet' | 'emerald' | 'amber' | 'slate' | 'neutral'\n\nconst HEADER_TONES: Record<PageHeaderTone, { icon: string }> = {\n  brand: {\n    icon: 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400',\n  },\n  sky: {\n    icon: 'bg-blue-light-50 text-blue-light-600 dark:bg-blue-light-500/15 dark:text-blue-light-400',\n  },\n  violet: {\n    icon: 'bg-theme-purple-500/10 text-theme-purple-500 dark:bg-theme-purple-500/15 dark:text-theme-purple-500',\n  },\n  emerald: {\n    icon: 'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-400',\n  },\n  amber: {\n    icon: 'bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-warning-400',\n  },\n  slate: {\n    icon: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-400',\n  },\n  neutral: {\n    icon: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-400',\n  },\n}\n\nexport function PageIcon({\n  icon: Icon,\n  tone = 'brand',\n}: {\n  icon: LucideIcon\n  tone?: PageHeaderTone\n}) {\n  const surface = HEADER_TONES[tone]\n  return (\n    <span\n      className={cn(\n        'inline-flex size-11 shrink-0 items-center justify-center rounded-xl',\n        surface.icon,\n      )}\n    >\n      <Icon className=\"size-5\" aria-hidden />\n    </span>\n  )\n}\n\nexport type PageHeaderProps = {\n  title?: ReactNode\n  description?: ReactNode\n  icon?: LucideIcon\n  iconTone?: PageHeaderTone\n  /** 标题正右侧同行徽标（绝不换行掉到标题下方） */\n  badge?: ReactNode\n  /** 标题正右侧同行状态徽标 */\n  status?: ReactNode\n  /** 紧凑元信息插槽（如采样时间/集群标识，位于操作区左侧或标题右侧） */\n  meta?: ReactNode\n  /** 紧凑采样更新时间文本（如 \"15:20:04\" 或 \"刚刚\"） */\n  updatedAt?: string\n  /** 标题右侧紧凑 ? 帮助图标悬停说明 */\n  helpText?: string\n  actions?: ReactNode\n  /** 便捷刷新回调：始终固定渲染在操作区最右侧，采用统一标准 h-9 按钮尺寸 */\n  onRefresh?: () => void\n  /** 刷新中加载态（驱动图标旋转并禁用重复点击） */\n  refreshing?: boolean\n  /** 刷新按钮文案（默认“刷新”） */\n  refreshLabel?: string\n  /** 默认卡片页头，嵌入宿主容器时可选 plain。 */\n  variant?: 'plain' | 'card'\n  /** 无 title / description / actions 时直接返回 `null`，避免空壳卡片占位（默认 `false`） */\n  hideWhenEmpty?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<PageHeaderLabels>\n}\n\nexport function PageHeader({\n  title,\n  description,\n  icon,\n  iconTone = 'brand',\n  badge,\n  status,\n  meta,\n  updatedAt,\n  helpText,\n  actions,\n  onRefresh,\n  refreshing = false,\n  refreshLabel,\n  variant = 'card',\n  hideWhenEmpty = false,\n  className,\n labels, }: PageHeaderProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedRefreshLabel = refreshLabel ?? select('刷新', 'Refresh')\n  const hasTitle = typeof title === 'string' ? title.trim().length > 0 : Boolean(title)\n  const hasDescription =\n    typeof description === 'string' ? description.trim().length > 0 : Boolean(description)\n  const hasActions = Boolean(actions || onRefresh)\n  if (hideWhenEmpty && !hasTitle && !hasDescription && !hasActions) {\n    return null\n  }\n  const heading = (\n    <div\n      data-slot=\"page-header-heading\"\n      className=\"flex min-w-0 items-start gap-3 sm:items-center\"\n    >\n      {icon && <PageIcon icon={icon} tone={iconTone} />}\n      <div className=\"min-w-0\">\n        <div\n          data-slot=\"page-header-title-row\"\n          className=\"flex flex-wrap items-center gap-2\"\n        >\n          <h1 className=\"text-lg font-semibold leading-6 tracking-tight text-gray-900 dark:text-white/90\">\n            {title}\n          </h1>\n          {badge ? (\n            <span data-slot=\"page-header-badge\" className=\"inline-flex shrink-0 items-center\">\n              {badge}\n            </span>\n          ) : null}\n          {status ? (\n            <span data-slot=\"page-header-status\" className=\"inline-flex shrink-0 items-center\">\n              {status}\n            </span>\n          ) : null}\n          {helpText ? (\n            <TooltipProvider delayDuration={150}>\n              <Tooltip>\n                <TooltipTrigger asChild>\n                  <button\n                    type=\"button\"\n                    data-slot=\"page-header-help\"\n                    aria-label={select('页面帮助说明', 'Page help')}\n                    className=\"inline-flex size-5 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-brand-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:text-gray-500 dark:hover:bg-white/10 dark:hover:text-brand-400\"\n                  >\n                    <CircleHelp className=\"size-3.5\" aria-hidden=\"true\" />\n                  </button>\n                </TooltipTrigger>\n                <TooltipContent side=\"top\" className=\"max-w-xs leading-relaxed font-normal\">\n                  {helpText}\n                </TooltipContent>\n              </Tooltip>\n            </TooltipProvider>\n          ) : null}\n        </div>\n        {description ? (\n          <div\n            data-slot=\"page-header-description\"\n            className=\"mt-1 text-xs leading-5 text-gray-500 dark:text-gray-400\"\n          >\n            {description}\n          </div>\n        ) : null}\n      </div>\n    </div>\n  )\n\n  const trailingMeta =\n    meta || updatedAt ? (\n      <div\n        data-slot=\"page-header-meta\"\n        className=\"flex shrink-0 flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400\"\n      >\n        {updatedAt ? (\n          <span className=\"inline-flex items-center gap-1 tabular-nums\">\n            <Clock3 className=\"size-3.5 shrink-0 opacity-75\" aria-hidden=\"true\" />\n            <span>{select(`更新于 ${updatedAt}`, `Updated ${updatedAt}`)}</span>\n          </span>\n        ) : null}\n        {meta}\n      </div>\n    ) : null\n\n  const refreshButton = onRefresh ? (\n    <Button\n      type=\"button\"\n      variant=\"outline\"\n      size=\"md\"\n      data-slot=\"page-header-refresh\"\n      disabled={refreshing}\n      onClick={onRefresh}\n      className=\"h-9 px-3.5 py-0 text-sm [&_svg]:size-4\"\n    >\n      <RefreshCw\n        className={cn('size-4 shrink-0', refreshing && 'animate-spin')}\n        aria-hidden=\"true\"\n      />\n      <span>{resolvedRefreshLabel}</span>\n    </Button>\n  ) : null\n\n  const trailingBlock =\n    trailingMeta || actions || refreshButton ? (\n      <div className=\"flex shrink-0 flex-wrap items-center gap-3\">\n        {trailingMeta}\n        {actions || refreshButton ? (\n          <div\n            data-slot=\"page-header-actions\"\n            className=\"flex shrink-0 flex-wrap items-center gap-2\"\n          >\n            {actions}\n            {refreshButton}\n          </div>\n        ) : null}\n      </div>\n    ) : null\n\n  if (variant === 'card') {\n    return (\n      <header className={cn('shrink-0', className)}>\n        <Card className=\"relative overflow-hidden bg-white shadow-theme-xs dark:bg-gray-900\">\n          <CardContent className=\"flex flex-col gap-3.5 p-5 sm:flex-row sm:items-center sm:justify-between\">\n            {heading}\n            {trailingBlock}\n          </CardContent>\n        </Card>\n      </header>\n    )\n  }\n\n  return (\n    <header className={cn('shrink-0', className)}>\n      <div className=\"flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between\">\n        {heading}\n        {trailingBlock}\n      </div>\n    </header>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "page-header",
+    "legacySlug": "vela-page-header",
+    "aliases": [
+      "vela-page-header"
+    ],
+    "version": "2.0.2",
+    "sha256": "53145beff5ad450d",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/layouts/page-header.tsx",
+    "importPath": "@/components/vela/ui/page-header",
+    "exports": [
+      "PageHeader",
+      "PageHeaderLabels",
+      "PageHeaderProps",
+      "PageHeaderTone",
+      "PageIcon"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "PageHeaderLabels"
+  }
+}

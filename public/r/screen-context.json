@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "screen-context",
+  "type": "registry:lib",
+  "title": "Screen Context",
+  "description": "Standalone @vela/dashboard module (dashboard/src/screen-context.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "dashboard"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/components/vela/dashboard/screen-context.ts",
+      "type": "registry:lib",
+      "target": "src/components/vela/dashboard/screen-context.ts",
+      "content": "// @vela-source: screen-context @2.0.2 sha256:674a2f0fe777c0a7\n'use client';\n\nimport { createContext, useContext } from 'react'\n\nexport type ScreenMode = 'screen' | 'console'\n\nexport const ScreenModeContext = createContext<ScreenMode>('console')\n\nexport function useScreenMode(): ScreenMode {\n  return useContext(ScreenModeContext)\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "screen-context",
+    "legacySlug": "vela-screen-context",
+    "aliases": [
+      "vela-screen-context"
+    ],
+    "version": "2.0.2",
+    "sha256": "674a2f0fe777c0a7",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/dashboard",
+    "sourcePath": "dashboard/src/screen-context.ts",
+    "importPath": "@/components/vela/dashboard/screen-context",
+    "exports": [
+      "ScreenMode",
+      "ScreenModeContext",
+      "useScreenMode"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

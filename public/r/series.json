@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "series",
+  "type": "registry:lib",
+  "title": "Series",
+  "description": "Standalone @vela/charts module (charts/src/series.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/charts-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/charts/series.ts",
+      "type": "registry:lib",
+      "target": "src/components/vela/charts/series.ts",
+      "content": "// @vela-source: series @2.0.2 sha256:2c3b7a520f971a52\nimport {\n  CHART_PALETTES,\n  type ChartPaletteName,\n} from '@/components/vela/charts/chart-theme'\n\nexport type ChartPoint = {\n  time: number\n  value: number | null\n  /** 大整数/高精度原始字符串值，在 Tooltip 与指标摘要中保真展示 */\n  rawValue?: string\n}\n\nexport type ChartSeries = {\n  id: string\n  label: string\n  color?: string\n  points: readonly ChartPoint[]\n}\n\nexport type CategorySeries = {\n  id?: string\n  label: string\n  color?: string\n  data: readonly (number | null)[]\n  /** 与 data 索引对齐的大整数/高精度原始字符串展示值 */\n  rawData?: readonly (string | null | undefined)[]\n}\n\nexport function chartColor(index: number, paletteName: ChartPaletteName = 'brand', isDark = false) {\n  const list = isDark ? CHART_PALETTES[paletteName].dark : CHART_PALETTES[paletteName].light\n  return list[index % list.length]\n}\n\nexport function formatChartTime(time: number) {\n  return new Date(time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })\n}\n\nexport function formatChartValue(value: number | null | undefined) {\n  if (typeof value !== 'number' || !Number.isFinite(value)) return '—'\n  return value.toLocaleString(undefined, { maximumFractionDigits: 2 })\n}\n\nexport function prepareSeries(series: readonly ChartSeries[]) {\n  return series.map((item, i) => {\n    const samples = new Map<number, number | null>()\n    const rawSamples = new Map<number, string>()\n    for (const p of item.points) {\n      if (Number.isFinite(p.time)) {\n        samples.set(p.time, p.value !== null && Number.isFinite(p.value) ? p.value : null)\n        if (p.rawValue !== undefined) {\n          rawSamples.set(p.time, p.rawValue)\n        }\n      }\n    }\n    const points = Array.from(samples, ([time, value]) => ({\n      time,\n      value,\n      ...(rawSamples.has(time) ? { rawValue: rawSamples.get(time) } : {}),\n    })).sort((a, b) => a.time - b.time)\n    return { ...item, color: item.color ?? chartColor(i), points, samples, rawSamples }\n  })\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "series",
+    "legacySlug": "vela-series",
+    "aliases": [
+      "vela-series"
+    ],
+    "version": "2.0.2",
+    "sha256": "2c3b7a520f971a52",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/series.ts",
+    "importPath": "@/components/vela/charts/series",
+    "exports": [
+      "CategorySeries",
+      "ChartPoint",
+      "ChartSeries",
+      "chartColor",
+      "formatChartTime",
+      "formatChartValue",
+      "prepareSeries"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

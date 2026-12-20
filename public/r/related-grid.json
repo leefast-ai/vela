@@ -1,0 +1,72 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "related-grid",
+  "type": "registry:component",
+  "title": "Related Grid",
+  "description": "Standalone @vela/growth module (growth/src/sections/related-grid.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/related-grid",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/growth-theme.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "shadow-theme-sm": "0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06)",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/growth/related-grid.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/related-grid.tsx",
+      "content": "// @vela-source: related-grid @2.0.2 sha256:68642b34d127a2e1\n'use client';\n\nimport type { MouseEvent, ReactNode } from 'react'\nimport { ArrowUpRight } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { Badge } from '@/components/vela/ui/badge'\n\nexport interface RelatedItem {\n  id?: string\n  title: string\n  description?: string\n  href: string\n  category?: string\n  badge?: string\n  icon?: ReactNode\n  external?: boolean\n  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void\n}\n\nexport interface RelatedGridProps {\n  title?: ReactNode\n  subtitle?: ReactNode\n  items: readonly RelatedItem[]\n  columns?: 2 | 3 | 4\n  moreLink?: { label: string; href: string }\n  className?: string\n}\n\nconst COLS_CLASS: Record<2 | 3 | 4, string> = {\n  2: 'grid-cols-1 sm:grid-cols-2',\n  3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',\n  4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',\n}\n\nexport function RelatedGrid({\n  title,\n  subtitle,\n  items,\n  columns = 3,\n  moreLink,\n  className,\n}: RelatedGridProps) {\n  return (\n    <section data-slot=\"related-grid\" className={cn('space-y-4', className)}>\n      {title || subtitle || moreLink ? (\n        <div className=\"flex flex-wrap items-end justify-between gap-3\">\n          <div className=\"space-y-1\">\n            {title ? (\n              <h2 className=\"text-lg font-semibold tracking-tight text-gray-900 sm:text-xl dark:text-white\">\n                {title}\n              </h2>\n            ) : null}\n            {subtitle ? (\n              <p className=\"text-xs leading-5 text-gray-500 dark:text-gray-400\">{subtitle}</p>\n            ) : null}\n          </div>\n          {moreLink ? (\n            <a\n              href={moreLink.href}\n              className=\"inline-flex items-center gap-1 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300\"\n            >\n              <span>{moreLink.label}</span>\n              <ArrowUpRight className=\"size-3.5\" aria-hidden=\"true\" />\n            </a>\n          ) : null}\n        </div>\n      ) : null}\n\n      <div className={cn('grid gap-3.5', COLS_CLASS[columns])}>\n        {items.map((item, idx) => (\n          <a\n            key={item.id ?? `${item.href}-${idx}`}\n            href={item.href}\n            target={item.external ? '_blank' : undefined}\n            rel={item.external ? 'noopener noreferrer' : undefined}\n            onClick={item.onClick}\n            className=\"group flex min-w-0 max-w-full flex-col justify-between gap-3 rounded-[var(--growth-radius-card,0.875rem)] border border-gray-200 bg-white p-4 shadow-theme-xs transition-all hover:border-brand-300 hover:shadow-theme-sm dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-500/40\"\n          >\n            <div className=\"space-y-2\">\n              <div className=\"flex items-center justify-between gap-2\">\n                <div className=\"flex items-center gap-2\">\n                  {item.icon ? (\n                    <span className=\"flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300\">\n                      {item.icon}\n                    </span>\n                  ) : null}\n                  {item.category ? (\n                    <span className=\"text-[11px] font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400\">\n                      {item.category}\n                    </span>\n                  ) : null}\n                </div>\n                <div className=\"flex items-center gap-1.5\">\n                  {item.badge ? (\n                    <Badge size=\"xs\" color=\"primary\" variant=\"light\">\n                      {item.badge}\n                    </Badge>\n                  ) : null}\n                  <ArrowUpRight\n                    className=\"size-4 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-500\"\n                    aria-hidden=\"true\"\n                  />\n                </div>\n              </div>\n\n              <h3 className=\"text-sm font-semibold text-gray-900 group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-300\">\n                {item.title}\n              </h3>\n\n              {item.description ? (\n                <p className=\"line-clamp-2 text-xs leading-5 text-gray-500 dark:text-gray-400\">\n                  {item.description}\n                </p>\n              ) : null}\n            </div>\n          </a>\n        ))}\n      </div>\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "related-grid",
+    "legacySlug": "vela-related-grid",
+    "aliases": [
+      "vela-related-grid"
+    ],
+    "version": "2.0.2",
+    "sha256": "68642b34d127a2e1",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/sections/related-grid.tsx",
+    "importPath": "@/components/vela/growth/related-grid",
+    "exports": [
+      "RelatedGrid",
+      "RelatedGridProps",
+      "RelatedItem"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

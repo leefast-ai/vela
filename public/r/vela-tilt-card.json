@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tilt-card",
+  "type": "registry:ui",
+  "title": "Tilt Card",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/tilt-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/tilt-card",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-fg-muted": "#535358",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-shadow-card-hover": "0 0 0 1px rgb(0 0 0 / 0.16), 0 2px 4px rgb(0 0 0 / 0.06), 0 8px 20px rgb(0 0 0 / 0.07), 0 16px 32px rgb(0 0 0 / 0.06)",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-fg-muted": "#a1a1aa",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-shadow-card-hover": "0 0 0 1px rgb(255 255 255 / 0.2), 0 8px 24px rgb(0 0 0 / 0.5)",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/tilt-card.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/tilt-card.tsx",
+      "content": "// @vela-source: tilt-card @2.0.2 sha256:0ca76a98f15941b2\n'use client';\n\nimport * as React from 'react'\nimport { motion, useMotionTemplate, useMotionValue, useSpring } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface TiltCardLabels {\n  label3dInteractiveTiltCard: string\n  spatialTiltSurface: string\n  movePointerToInspect: string\n}\n\nexport const DEFAULT_TILT_CARD_LABELS: TiltCardLabels = {\n  label3dInteractiveTiltCard: \"3D interactive tilt card\",\n  spatialTiltSurface: \"Spatial Tilt Surface\",\n  movePointerToInspect: \"Move pointer to inspect soft specular sheen.\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof TiltCardLabels>> = {\n  \"3D interactive tilt card\": \"label3dInteractiveTiltCard\",\n  \"Spatial Tilt Surface\": \"spatialTiltSurface\",\n  \"Move pointer to inspect soft specular sheen.\": \"movePointerToInspect\",\n}\nfunction _useStandaloneLocale(labels?: Partial<TiltCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface TiltCardProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 最大倾斜角度（deg，默认 8，内部平滑钳位至 ±8°） */\n  maxTilt?: number\n  /** 是否显示柔和镜面高光扫层（默认 true） */\n  glare?: boolean\n  /** 3D 透视距离（px，默认 900） */\n  perspective?: number\n  /** 画廊悬停微剧本演示：温和 3D 巡游倾斜（指针悬停时自动暂停让位） */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<TiltCardLabels>\n}\n\nconst TILT_MAX_DEG = 8\n\nconst TILT_SPRING = { stiffness: 220, damping: 26, mass: 0.8 } as const\n\nexport const TiltCard = React.forwardRef<HTMLDivElement, TiltCardProps>(\n  (\n    {\n      maxTilt = 8,\n      glare = true,\n      perspective = 900,\n      playing = false,\n      children,\n      className,\n      style,\n      onPointerEnter,\n      onPointerMove,\n      onPointerLeave,\n      'aria-label': ariaLabel,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const stageRef = React.useRef<HTMLDivElement>(null)\n    const isHoveredRef = React.useRef(false)\n    const wasHoveredRef = React.useRef(false)\n    const [isHovered, setIsHovered] = React.useState(false)\n\n    const effectiveMaxTilt = Math.min(Math.max(0, maxTilt), TILT_MAX_DEG)\n    const autoTiltActive = playing && !isHovered && !reducedMotion\n\n    const rawRotateX = useMotionValue(0)\n    const rawRotateY = useMotionValue(0)\n    const glareX = useMotionValue(50)\n    const glareY = useMotionValue(50)\n    const glareOpacity = useMotionValue(0)\n\n    const rotateX = useSpring(rawRotateX, TILT_SPRING)\n    const rotateY = useSpring(rawRotateY, TILT_SPRING)\n    const sheenOpacity = useSpring(glareOpacity, VELA_SPRING.gentle)\n    const sheenBackground = useMotionTemplate`radial-gradient(280px circle at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.34), rgba(70, 95, 255, 0.12) 45%, transparent 72%)`\n\n    React.useEffect(() => {\n      if (!playing || reducedMotion) {\n        if (!isHoveredRef.current) {\n          rawRotateX.set(0)\n          rawRotateY.set(0)\n          glareOpacity.set(0)\n        }\n        return\n      }\n      if (isHovered) {\n        // Immediately suspend ambient auto-tilt while pointer controls the card\n        return\n      }\n\n      let intervalId: number | undefined\n      let angle = 0\n      let tick = 0\n\n      const startAutoTilt = () => {\n        if (isHoveredRef.current) return\n        intervalId = window.setInterval(() => {\n          if (isHoveredRef.current) return\n          tick += 1\n          angle += 0.14\n          const ramp = Math.min(1, tick / 10)\n          rawRotateX.set(Math.sin(angle) * effectiveMaxTilt * 0.52 * ramp)\n          rawRotateY.set(Math.sin(angle * 0.85) * effectiveMaxTilt * 0.62 * ramp)\n          glareX.set(50 + Math.sin(angle * 0.85) * 26 * ramp)\n          glareY.set(50 + Math.sin(angle) * 22 * ramp)\n          glareOpacity.set(0.8 * ramp)\n        }, 60)\n      }\n\n      const resumeDelay = wasHoveredRef.current ? 420 : 0\n      let timeoutId: number | undefined\n      if (resumeDelay > 0) {\n        timeoutId = window.setTimeout(startAutoTilt, resumeDelay)\n      } else {\n        startAutoTilt()\n      }\n\n      return () => {\n        if (timeoutId !== undefined) window.clearTimeout(timeoutId)\n        if (intervalId !== undefined) window.clearInterval(intervalId)\n        if (!isHoveredRef.current) {\n          rawRotateX.set(0)\n          rawRotateY.set(0)\n          glareOpacity.set(0)\n        }\n      }\n    }, [\n      playing,\n      isHovered,\n      reducedMotion,\n      effectiveMaxTilt,\n      rawRotateX,\n      rawRotateY,\n      glareX,\n      glareY,\n      glareOpacity,\n    ])\n\n    const handlePointerEnter: React.PointerEventHandler<HTMLDivElement> = (event) => {\n      isHoveredRef.current = true\n      setIsHovered(true)\n      onPointerEnter?.(event)\n    }\n\n    const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {\n      if (!isHoveredRef.current) {\n        isHoveredRef.current = true\n        setIsHovered(true)\n      }\n      onPointerMove?.(event)\n      if (reducedMotion || !stageRef.current) return\n      const rect = stageRef.current.getBoundingClientRect()\n      if (!rect.width || !rect.height) return\n      const px = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))\n      const py = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))\n      const nextRotateX = Math.max(\n        -effectiveMaxTilt,\n        Math.min(effectiveMaxTilt, (0.5 - py) * effectiveMaxTilt * 2),\n      )\n      const nextRotateY = Math.max(\n        -effectiveMaxTilt,\n        Math.min(effectiveMaxTilt, (px - 0.5) * effectiveMaxTilt * 2),\n      )\n      rawRotateX.set(nextRotateX)\n      rawRotateY.set(nextRotateY)\n      glareX.set(px * 100)\n      glareY.set(py * 100)\n      glareOpacity.set(1)\n    }\n\n    const handlePointerLeave: React.PointerEventHandler<HTMLDivElement> = (event) => {\n      isHoveredRef.current = false\n      wasHoveredRef.current = true\n      setIsHovered(false)\n      rawRotateX.set(0)\n      rawRotateY.set(0)\n      glareOpacity.set(0)\n      onPointerLeave?.(event)\n    }\n\n    return (\n      <div\n        ref={stageRef}\n        data-slot=\"tilt-card-stage\"\n        data-hovered={isHovered ? 'true' : 'false'}\n        data-auto-tilt={autoTiltActive ? 'running' : 'paused'}\n        onPointerEnter={handlePointerEnter}\n        onPointerMove={handlePointerMove}\n        onPointerLeave={handlePointerLeave}\n        onPointerCancel={handlePointerLeave}\n        style={{ perspective: `${perspective}px` }}\n        className=\"inline-block w-full\"\n      >\n        <motion.div\n          ref={ref}\n          data-slot=\"tilt-card\"\n          data-locale={locale}\n          data-playing={playing ? 'true' : 'false'}\n          data-hovered={isHovered ? 'true' : 'false'}\n          data-auto-tilt={autoTiltActive ? 'running' : 'paused'}\n          aria-label={ariaLabel ?? (props.role ? (select('3D 倾斜光影卡片', '3D interactive tilt card')) : undefined)}\n          style={{\n            ...style,\n            rotateX: reducedMotion ? 0 : rotateX,\n            rotateY: reducedMotion ? 0 : rotateY,\n            transformStyle: 'preserve-3d',\n            willChange: 'transform',\n          }}\n          className={cn(\n            'relative overflow-hidden rounded-2xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] p-5 text-[var(--vela-fg,#18181b)] shadow-[var(--vela-shadow-card)] transition-shadow duration-300 hover:shadow-[var(--vela-shadow-card-hover)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)]',\n            className,\n          )}\n          {...(props as Record<string, unknown>)}\n        >\n          {glare && !reducedMotion ? (\n            <motion.span\n              aria-hidden=\"true\"\n              data-slot=\"tilt-card-sheen\"\n              style={{\n                background: sheenBackground,\n                opacity: sheenOpacity,\n              }}\n              className=\"pointer-events-none absolute inset-0 z-10 rounded-[inherit]\"\n            />\n          ) : null}\n          <div className=\"relative z-20\">\n            {children ?? (\n              <div className=\"space-y-1.5\">\n                <div className=\"text-sm font-semibold\">\n                  {select('空间倾斜光影卡', 'Spatial Tilt Surface')}\n                </div>\n                <p className=\"text-xs text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                  {select('移动指针感受物理弹簧倾斜与柔和镜面高光。', 'Move pointer to inspect soft specular sheen.')}\n                </p>\n              </div>\n            )}\n          </div>\n        </motion.div>\n      </div>\n    )\n  },\n)\n\nTiltCard.displayName = 'TiltCard'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "tilt-card",
+    "legacySlug": "vela-tilt-card",
+    "aliases": [
+      "vela-tilt-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "0ca76a98f15941b2",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/tilt-card.tsx",
+    "importPath": "@/components/vela/ui/tilt-card",
+    "exports": [
+      "TiltCard",
+      "TiltCardLabels",
+      "TiltCardProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "TiltCardLabels",
+    "aliasedFrom": "vela-tilt-card"
+  }
+}

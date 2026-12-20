@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "inline-edit",
+  "type": "registry:ui",
+  "title": "Inline Edit",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/inline-edit.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/inline-edit",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-error-400": "#f97066",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/inline-edit.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/inline-edit.tsx",
+      "content": "// @vela-source: inline-edit @2.0.2 sha256:0d1564af11c487d8\n'use client';\n\nimport * as React from 'react'\nimport { Check, Pencil, X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface InlineEditLabels {\n  emptyPlaceholder: string\n  placeholder: string\n  ariaLabel: string\n  saveChanges: string\n  cancelChanges: string\n}\n\nexport const DEFAULT_INLINE_EDIT_LABELS: InlineEditLabels = {\n  emptyPlaceholder: \"Click to edit\",\n  placeholder: \"Enter content\",\n  ariaLabel: \"Inline edit\",\n  saveChanges: \"Save changes\",\n  cancelChanges: \"Cancel changes\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof InlineEditLabels>> = {\n  \"Click to edit\": \"emptyPlaceholder\",\n  \"Enter content\": \"placeholder\",\n  \"Inline edit\": \"ariaLabel\",\n  \"Save changes\": \"saveChanges\",\n  \"Cancel changes\": \"cancelChanges\",\n}\nfunction _useStandaloneLocale(labels?: Partial<InlineEditLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface InlineEditProps {\n  /** 受控值 */\n  value?: string\n  /** 非受控默认值 */\n  defaultValue?: string\n  /** 确认保存时触发 */\n  onSave?: (nextValue: string) => void\n  /** 编辑草稿变化时触发 */\n  onChange?: (draft: string) => void\n  /** 取消编辑时触发 */\n  onCancel?: () => void\n  /** 空值展示占位文案 */\n  emptyPlaceholder?: string\n  /** 输入框占位文案 */\n  placeholder?: string\n  /** 多行文本域模式 */\n  multiline?: boolean\n  /** 失焦时自动保存（默认 true） */\n  saveOnBlur?: boolean\n  /** 是否显示显式确认/取消图标按钮（默认 false） */\n  showButtons?: boolean\n  /** 保存前校验，返回错误文案时阻止保存 */\n  validate?: (draft: string) => string | null\n  disabled?: boolean\n  readOnly?: boolean\n  'aria-label'?: string\n  className?: string\n  textClassName?: string\n  inputClassName?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<InlineEditLabels>\n}\n\n/**\n * 行内点击编辑组件：常态展示干净文本与悬停微背景/铅笔提示，点击后就地切换为输入框，\n * 支持 Enter 保存、Esc 取消与失焦自动保存。\n */\nexport function InlineEdit({\n  value: controlledValue,\n  defaultValue = '',\n  onSave,\n  onChange,\n  onCancel,\n  emptyPlaceholder,\n  placeholder,\n  multiline = false,\n  saveOnBlur = true,\n  showButtons = false,\n  validate,\n  disabled = false,\n  readOnly = false,\n  'aria-label': ariaLabel,\n  className,\n  textClassName,\n  inputClassName,\n labels, }: InlineEditProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedEmptyPlaceholder = emptyPlaceholder ?? select('点击编辑', 'Click to edit')\n  const resolvedPlaceholder = placeholder ?? select('请输入内容', 'Enter content')\n  const resolvedAriaLabel = ariaLabel ?? select('行内编辑', 'Inline edit')\n  const [internalVal, setInternalVal] = React.useState(defaultValue)\n  const currentValue = controlledValue !== undefined ? controlledValue : internalVal\n  const [editing, setEditing] = React.useState(false)\n  const [draft, setDraft] = React.useState(currentValue)\n  const [validationError, setValidationError] = React.useState<string | null>(null)\n  const inputRef = React.useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)\n  const ignoreBlurRef = React.useRef(false)\n\n  React.useEffect(() => {\n    if (!editing) {\n      setDraft(currentValue)\n    }\n  }, [currentValue, editing])\n\n  React.useEffect(() => {\n    if (editing && inputRef.current) {\n      inputRef.current.focus()\n      inputRef.current.select?.()\n    }\n  }, [editing])\n\n  const enterEdit = () => {\n    if (disabled || readOnly) return\n    setDraft(currentValue)\n    setValidationError(null)\n    setEditing(true)\n  }\n\n  const cancelEdit = () => {\n    setDraft(currentValue)\n    setValidationError(null)\n    setEditing(false)\n    onCancel?.()\n  }\n\n  const commitEdit = () => {\n    const err = validate?.(draft) ?? null\n    if (err) {\n      setValidationError(err)\n      return\n    }\n    setValidationError(null)\n    setEditing(false)\n    if (draft !== currentValue) {\n      if (controlledValue === undefined) {\n        setInternalVal(draft)\n      }\n      onSave?.(draft)\n    }\n  }\n\n  const handleKeyDown: React.KeyboardEventHandler<HTMLInputElement | HTMLTextAreaElement> = (event) => {\n    if (event.key === 'Escape') {\n      event.preventDefault()\n      cancelEdit()\n      return\n    }\n    if (event.key === 'Enter' && (!multiline || event.metaKey || event.ctrlKey)) {\n      event.preventDefault()\n      commitEdit()\n    }\n  }\n\n  if (editing) {\n    const sharedInputClass = cn(\n      'w-full min-w-0 rounded-lg border bg-white px-2.5 py-1 text-sm text-gray-900 shadow-theme-xs outline-hidden transition-colors focus:ring-3 dark:bg-gray-900 dark:text-white/90',\n      validationError\n        ? 'border-error-400 focus:border-error-500 focus:ring-error-500/15'\n        : 'border-brand-400 focus:border-brand-500 focus:ring-brand-500/15 dark:border-brand-500/60',\n      inputClassName,\n    )\n\n    return (\n      <div data-slot=\"inline-edit\" data-editing=\"true\" className={cn('inline-flex flex-col gap-1', className)}>\n        <div className=\"flex items-start gap-1.5\">\n          {multiline ? (\n            <textarea\n              ref={(el) => {\n                inputRef.current = el\n              }}\n              rows={3}\n              aria-label={resolvedAriaLabel}\n              aria-invalid={validationError ? true : undefined}\n              placeholder={resolvedPlaceholder}\n              value={draft}\n              onChange={(e) => {\n                setDraft(e.target.value)\n                onChange?.(e.target.value)\n              }}\n              onKeyDown={handleKeyDown}\n              onBlur={() => {\n                if (ignoreBlurRef.current) {\n                  ignoreBlurRef.current = false\n                  return\n                }\n                if (saveOnBlur) commitEdit()\n              }}\n              className={sharedInputClass}\n            />\n          ) : (\n            <input\n              ref={(el) => {\n                inputRef.current = el\n              }}\n              type=\"text\"\n              aria-label={resolvedAriaLabel}\n              aria-invalid={validationError ? true : undefined}\n              placeholder={resolvedPlaceholder}\n              value={draft}\n              onChange={(e) => {\n                setDraft(e.target.value)\n                onChange?.(e.target.value)\n              }}\n              onKeyDown={handleKeyDown}\n              onBlur={() => {\n                if (ignoreBlurRef.current) {\n                  ignoreBlurRef.current = false\n                  return\n                }\n                if (saveOnBlur) commitEdit()\n              }}\n              className={sharedInputClass}\n            />\n          )}\n\n          {showButtons ? (\n            <div className=\"flex shrink-0 items-center gap-1 pt-0.5\">\n              <button\n                type=\"button\"\n                aria-label={select('保存修改', 'Save changes')}\n                onMouseDown={() => {\n                  ignoreBlurRef.current = true\n                }}\n                onClick={commitEdit}\n                className=\"inline-flex size-7 items-center justify-center rounded-md bg-brand-500 text-white transition-colors hover:bg-brand-600\"\n              >\n                <Check className=\"size-3.5\" aria-hidden=\"true\" />\n              </button>\n              <button\n                type=\"button\"\n                aria-label={select('取消修改', 'Cancel changes')}\n                onMouseDown={() => {\n                  ignoreBlurRef.current = true\n                }}\n                onClick={cancelEdit}\n                className=\"inline-flex size-7 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300\"\n              >\n                <X className=\"size-3.5\" aria-hidden=\"true\" />\n              </button>\n            </div>\n          ) : null}\n        </div>\n        {validationError ? (\n          <p role=\"alert\" className=\"text-xs text-error-600 dark:text-error-400\">\n            {validationError}\n          </p>\n        ) : null}\n      </div>\n    )\n  }\n\n  const isEmpty = currentValue.trim() === ''\n\n  return (\n    <button\n      type=\"button\"\n      data-slot=\"inline-edit\"\n      data-editing=\"false\"\n      disabled={disabled}\n      aria-label={select(\n        `${resolvedAriaLabel}：${isEmpty ? resolvedEmptyPlaceholder : currentValue}`,\n        `${resolvedAriaLabel}: ${isEmpty ? resolvedEmptyPlaceholder : currentValue}`,\n      )}\n      onClick={enterEdit}\n      className={cn(\n        'group inline-flex max-w-full items-center gap-1.5 rounded-lg border border-transparent px-2 py-1 text-left text-sm transition-colors motion-reduce:transition-none',\n        !disabled && !readOnly\n          ? 'cursor-text hover:border-gray-200 hover:bg-gray-50/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:border-gray-800 dark:hover:bg-white/[0.04]'\n          : 'cursor-default',\n        disabled && 'opacity-50',\n        className,\n      )}\n    >\n      <span\n        className={cn(\n          'min-w-0 truncate',\n          isEmpty\n            ? 'italic text-gray-400 dark:text-gray-500'\n            : 'text-gray-900 dark:text-gray-100',\n          textClassName,\n        )}\n      >\n        {isEmpty ? resolvedEmptyPlaceholder : currentValue}\n      </span>\n      {!disabled && !readOnly ? (\n        <Pencil\n          aria-hidden=\"true\"\n          className=\"size-3.5 shrink-0 text-gray-400 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 dark:text-gray-500\"\n        />\n      ) : null}\n    </button>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "inline-edit",
+    "legacySlug": "vela-inline-edit",
+    "aliases": [
+      "vela-inline-edit"
+    ],
+    "version": "2.0.2",
+    "sha256": "0d1564af11c487d8",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/inline-edit.tsx",
+    "importPath": "@/components/vela/ui/inline-edit",
+    "exports": [
+      "InlineEdit",
+      "InlineEditLabels",
+      "InlineEditProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "InlineEditLabels",
+    "aliasedFrom": "vela-inline-edit"
+  }
+}

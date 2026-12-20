@@ -1,0 +1,73 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "Context Menu",
+  "description": "Standalone @vela/ui module (ui/src/ui/overlays/context-menu.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/context-menu",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "shadow-theme-lg": "0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/context-menu.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/context-menu.tsx",
+      "content": "// @vela-source: context-menu @2.0.2 sha256:7b8c5bcdec050b2d\n'use client';\n\nimport {\n  createContext,\n  useCallback,\n  useContext,\n  useEffect,\n  useMemo,\n  useRef,\n  useState,\n  type HTMLAttributes,\n  type MouseEvent as ReactMouseEvent,\n  type ReactNode,\n} from 'react'\nimport { createPortal } from 'react-dom'\nimport { cn } from '@/lib/vela/utils'\n\nexport type ContextMenuEntry =\n  | {\n      type?: 'item'\n      key: string\n      label: ReactNode\n      icon?: ReactNode\n      shortcut?: string\n      disabled?: boolean\n      danger?: boolean\n      onSelect?: () => void\n    }\n  | {\n      type: 'separator'\n      key?: string\n    }\n  | {\n      type: 'group'\n      key?: string\n      label: ReactNode\n      items: readonly ContextMenuEntry[]\n    }\n\ntype ContextMenuState = {\n  open: boolean\n  position: { x: number; y: number }\n  openAt: (x: number, y: number) => void\n  close: () => void\n}\n\nconst ContextMenuCtx = createContext<ContextMenuState | null>(null)\n\nexport interface ContextMenuProps {\n  items?: readonly ContextMenuEntry[]\n  open?: boolean\n  onOpenChange?: (open: boolean) => void\n  disabled?: boolean\n  className?: string\n  children: ReactNode\n}\n\nexport function ContextMenu({\n  items,\n  open: controlledOpen,\n  onOpenChange,\n  disabled,\n  className,\n  children,\n}: ContextMenuProps) {\n  const [internalOpen, setInternalOpen] = useState(false)\n  const [position, setPosition] = useState({ x: 0, y: 0 })\n  const open = controlledOpen ?? internalOpen\n\n  const setOpen = useCallback(\n    (next: boolean) => {\n      if (controlledOpen === undefined) setInternalOpen(next)\n      onOpenChange?.(next)\n    },\n    [controlledOpen, onOpenChange],\n  )\n\n  const openAt = useCallback(\n    (x: number, y: number) => {\n      if (disabled) return\n      const vw = typeof window !== 'undefined' ? window.innerWidth || 1024 : 1024\n      const vh = typeof window !== 'undefined' ? window.innerHeight || 768 : 768\n      setPosition({\n        x: Math.max(8, Math.min(x, vw - 220)),\n        y: Math.max(8, Math.min(y, vh - 260)),\n      })\n      setOpen(true)\n    },\n    [disabled, setOpen],\n  )\n\n  const close = useCallback(() => setOpen(false), [setOpen])\n\n  const ctx = useMemo(\n    () => ({ open, position, openAt, close }),\n    [open, position, openAt, close],\n  )\n\n  if (items) {\n    return (\n      <ContextMenuCtx.Provider value={ctx}>\n        <ContextMenuTrigger className={className}>{children}</ContextMenuTrigger>\n        <ContextMenuContent>{renderEntries(items)}</ContextMenuContent>\n      </ContextMenuCtx.Provider>\n    )\n  }\n\n  return <ContextMenuCtx.Provider value={ctx}>{children}</ContextMenuCtx.Provider>\n}\n\nfunction renderEntries(entries: readonly ContextMenuEntry[]): ReactNode {\n  return entries.map((entry, idx) => {\n    if (entry.type === 'separator') {\n      return <ContextMenuSeparator key={entry.key ?? `sep-${idx}`} />\n    }\n    if (entry.type === 'group') {\n      return (\n        <ContextMenuGroup key={entry.key ?? `grp-${idx}`}>\n          <ContextMenuLabel>{entry.label}</ContextMenuLabel>\n          {renderEntries(entry.items)}\n        </ContextMenuGroup>\n      )\n    }\n    return (\n      <ContextMenuItem\n        key={entry.key}\n        disabled={entry.disabled}\n        danger={entry.danger}\n        icon={entry.icon}\n        onSelect={entry.onSelect}\n      >\n        <span>{entry.label}</span>\n        {entry.shortcut ? <ContextMenuShortcut>{entry.shortcut}</ContextMenuShortcut> : null}\n      </ContextMenuItem>\n    )\n  })\n}\n\nexport function ContextMenuTrigger({\n  className,\n  children,\n  onContextMenu,\n  ...props\n}: HTMLAttributes<HTMLDivElement>) {\n  const ctx = useContext(ContextMenuCtx)\n\n  return (\n    <div\n      data-slot=\"context-menu-trigger\"\n      onContextMenu={(e: ReactMouseEvent<HTMLDivElement>) => {\n        onContextMenu?.(e)\n        if (e.defaultPrevented) return\n        e.preventDefault()\n        ctx?.openAt(e.clientX, e.clientY)\n      }}\n      className={className}\n      {...props}\n    >\n      {children}\n    </div>\n  )\n}\n\nexport function ContextMenuContent({\n  className,\n  children,\n  ...props\n}: HTMLAttributes<HTMLDivElement>) {\n  const ctx = useContext(ContextMenuCtx)\n  const menuRef = useRef<HTMLDivElement>(null)\n\n  useEffect(() => {\n    if (!ctx?.open) return\n    const el = menuRef.current\n    const firstItem = el?.querySelector<HTMLButtonElement>('button[role=\"menuitem\"]:not(:disabled)')\n    firstItem?.focus()\n\n    const handlePointerDown = (e: MouseEvent) => {\n      if (el && !el.contains(e.target as Node)) ctx.close()\n    }\n    const handleKeyDown = (e: KeyboardEvent) => {\n      if (e.key === 'Escape') {\n        e.preventDefault()\n        ctx.close()\n      }\n    }\n    document.addEventListener('mousedown', handlePointerDown)\n    document.addEventListener('keydown', handleKeyDown)\n    return () => {\n      document.removeEventListener('mousedown', handlePointerDown)\n      document.removeEventListener('keydown', handleKeyDown)\n    }\n  }, [ctx?.open, ctx])\n\n  if (!ctx?.open || typeof document === 'undefined') return null\n\n  return createPortal(\n    <div\n      ref={menuRef}\n      role=\"menu\"\n      aria-orientation=\"vertical\"\n      style={{ position: 'fixed', left: ctx.position.x, top: ctx.position.y }}\n      onKeyDown={(e) => {\n        const items = Array.from(\n          menuRef.current?.querySelectorAll<HTMLButtonElement>(\n            'button[role=\"menuitem\"]:not(:disabled)',\n          ) ?? [],\n        )\n        if (!items.length) return\n        const idx = items.indexOf(document.activeElement as HTMLButtonElement)\n        if (e.key === 'ArrowDown') {\n          e.preventDefault()\n          items[(idx + 1) % items.length]?.focus()\n        } else if (e.key === 'ArrowUp') {\n          e.preventDefault()\n          items[(idx - 1 + items.length) % items.length]?.focus()\n        } else if (e.key === 'Home') {\n          e.preventDefault()\n          items[0]?.focus()\n        } else if (e.key === 'End') {\n          e.preventDefault()\n          items[items.length - 1]?.focus()\n        }\n      }}\n      className={cn(\n        'z-[100025] min-w-48 overflow-hidden rounded-xl border border-gray-200 bg-white p-1.5 text-gray-700 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark dark:text-gray-200',\n        className,\n      )}\n      {...props}\n    >\n      {children}\n    </div>,\n    document.body,\n  )\n}\n\nexport interface ContextMenuItemProps\n  extends Omit<HTMLAttributes<HTMLButtonElement>, 'onSelect'> {\n  inset?: boolean\n  disabled?: boolean\n  danger?: boolean\n  destructive?: boolean\n  icon?: ReactNode\n  onSelect?: () => void\n}\n\nexport function ContextMenuItem({\n  inset,\n  disabled,\n  danger,\n  destructive,\n  icon,\n  onSelect,\n  className,\n  children,\n  onClick,\n  ...props\n}: ContextMenuItemProps) {\n  const ctx = useContext(ContextMenuCtx)\n  const isDanger = Boolean(danger || destructive)\n\n  return (\n    <button\n      type=\"button\"\n      role=\"menuitem\"\n      disabled={disabled}\n      onClick={(e) => {\n        onClick?.(e)\n        if (disabled) return\n        onSelect?.()\n        ctx?.close()\n      }}\n      className={cn(\n        'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium outline-hidden transition-colors disabled:pointer-events-none disabled:opacity-45',\n        isDanger\n          ? 'text-error-600 hover:bg-error-50 focus:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/15 dark:focus:bg-error-500/15'\n          : 'text-gray-700 hover:bg-gray-100 focus:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5 dark:focus:bg-white/5',\n        inset && 'pl-8',\n        className,\n      )}\n      {...props}\n    >\n      {icon ? <span className=\"inline-flex shrink-0 [&_svg]:size-4\">{icon}</span> : null}\n      {children}\n    </button>\n  )\n}\n\nexport function ContextMenuGroup({ className, ...props }: HTMLAttributes<HTMLDivElement>) {\n  return <div role=\"group\" className={cn('space-y-0.5', className)} {...props} />\n}\n\nexport function ContextMenuLabel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {\n  return (\n    <div\n      className={cn(\n        'px-2.5 py-1.5 text-xs font-semibold tracking-wide text-gray-500 dark:text-gray-400',\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport function ContextMenuSeparator({ className, ...props }: HTMLAttributes<HTMLDivElement>) {\n  return (\n    <div\n      role=\"separator\"\n      className={cn('-mx-1 my-1 h-px bg-gray-200 dark:bg-gray-800', className)}\n      {...props}\n    />\n  )\n}\n\nexport function ContextMenuShortcut({ className, ...props }: HTMLAttributes<HTMLSpanElement>) {\n  return (\n    <span\n      className={cn('ml-auto pl-4 font-mono text-[11px] text-gray-400 dark:text-gray-500', className)}\n      {...props}\n    />\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "context-menu",
+    "legacySlug": "vela-context-menu",
+    "aliases": [
+      "vela-context-menu"
+    ],
+    "version": "2.0.2",
+    "sha256": "7b8c5bcdec050b2d",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/overlays/context-menu.tsx",
+    "importPath": "@/components/vela/ui/context-menu",
+    "exports": [
+      "ContextMenu",
+      "ContextMenuContent",
+      "ContextMenuEntry",
+      "ContextMenuGroup",
+      "ContextMenuItem",
+      "ContextMenuItemProps",
+      "ContextMenuLabel",
+      "ContextMenuProps",
+      "ContextMenuSeparator",
+      "ContextMenuShortcut",
+      "ContextMenuTrigger"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-context-menu"
+  }
+}

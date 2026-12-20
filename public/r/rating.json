@@ -1,0 +1,65 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rating",
+  "type": "registry:ui",
+  "title": "Rating",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/rating.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/rating",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff",
+      "color-error-400": "#f97066",
+      "color-error-500": "#f04438",
+      "color-warning-400": "#fdb022"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/rating.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/rating.tsx",
+      "content": "// @vela-source: rating @2.0.2 sha256:c097fb43454f91e1\n'use client';\n\nimport { useState, type AriaAttributes } from 'react'\nimport { Ban, Star } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface RatingLabels {\n  rating: string\n  clearRating: string\n}\n\nexport const DEFAULT_RATING_LABELS: RatingLabels = {\n  rating: \"Rating\",\n  clearRating: \"Clear rating\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof RatingLabels>> = {\n  \"Rating\": \"rating\",\n  \"Clear rating\": \"clearRating\",\n}\nfunction _useStandaloneLocale(labels?: Partial<RatingLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface RatingProps extends AriaAttributes {\n  id?: string\n  value?: number\n  defaultValue?: number\n  onChange?: (value: number) => void\n  stars?: number\n  count?: number\n  allowHalf?: boolean\n  cancel?: boolean\n  clearable?: boolean\n  readOnly?: boolean\n  disabled?: boolean\n  size?: 'sm' | 'md' | 'lg'\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<RatingLabels>\n}\n\nexport function Rating({\n  id,\n  value: controlledValue,\n  defaultValue = 0,\n  onChange,\n  stars,\n  count,\n  allowHalf = false,\n  cancel,\n  clearable = true,\n  readOnly = false,\n  disabled = false,\n  size = 'md',\n  className,\n  labels, ...aria\n}: RatingProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const totalStars = stars ?? count ?? 5\n  const showCancel = cancel ?? false\n  const canClear = cancel ?? clearable\n  const [internal, setInternal] = useState(defaultValue)\n  const [hoverVal, setHoverVal] = useState<number | null>(null)\n\n  const current = controlledValue ?? internal\n  const displayValue = hoverVal ?? current\n  const interactive = !readOnly && !disabled\n\n  const iconSize = size === 'sm' ? 'size-4' : size === 'lg' ? 'size-6' : 'size-5'\n\n  const commit = (next: number) => {\n    if (!interactive) return\n    const clamped = Math.max(0, Math.min(totalStars, next))\n    if (controlledValue === undefined) setInternal(clamped)\n    onChange?.(clamped)\n  }\n\n  const step = allowHalf ? 0.5 : 1\n\n  return (\n    <div\n      {...aria}\n      id={id}\n      role=\"slider\"\n      tabIndex={interactive ? 0 : -1}\n      aria-label={aria['aria-label'] ?? select('评分', 'Rating')}\n      aria-valuemin={0}\n      aria-valuemax={totalStars}\n      aria-valuenow={current}\n      aria-readonly={readOnly || undefined}\n      aria-disabled={disabled || undefined}\n      onMouseLeave={() => setHoverVal(null)}\n      onKeyDown={(e) => {\n        if (!interactive) return\n        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {\n          e.preventDefault()\n          commit(current + step)\n        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {\n          e.preventDefault()\n          commit(current - step)\n        } else if (e.key === 'Home' || e.key === '0' || e.key === 'Delete' || e.key === 'Backspace') {\n          if (canClear) {\n            e.preventDefault()\n            commit(0)\n          }\n        } else if (e.key === 'End') {\n          e.preventDefault()\n          commit(totalStars)\n        }\n      }}\n      className={cn(\n        'inline-flex items-center gap-1 rounded-lg py-1 outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30',\n        disabled && 'cursor-not-allowed opacity-45',\n        className,\n      )}\n    >\n      {showCancel && interactive ? (\n        <button\n          type=\"button\"\n          tabIndex={-1}\n          aria-label={select('清除评分', 'Clear rating')}\n          onClick={() => commit(0)}\n          className=\"mr-0.5 inline-flex items-center justify-center rounded p-0.5 text-gray-400 transition-colors hover:text-error-500 dark:text-gray-500 dark:hover:text-error-400\"\n        >\n          <Ban className={cn(iconSize, 'scale-85')} />\n        </button>\n      ) : null}\n\n      {Array.from({ length: totalStars }, (_, idx) => {\n        const starIndex = idx + 1\n        const fullActive = displayValue >= starIndex\n        const halfActive = allowHalf && !fullActive && displayValue >= starIndex - 0.5\n\n        return (\n          <span key={starIndex} className=\"relative inline-flex items-center\">\n            {allowHalf && interactive ? (\n              <button\n                type=\"button\"\n                tabIndex={-1}\n                aria-label={select(`${starIndex - 0.5} 星`, `${starIndex - 0.5} stars`)}\n                onMouseEnter={() => setHoverVal(starIndex - 0.5)}\n                onClick={() => {\n                  const target = starIndex - 0.5\n                  commit(canClear && current === target ? 0 : target)\n                }}\n                className=\"absolute inset-y-0 left-0 z-10 w-1/2 cursor-pointer\"\n              />\n            ) : null}\n            <button\n              type=\"button\"\n              tabIndex={-1}\n              disabled={!interactive}\n              aria-label={select(\n                `${starIndex} 星`,\n                starIndex === 1 ? '1 star' : `${starIndex} stars`,\n              )}\n              onMouseEnter={() => {\n                if (interactive) setHoverVal(starIndex)\n              }}\n              onClick={() => {\n                if (!interactive) return\n                commit(canClear && current === starIndex ? 0 : starIndex)\n              }}\n              className={cn(\n                'relative inline-flex items-center justify-center p-0.5 transition-transform',\n                interactive ? 'cursor-pointer hover:scale-110' : 'cursor-default',\n              )}\n            >\n              <Star\n                className={cn(\n                  iconSize,\n                  fullActive\n                    ? 'fill-warning-400 text-warning-400'\n                    : 'fill-transparent text-gray-300 dark:text-gray-600',\n                )}\n              />\n              {halfActive ? (\n                <span className=\"pointer-events-none absolute inset-0 overflow-hidden p-0.5\" style={{ width: '50%' }}>\n                  <Star className={cn(iconSize, 'fill-warning-400 text-warning-400')} />\n                </span>\n              ) : null}\n            </button>\n          </span>\n        )\n      })}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "rating",
+    "legacySlug": "vela-rating",
+    "aliases": [
+      "vela-rating"
+    ],
+    "version": "2.0.2",
+    "sha256": "c097fb43454f91e1",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/rating.tsx",
+    "importPath": "@/components/vela/ui/rating",
+    "exports": [
+      "Rating",
+      "RatingLabels",
+      "RatingProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "RatingLabels"
+  }
+}

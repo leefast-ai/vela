@@ -1,0 +1,63 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rating-input",
+  "type": "registry:ui",
+  "title": "Rating Input",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/rating-input.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/rating-input",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff",
+      "color-warning-400": "#fdb022"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/rating-input.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/rating-input.tsx",
+      "content": "// @vela-source: rating-input @2.0.2 sha256:758523ab18151b37\n'use client';\n\nimport * as React from 'react'\nimport { Star } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface RatingInputLabels {\n  notRated: string\n  starRating: string\n}\n\nexport const DEFAULT_RATING_INPUT_LABELS: RatingInputLabels = {\n  notRated: \"Not rated\",\n  starRating: \"Star rating\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof RatingInputLabels>> = {\n  \"Not rated\": \"notRated\",\n  \"Star rating\": \"starRating\",\n}\nfunction _useStandaloneLocale(labels?: Partial<RatingInputLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface RatingInputProps extends React.AriaAttributes {\n  id?: string\n  /** 受控分值 */\n  value?: number\n  /** 非受控默认分值 */\n  defaultValue?: number\n  /** 评分变更回调 */\n  onChange?: (value: number) => void\n  /** 总星数（默认 5） */\n  max?: number\n  /** 是否支持半星（默认 false） */\n  allowHalf?: boolean\n  /** 再次点击当前分值是否清零（默认 true） */\n  clearable?: boolean\n  /** 各整数星对应的分值提示文案 */\n  labels?: readonly string[]\n  /** 是否显示右侧数值与分值文案（默认 true） */\n  showScoreText?: boolean\n  /** 尺寸（默认 `'md'`） */\n  size?: 'sm' | 'md' | 'lg'\n  readOnly?: boolean\n  disabled?: boolean\n  className?: string\n}\n\nconst DEFAULT_RATING_LABELS_ZH = ['非常不满意', '不满意', '一般', '满意', '非常满意'] as const\nconst DEFAULT_RATING_LABELS_EN = ['Very poor', 'Poor', 'Average', 'Good', 'Excellent'] as const\n\n/**\n * 星级评分输入：支持半星/整星选择、悬停高亮预览、分值文案提示与键盘左右键微调。\n */\nexport function RatingInput({\n  id,\n  value: controlledValue,\n  defaultValue = 0,\n  onChange,\n  max = 5,\n  allowHalf = false,\n  clearable = true,\n  labels: labelsProp,\n  showScoreText = true,\n  size = 'md',\n  readOnly = false,\n  disabled = false,\n  className,\n  ...aria\n}: RatingInputProps) {\n  const { select, isEn } = _useStandaloneLocale()\n  const labels = labelsProp ?? (isEn ? DEFAULT_RATING_LABELS_EN : DEFAULT_RATING_LABELS_ZH)\n  const [internal, setInternal] = React.useState(defaultValue)\n  const [hoverVal, setHoverVal] = React.useState<number | null>(null)\n\n  const current = controlledValue !== undefined ? controlledValue : internal\n  const previewVal = hoverVal ?? current\n  const interactive = !readOnly && !disabled\n  const step = allowHalf ? 0.5 : 1\n\n  const iconSize = size === 'sm' ? 'size-4' : size === 'lg' ? 'size-6' : 'size-5'\n\n  const commit = (next: number) => {\n    if (!interactive) return\n    const clamped = Math.max(0, Math.min(max, Math.round(next * 2) / 2))\n    if (controlledValue === undefined) {\n      setInternal(clamped)\n    }\n    onChange?.(clamped)\n  }\n\n  const labelIndex = previewVal > 0 ? Math.min(labels.length - 1, Math.max(0, Math.ceil(previewVal) - 1)) : -1\n  const activeHint = labelIndex >= 0 ? labels[labelIndex] : select('未评分', 'Not rated')\n\n  return (\n    <div\n      data-slot=\"rating-input\"\n      data-value={current}\n      className={cn('inline-flex items-center gap-2.5', disabled && 'opacity-50', className)}\n    >\n      <div\n        {...aria}\n        id={id}\n        role=\"slider\"\n        tabIndex={interactive ? 0 : -1}\n        aria-label={aria['aria-label'] ?? select('星级评分', 'Star rating')}\n        aria-valuemin={0}\n        aria-valuemax={max}\n        aria-valuenow={current}\n        aria-valuetext={\n          current > 0\n            ? select(`${current} 分（${activeHint}）`, `${current} stars (${activeHint})`)\n            : select('未评分', 'Not rated')\n        }\n        aria-readonly={readOnly || undefined}\n        aria-disabled={disabled || undefined}\n        onMouseLeave={() => setHoverVal(null)}\n        onKeyDown={(event) => {\n          if (!interactive) return\n          if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {\n            event.preventDefault()\n            commit(current + step)\n          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {\n            event.preventDefault()\n            commit(current - step)\n          } else if (event.key === 'Home' || event.key === '0' || event.key === 'Backspace') {\n            if (clearable) {\n              event.preventDefault()\n              commit(0)\n            }\n          } else if (event.key === 'End') {\n            event.preventDefault()\n            commit(max)\n          }\n        }}\n        className={cn(\n          'inline-flex items-center gap-1 rounded-lg py-0.5 outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30',\n          !interactive && 'cursor-default',\n        )}\n      >\n        {Array.from({ length: max }, (_, idx) => {\n          const starIdx = idx + 1\n          const isFull = previewVal >= starIdx\n          const isHalf = allowHalf && !isFull && previewVal >= starIdx - 0.5\n\n          return (\n            <span key={starIdx} className=\"relative inline-flex items-center\">\n              {allowHalf && interactive ? (\n                <button\n                  type=\"button\"\n                  tabIndex={-1}\n                  aria-label={select(`${starIdx - 0.5} 星`, `${starIdx - 0.5} stars`)}\n                  onMouseEnter={() => setHoverVal(starIdx - 0.5)}\n                  onClick={() => {\n                    const target = starIdx - 0.5\n                    commit(clearable && current === target ? 0 : target)\n                  }}\n                  className=\"absolute inset-y-0 left-0 z-10 w-1/2 cursor-pointer\"\n                />\n              ) : null}\n\n              <button\n                type=\"button\"\n                tabIndex={-1}\n                disabled={!interactive}\n                aria-label={select(`${starIdx} 星`, `${starIdx} stars`)}\n                onMouseEnter={() => {\n                  if (interactive) setHoverVal(starIdx)\n                }}\n                onClick={() => {\n                  if (!interactive) return\n                  commit(clearable && current === starIdx ? 0 : starIdx)\n                }}\n                className={cn(\n                  'relative inline-flex items-center justify-center p-0.5 transition-transform duration-150 motion-reduce:transition-none',\n                  interactive ? 'cursor-pointer hover:scale-115' : 'cursor-default',\n                )}\n              >\n                <Star\n                  className={cn(\n                    iconSize,\n                    'transition-colors duration-150',\n                    isFull\n                      ? 'fill-warning-400 text-warning-400'\n                      : 'fill-transparent text-gray-300 dark:text-gray-600',\n                  )}\n                />\n                {isHalf ? (\n                  <span\n                    className=\"pointer-events-none absolute inset-0 overflow-hidden p-0.5\"\n                    style={{ width: '50%' }}\n                  >\n                    <Star className={cn(iconSize, 'fill-warning-400 text-warning-400')} />\n                  </span>\n                ) : null}\n              </button>\n            </span>\n          )\n        })}\n      </div>\n\n      {showScoreText ? (\n        <div\n          data-slot=\"rating-hint\"\n          className=\"inline-flex items-center gap-1.5 text-xs\"\n        >\n          <span className=\"rounded-md bg-gray-100 px-1.5 py-0.5 font-mono font-semibold tabular-nums text-gray-700 dark:bg-white/10 dark:text-gray-200\">\n            {previewVal.toFixed(allowHalf && !Number.isInteger(previewVal) ? 1 : 0)} / {max}\n          </span>\n          <span className=\"text-gray-500 dark:text-gray-400\">{activeHint}</span>\n        </div>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "rating-input",
+    "legacySlug": "vela-rating-input",
+    "aliases": [
+      "vela-rating-input"
+    ],
+    "version": "2.0.2",
+    "sha256": "758523ab18151b37",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/rating-input.tsx",
+    "importPath": "@/components/vela/ui/rating-input",
+    "exports": [
+      "RatingInput",
+      "RatingInputLabels",
+      "RatingInputProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "RatingInputLabels"
+  }
+}

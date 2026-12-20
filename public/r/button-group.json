@@ -1,0 +1,118 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-group",
+  "type": "registry:ui",
+  "title": "Button Group",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/button-group.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/button-group",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-hover": "var(--v-accent-hover)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-hover": "oklch(0.488 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-hover": "oklch(0.765 0.132 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/button-group.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/button-group.tsx",
+      "content": "// @vela-source: button-group @2.0.2 sha256:174dcdace5fe87a5\n'use client';\n\nimport * as React from 'react'\nimport { motion, type HTMLMotionProps } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport type ButtonGroupOrientation = 'horizontal' | 'vertical'\nexport type ButtonGroupVariant = 'outline' | 'secondary' | 'primary' | 'ghost'\nexport type ButtonGroupSize = 'sm' | 'md'\n\ninterface ButtonGroupContextValue {\n  orientation: ButtonGroupOrientation\n  variant: ButtonGroupVariant\n  size: ButtonGroupSize\n  attached: boolean\n  activeValue?: string\n  onSelectValue?: (value: string) => void\n}\n\nconst ButtonGroupContext = React.createContext<ButtonGroupContextValue>({\n  orientation: 'horizontal',\n  variant: 'outline',\n  size: 'md',\n  attached: true,\n})\n\nexport interface ButtonGroupProps\n  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {\n  orientation?: ButtonGroupOrientation\n  variant?: ButtonGroupVariant\n  size?: ButtonGroupSize\n  attached?: boolean\n  value?: string\n  onChange?: (value: string) => void\n}\n\nexport const ButtonGroup = React.forwardRef<HTMLDivElement, ButtonGroupProps>(\n  (\n    {\n      orientation = 'horizontal',\n      variant = 'outline',\n      size = 'md',\n      attached = true,\n      value,\n      onChange,\n      className,\n      children,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const contextValue = React.useMemo<ButtonGroupContextValue>(\n      () => ({\n        orientation,\n        variant,\n        size,\n        attached,\n        activeValue: value,\n        onSelectValue: onChange,\n      }),\n      [orientation, variant, size, attached, value, onChange],\n    )\n\n    return (\n      <ButtonGroupContext.Provider value={contextValue}>\n        <div\n          ref={ref}\n          role=\"group\"\n          data-slot=\"button-group\"\n          data-orientation={orientation}\n          data-reduced-motion={reducedMotion ? 'true' : 'false'}\n          className={cn(\n            'inline-flex',\n            orientation === 'vertical' ? 'flex-col' : 'flex-row items-center',\n            attached\n              ? orientation === 'vertical'\n                ? 'overflow-hidden rounded-xl shadow-v-btn-secondary [&>*]:rounded-none [&>*:first-child]:rounded-t-xl [&>*:last-child]:rounded-b-xl [&>*:not(:first-child)]:-mt-px'\n                : 'overflow-hidden rounded-xl shadow-v-btn-secondary [&>*]:rounded-none [&>*:first-child]:rounded-l-xl [&>*:last-child]:rounded-r-xl [&>*:not(:first-child)]:-ml-px'\n              : 'gap-1.5',\n            className,\n          )}\n          {...props}\n        >\n          {children}\n        </div>\n      </ButtonGroupContext.Provider>\n    )\n  },\n)\nButtonGroup.displayName = 'ButtonGroup'\n\nexport interface ButtonGroupItemProps\n  extends React.ButtonHTMLAttributes<HTMLButtonElement> {\n  value?: string\n  active?: boolean\n  iconOnly?: boolean\n}\n\nexport const ButtonGroupItem = React.forwardRef<HTMLButtonElement, ButtonGroupItemProps>(\n  ({ value, active, iconOnly = false, className, onClick, disabled, children, ...props }, ref) => {\n    const ctx = React.useContext(ButtonGroupContext)\n    const reducedMotion = useReducedMotionSafe()\n    const isSelected =\n      active ?? (value !== undefined && ctx.activeValue !== undefined && ctx.activeValue === value)\n\n    const sizeClass =\n      ctx.size === 'sm'\n        ? iconOnly\n          ? 'size-9 px-0 text-xs'\n          : 'h-9 px-3 text-xs'\n        : iconOnly\n          ? 'size-10 px-0 text-sm'\n          : 'h-10 px-3.5 text-sm'\n\n    const variantClass = {\n      outline: isSelected\n        ? 'z-10 border-v-accent/40 bg-v-accent-soft font-semibold text-v-accent-text'\n        : 'border-v-border-hairline bg-v-surface font-medium text-v-fg-muted backdrop-blur-[var(--v-glass-blur,0px)] hover:bg-v-hover-tint hover:text-v-fg',\n      secondary: isSelected\n        ? 'z-10 border-v-border-strong bg-v-surface font-semibold text-v-fg'\n        : 'border-v-border-hairline bg-v-subtle font-medium text-v-fg-muted hover:bg-v-muted hover:text-v-fg',\n      primary: isSelected\n        ? 'z-10 border-v-accent-hover bg-v-accent-hover font-semibold text-v-accent-fg'\n        : 'border-v-accent bg-v-accent font-medium text-v-accent-fg hover:bg-v-accent-hover',\n      ghost: isSelected\n        ? 'z-10 border-transparent bg-v-accent-soft font-semibold text-v-accent-text'\n        : 'border-transparent bg-transparent font-medium text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg',\n    }[ctx.variant]\n\n    const motionProps = props as unknown as HTMLMotionProps<'button'>\n\n    return (\n      <motion.button\n        ref={ref}\n        type=\"button\"\n        disabled={disabled}\n        aria-pressed={value !== undefined || active !== undefined ? isSelected : undefined}\n        whileTap={disabled || reducedMotion ? undefined : { scale: 0.975 }}\n        transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n        onClick={(e) => {\n          onClick?.(e)\n          if (!e.defaultPrevented && value !== undefined) {\n            ctx.onSelectValue?.(value)\n          }\n        }}\n        className={cn(\n          'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 border whitespace-nowrap transition-colors focus-visible:z-20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-v-accent-ring disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0',\n          !ctx.attached && 'rounded-xl',\n          sizeClass,\n          variantClass,\n          className,\n        )}\n        {...motionProps}\n      >\n        {children}\n      </motion.button>\n    )\n  },\n)\nButtonGroupItem.displayName = 'ButtonGroupItem'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "button-group",
+    "legacySlug": "vela-button-group",
+    "aliases": [
+      "vela-button-group"
+    ],
+    "version": "2.0.2",
+    "sha256": "174dcdace5fe87a5",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/button-group.tsx",
+    "importPath": "@/components/vela/ui/button-group",
+    "exports": [
+      "ButtonGroup",
+      "ButtonGroupItem",
+      "ButtonGroupItemProps",
+      "ButtonGroupOrientation",
+      "ButtonGroupProps",
+      "ButtonGroupSize",
+      "ButtonGroupVariant"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "citation-chip",
+  "type": "registry:component",
+  "title": "Citation Chip",
+  "description": "Standalone @vela/ai module (ai/src/chat/citation-chip.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/citation-chip",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-raised": "var(--v-raised)",
+      "color-v-subtle": "var(--v-subtle)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-raised": "oklch(1.000 0.000 0)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-subtle": "oklch(0.966 0.004 260)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-raised": "oklch(0.258 0.012 265)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-subtle": "oklch(0.195 0.009 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/citation-chip.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/citation-chip.tsx",
+      "content": "// @vela-source: citation-chip @2.0.2 sha256:2fcaaf0fdb8f8a22\n'use client';\n\nimport { useEffect, useRef, useState } from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { ExternalLink, FileText } from 'lucide-react'\nimport { cn, sanitizeUrl } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface CitationSource {\n  id?: string\n  /** Citation index (rendered as `[1]`) */\n  index: number\n  /** Source title */\n  title: string\n  /** Domain or knowledge base name */\n  domain?: string\n  /** Source URL */\n  url?: string\n  /** Snippet excerpt */\n  snippet?: string\n  /** Page or section marker (e.g. `P.14` or `Section 3`) */\n  page?: string | number\n  /** Last updated timestamp */\n  updatedAt?: string\n}\n\nexport interface CitationChipLabels {\n  viewSource: string\n  citationPrefix: string\n  sourceDetailsPrefix: string\n}\n\nconst DEFAULT_CITATION_LABELS: CitationChipLabels = {\n  viewSource: 'View source',\n  citationPrefix: 'Citation',\n  sourceDetailsPrefix: 'Source details',\n}\n\nexport interface CitationChipProps {\n  source: CitationSource\n  /** Click or select callback */\n  onSelect?: (source: CitationSource) => void\n  /** Initially expanded state */\n  defaultOpen?: boolean\n  /** Optional override labels (zero mandatory locale dependency) */\n  labels?: Partial<CitationChipLabels>\n  className?: string\n}\n\n/**\n * CitationChip — inline `[1]` source citation badge with spring hover/click preview card,\n * OKLCH `--v-*` tokens, and `useReducedMotionSafe()`.\n */\nexport function CitationChip({\n  source,\n  onSelect,\n  defaultOpen = false,\n  labels,\n  className,\n}: CitationChipProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const resolvedLabels = { ...DEFAULT_CITATION_LABELS, ...labels }\n  const [open, setOpen] = useState(defaultOpen)\n  const containerRef = useRef<HTMLSpanElement | null>(null)\n  const safeHref = sanitizeUrl(source.url)\n\n  useEffect(() => {\n    if (!open) return\n    const handleOutside = (event: MouseEvent) => {\n      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {\n        setOpen(false)\n      }\n    }\n    const handleKey = (event: KeyboardEvent) => {\n      if (event.key === 'Escape') setOpen(false)\n    }\n    document.addEventListener('mousedown', handleOutside)\n    document.addEventListener('keydown', handleKey)\n    return () => {\n      document.removeEventListener('mousedown', handleOutside)\n      document.removeEventListener('keydown', handleKey)\n    }\n  }, [open])\n\n  return (\n    <span\n      ref={containerRef}\n      data-slot=\"citation-chip\"\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      className={cn('relative inline-flex align-baseline', className)}\n      onMouseEnter={() => setOpen(true)}\n      onMouseLeave={() => setOpen(false)}\n    >\n      <motion.button\n        type=\"button\"\n        aria-expanded={open}\n        aria-label={`${resolvedLabels.citationPrefix} ${source.index}: ${source.title}`}\n        whileTap={reducedMotion ? undefined : { scale: 0.94 }}\n        transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n        onClick={() => {\n          setOpen((prev) => !prev)\n          onSelect?.(source)\n        }}\n        className=\"mx-0.5 inline-flex h-5 min-w-5 cursor-pointer items-center justify-center rounded-md border border-v-accent/25 bg-v-accent-soft px-1 font-mono text-[11px] font-semibold tabular-nums text-v-accent-text transition-colors hover:border-v-accent/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\"\n      >\n        [{source.index}]\n      </motion.button>\n\n      <AnimatePresence>\n        {open ? (\n          <motion.div\n            key=\"citation-popover\"\n            role=\"dialog\"\n            aria-label={`${resolvedLabels.sourceDetailsPrefix}: ${source.title}`}\n            data-slot=\"citation-popover\"\n            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}\n            animate={{ opacity: 1, y: 0, scale: 1 }}\n            exit={\n              reducedMotion\n                ? { opacity: 0, transition: { duration: 0.08 } }\n                : { opacity: 0, y: 4, scale: 0.97, transition: { duration: 0.12, ease: 'easeOut' } }\n            }\n            transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n            className=\"absolute bottom-full left-1/2 z-40 mb-2 w-72 -translate-x-1/2 rounded-xl border border-v-border-card bg-v-raised p-3 text-left text-v-fg shadow-v-overlay backdrop-blur-[var(--v-glass-blur,0px)]\"\n          >\n            <div className=\"flex items-start justify-between gap-2\">\n              <div className=\"flex min-w-0 items-center gap-1.5\">\n                <span className=\"inline-flex size-5 shrink-0 items-center justify-center rounded bg-v-accent-soft font-mono text-[11px] font-semibold tabular-nums text-v-accent-text\">\n                  {source.index}\n                </span>\n                <span className=\"truncate text-xs font-semibold text-v-fg\">\n                  {source.title}\n                </span>\n              </div>\n              {source.page !== undefined ? (\n                <span className=\"shrink-0 rounded-full bg-v-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-v-fg-muted\">\n                  {typeof source.page === 'number' ? `P.${source.page}` : source.page}\n                </span>\n              ) : null}\n            </div>\n\n            {source.domain ? (\n              <div className=\"mt-1 flex items-center gap-1 text-[11px] text-v-fg-muted\">\n                <FileText className=\"size-3 shrink-0 text-v-fg-subtle\" aria-hidden=\"true\" />\n                <span className=\"truncate\">{source.domain}</span>\n                {source.updatedAt ? <span>· {source.updatedAt}</span> : null}\n              </div>\n            ) : null}\n\n            {source.snippet ? (\n              <p className=\"mt-2 line-clamp-3 rounded-lg bg-v-subtle px-2.5 py-2 text-xs leading-5 text-v-fg-muted\">\n                “{source.snippet}”\n              </p>\n            ) : null}\n\n            {safeHref ? (\n              <a\n                href={safeHref}\n                target=\"_blank\"\n                rel=\"noopener noreferrer\"\n                className=\"mt-2 inline-flex items-center gap-1 text-xs font-medium text-v-accent-text hover:underline\"\n              >\n                <span>{resolvedLabels.viewSource}</span>\n                <ExternalLink className=\"size-3\" aria-hidden=\"true\" />\n              </a>\n            ) : null}\n          </motion.div>\n        ) : null}\n      </AnimatePresence>\n    </span>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "citation-chip",
+    "legacySlug": "vela-citation-chip",
+    "aliases": [
+      "vela-citation-chip"
+    ],
+    "version": "2.0.2",
+    "sha256": "2fcaaf0fdb8f8a22",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/citation-chip.tsx",
+    "importPath": "@/components/vela/ai/citation-chip",
+    "exports": [
+      "CitationChip",
+      "CitationChipLabels",
+      "CitationChipProps",
+      "CitationSource"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

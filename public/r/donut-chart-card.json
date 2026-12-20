@@ -1,0 +1,93 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "donut-chart-card",
+  "type": "registry:component",
+  "title": "Donut Chart Card",
+  "description": "Standalone @vela/charts module (charts/src/donut-chart-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/donut-chart-card",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/apex-chart.json",
+    "https://vela.leefast.com/r/chart-card.json",
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/series.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-track": "var(--v-track)",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff"
+    },
+    "light": {
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-track": "oklch(0.905 0.007 260)"
+    },
+    "dark": {
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-track": "oklch(0.305 0.012 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/donut-chart-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/donut-chart-card.tsx",
+      "content": "// @vela-source: donut-chart-card @2.0.2 sha256:f3b855d77fe5d91f\n'use client';\n\nimport { useMemo, useRef, useState, type ReactNode } from 'react'\nimport type { ApexOptions } from '@/components/vela/charts/chart-theme'\nimport { cn } from '@/lib/vela/utils'\n\nimport { ApexChart } from '@/components/vela/charts/apex-chart'\nimport { ChartCard, type ChartTrendBadge } from '@/components/vela/charts/chart-card'\nimport {\n  getChartThemeTokens,\n  resolveSeriesColor,\n  useIsDarkTheme,\n  type ChartPaletteName,\n} from '@/components/vela/charts/chart-theme'\nimport { formatChartValue } from '@/components/vela/charts/series'\nimport { motion } from 'motion/react'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface DonutChartCardLabels {\n  totalLabel: string\n  proportionalDistributionChart: string\n}\n\nexport const DEFAULT_DONUT_CHART_CARD_LABELS: DonutChartCardLabels = {\n  totalLabel: \"Total\",\n  proportionalDistributionChart: \"Proportional distribution chart\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof DonutChartCardLabels>> = {\n  \"Total\": \"totalLabel\",\n  \"Proportional distribution chart\": \"proportionalDistributionChart\",\n}\nfunction _useStandaloneLocale(labels?: Partial<DonutChartCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface DonutSlice {\n  label: string\n  value: number\n  color?: string\n}\n\nexport interface ProportionalChartProps {\n  title?: string\n  description?: string\n  slices: readonly DonutSlice[]\n  unit?: string\n  totalLabel?: string\n  palette?: ChartPaletteName\n  trend?: ChartTrendBadge\n  status?: ReactNode\n  actions?: ReactNode\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  expandable?: boolean\n  /** 强制启用暗色图表主题 */\n  forceDark?: boolean\n  /** 嵌入式模式：去除外层边框与重复标题栏 */\n  embedded?: boolean\n  size?: number\n  className?: string\n}\n\nexport function DonutChartCard(props: ProportionalChartProps) {\n  return <ProportionalChartImpl {...props} chartType=\"donut\" />\n}\n\nexport type PieChartCardProps = Omit<ProportionalChartProps, 'totalLabel'>\n\nexport function PieChartCard(props: PieChartCardProps) {\n  return <ProportionalChartImpl {...props} chartType=\"pie\" />\n}\n\nfunction ProportionalChartImpl({\n  title = '',\n  description,\n  slices,\n  unit = '',\n  totalLabel,\n  palette = 'brand',\n  trend,\n  status,\n  actions,\n  loading = false,\n  error,\n  onRetry,\n  expandable = false,\n  forceDark,\n  embedded = false,\n  size = 196,\n  chartType,\n  className,\n}: ProportionalChartProps & { chartType: 'donut' | 'pie' }) {\n  const { text } = _useStandaloneLocale()\n  const reducedMotion = useReducedMotionSafe()\n  const resolvedTotalLabel = totalLabel ?? text('合计', 'Total')\n  const defaultAriaLabel = text('比例分布图', 'Proportional distribution chart')\n  const containerRef = useRef<HTMLDivElement>(null)\n  const isDark = useIsDarkTheme({ containerRef, forceDark })\n  const tokens = useMemo(() => getChartThemeTokens(isDark, palette), [isDark, palette])\n  const [focus, setFocus] = useState<number | null>(null)\n\n  const values = useMemo(\n    () => slices.map((item) => (Number.isFinite(item.value) ? Math.max(0, item.value) : 0)),\n    [slices],\n  )\n  const total = useMemo(() => values.reduce((a, b) => a + b, 0), [values])\n  const nonZeroSliceCount = useMemo(() => values.filter((v) => v > 0).length, [values])\n  const colors = useMemo(\n    () => slices.map((s, i) => resolveSeriesColor(tokens, i, s.color)),\n    [slices, tokens],\n  )\n  const current = focus === null ? undefined : slices[focus]\n\n  const options = useMemo<ApexOptions>(\n    () => ({\n      chart: {\n        type: chartType,\n        background: 'transparent',\n        fontFamily: tokens.fontFamily,\n        toolbar: { show: false },\n        animations: { enabled: true, speed: 360 },\n      },\n      colors,\n      labels: slices.map((s) => s.label),\n      legend: { show: false },\n      dataLabels: { enabled: false },\n      stroke: {\n        show: nonZeroSliceCount > 1,\n        width: nonZeroSliceCount > 1 ? 2 : 0,\n        colors: [tokens.surface],\n      },\n      plotOptions: {\n        pie: {\n          donut: {\n            size: '72%',\n            labels: { show: false },\n          },\n        },\n      },\n      tooltip: {\n        enabled: true,\n        theme: isDark ? 'dark' : 'light',\n        y: {\n          formatter: (val: number | null | undefined) =>\n            typeof val === 'number' && Number.isFinite(val)\n              ? `${formatChartValue(val)}${unit ? ' ' + unit : ''}`\n              : '—',\n        },\n      },\n    }),\n    [chartType, colors, isDark, nonZeroSliceCount, slices, tokens.fontFamily, tokens.surface, unit],\n  )\n\n  return (\n    <motion.div ref={containerRef} data-reduced-motion={reducedMotion ? 'true' : 'false'} className={cn('min-w-0 text-[var(--v-fg)]', className)}>\n      <ChartCard\n        title={title}\n        description={description}\n        trend={trend}\n        status={status}\n        actions={actions}\n        loading={loading}\n        error={error}\n        onRetry={onRetry}\n        empty={slices.length === 0}\n        expandable={expandable}\n        embedded={embedded}\n        forceDark={forceDark}\n        className=\"h-full\"\n      >\n        <div className=\"flex flex-1 flex-wrap items-center justify-evenly gap-6 py-1.5\">\n          <div\n            style={{ width: size, height: size }}\n            className=\"relative flex shrink-0 items-center justify-center\"\n          >\n            {total > 0 ? (\n              <div aria-label={title || defaultAriaLabel} style={{ width: size, height: size }}>\n                <ApexChart\n                  type={chartType}\n                  width={size}\n                  height={size}\n                  series={values}\n                  options={options}\n                  forceDark={isDark}\n                />\n              </div>\n            ) : (\n              <div\n                aria-label={title || defaultAriaLabel}\n                className=\"size-40 rounded-full border-[14px] border-v-track\"\n              />\n            )}\n\n            {chartType === 'donut' ? (\n              <div className=\"pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center\">\n                <small className=\"ark-caption max-w-24 truncate\">\n                  {current?.label ?? resolvedTotalLabel}\n                </small>\n                <strong className=\"mt-0.5 font-mono text-2xl font-semibold tabular-nums text-v-fg \">\n                  {formatChartValue(focus !== null && current ? values[focus] : total)}\n                  {unit ? <span className=\"ml-0.5 text-xs font-normal\">{unit}</span> : null}\n                </strong>\n              </div>\n            ) : null}\n          </div>\n\n          <ul className=\"min-w-40 flex-1 space-y-1.5\">\n            {slices.map((s, i) => {\n              const pct = total ? Math.round((values[i] / total) * 100) : 0\n              const isFocused = focus === i\n              return (\n                <li key={s.label}>\n                  <button\n                    type=\"button\"\n                    onFocus={() => setFocus(i)}\n                    onBlur={() => setFocus(null)}\n                    onMouseEnter={() => setFocus(i)}\n                    onMouseLeave={() => setFocus(null)}\n                    onClick={() => setFocus((prev) => (prev === i ? null : i))}\n                    className={\n                      'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors ' +\n                      (isFocused\n                        ? 'bg-brand-50/70 text-v-fg dark:bg-brand-500/15 '\n                        : 'text-v-fg-muted hover:bg-v-subtle ')\n                    }\n                  >\n                    <i\n                      className=\"size-2.5 shrink-0 rounded-full\"\n                      style={{ background: colors[i] }}\n                    />\n                    <span className=\"truncate\">{s.label}</span>\n                    <span className=\"ml-auto font-mono text-xs text-v-fg-subtle tabular-nums \">\n                      {formatChartValue(values[i])}\n                      {unit ? ` ${unit}` : ''}\n                    </span>\n                    <b className=\"w-10 text-right font-mono text-xs font-semibold tabular-nums text-v-fg \">\n                      {pct}%\n                    </b>\n                  </button>\n                </li>\n              )\n            })}\n          </ul>\n        </div>\n      </ChartCard>\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "donut-chart-card",
+    "legacySlug": "vela-donut-chart-card",
+    "aliases": [
+      "vela-donut-chart-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "f3b855d77fe5d91f",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/donut-chart-card.tsx",
+    "importPath": "@/components/vela/charts/donut-chart-card",
+    "exports": [
+      "DonutChartCard",
+      "DonutChartCardLabels",
+      "DonutSlice",
+      "PieChartCard",
+      "PieChartCardProps",
+      "ProportionalChartProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "DonutChartCardLabels"
+  }
+}

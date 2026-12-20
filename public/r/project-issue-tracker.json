@@ -1,0 +1,85 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "project-issue-tracker",
+  "type": "registry:page",
+  "title": "Vela 敏捷项目与研发看板",
+  "description": "面向现代产品与工程团队的 5 页免费敏捷研发管理模板，内置看板与列表双视图切换（支持泳道推进、优先级/负责人筛选）、当前 Sprint 故事点燃尽图、Roadmap 季度里程碑、团队负载工作量及自动化设置，配备右侧 Issue 详情 DrawerSheet（属性编辑 / 子任务勾选 / 评论流 3 Tabs）与顶部快速新建 Issue Dialog。",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "template",
+    "app"
+  ],
+  "docs": "https://vela.leefast.com/templates/project-issue-tracker",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/annotated-line-card.json",
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/card.json",
+    "https://vela.leefast.com/r/checkbox.json",
+    "https://vela.leefast.com/r/compare-bars-card.json",
+    "https://vela.leefast.com/r/dialog.json",
+    "https://vela.leefast.com/r/drawer-sheet.json",
+    "https://vela.leefast.com/r/input.json",
+    "https://vela.leefast.com/r/label.json",
+    "https://vela.leefast.com/r/progress.json",
+    "https://vela.leefast.com/r/segmented-control.json",
+    "https://vela.leefast.com/r/select.json",
+    "https://vela.leefast.com/r/sheet.json",
+    "https://vela.leefast.com/r/switch.json",
+    "https://vela.leefast.com/r/tabs.json",
+    "https://vela.leefast.com/r/toast.json"
+  ],
+  "files": [
+    {
+      "path": "registry/templates/project-issue-tracker/src/App.tsx",
+      "type": "registry:page",
+      "target": "src/App.tsx",
+      "content": "// @vela-source: project-issue-tracker @2.0.2 sha256:c143a6f8944f6a80\n'use client';\n\nimport { useState } from 'react'\nimport { Plus } from 'lucide-react'\nimport { Button } from '@/components/vela/ui/button'\nimport {\n  Dialog,\n  DialogContent,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n} from '@/components/vela/ui/dialog'\nimport { Input } from '@/components/vela/ui/input'\nimport { Label } from '@/components/vela/ui/label'\nimport { SimpleSelect } from '@/components/vela/ui/select'\nimport { toast } from '@/lib/vela/toast'\nimport { BoardPage, type Issue } from './pages/BoardPage'\nimport { SprintPage } from './pages/SprintPage'\nimport { RoadmapPage } from './pages/RoadmapPage'\nimport { WorkloadPage } from './pages/WorkloadPage'\nimport { SettingsPage } from './pages/SettingsPage'\n\ntype PageId = 'board' | 'sprint' | 'roadmap' | 'workload' | 'settings'\n\nexport function ProjectIssueTrackerApp() {\n  const [page, setPage] = useState<PageId>('board')\n  const [createOpen, setCreateOpen] = useState(false)\n  const [title, setTitle] = useState('')\n  const [priority, setPriority] = useState<'high' | 'medium'>('high')\n  const [issues, setIssues] = useState<Issue[]>([\n    { id: 'VEL-412', title: 'Implement AST rewriter', status: 'in_progress', priority: 'high', assignee: 'Lin Zhiyuan', subtasks: [{ id: 's1', title: 'Symbol graph', done: true }] },\n    { id: 'VEL-419', title: 'Dark mode contrast audit', status: 'backlog', priority: 'medium', assignee: 'Gu Zhixing', subtasks: [{ id: 's1', title: 'Check dialogs', done: false }] },\n  ])\n\n  const handleCreate = () => {\n    if (!title.trim()) return\n    const next: Issue = { id: `VEL-${420 + issues.length}`, title: title.trim(), status: 'backlog', priority, assignee: 'Lin Zhiyuan', subtasks: [] }\n    setIssues((prev) => [next, ...prev])\n    setTitle('')\n    setCreateOpen(false)\n    toast.success(`Created ${next.id}`)\n  }\n\n  return (\n    <div className=\"min-h-screen space-y-4 bg-gray-50 p-5 dark:bg-gray-950\">\n      <header className=\"flex flex-wrap items-center justify-between gap-2\">\n        <nav className=\"flex flex-wrap gap-2\">\n          {(['board', 'sprint', 'roadmap', 'workload', 'settings'] as const).map((id) => (\n            <Button key={id} size=\"xs\" variant={page === id ? 'primary' : 'outline'} onClick={() => setPage(id)}>{id}</Button>\n          ))}\n        </nav>\n        <Button size=\"xs\" onClick={() => setCreateOpen(true)}><Plus className=\"size-3.5\" />New Issue</Button>\n      </header>\n      {page === 'board' && <BoardPage issues={issues} setIssues={setIssues} />}\n      {page === 'sprint' && <SprintPage />}\n      {page === 'roadmap' && <RoadmapPage />}\n      {page === 'workload' && <WorkloadPage />}\n      {page === 'settings' && <SettingsPage />}\n      <Dialog open={createOpen} onOpenChange={setCreateOpen}>\n        <DialogContent>\n          <DialogHeader><DialogTitle>Create New Issue</DialogTitle></DialogHeader>\n          <div className=\"space-y-3\">\n            <div className=\"space-y-1\"><Label>Title *</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder=\"Issue summary\" /></div>\n            <div className=\"space-y-1\"><Label>Priority</Label><SimpleSelect value={priority} onValueChange={(v) => setPriority(v as 'high' | 'medium')} options={[{ value: 'high', label: 'High' }, { value: 'medium', label: 'Medium' }]} /></div>\n          </div>\n          <DialogFooter>\n            <Button size=\"sm\" variant=\"outline\" onClick={() => setCreateOpen(false)}>Cancel</Button>\n            <Button size=\"sm\" onClick={handleCreate}>Create</Button>\n          </DialogFooter>\n        </DialogContent>\n      </Dialog>\n    </div>\n  )\n}\n\nexport default ProjectIssueTrackerApp\n"
+    },
+    {
+      "path": "registry/templates/project-issue-tracker/src/pages/BoardPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/BoardPage.tsx",
+      "content": "// @vela-source: project-issue-tracker @2.0.2 sha256:b37ea62236f18771\n'use client';\n\nimport { useState, type Dispatch, type SetStateAction } from 'react'\nimport { Kanban } from 'lucide-react'\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\nimport { Checkbox } from '@/components/vela/ui/checkbox'\nimport { DrawerBody, DrawerHeader, DrawerSheet } from '@/components/vela/ui/drawer-sheet'\nimport { SegmentedControl } from '@/components/vela/ui/segmented-control'\nimport { SheetTitle } from '@/components/vela/ui/sheet'\nimport { SimpleSelect } from '@/components/vela/ui/select'\nimport {\n  Tabs,\n  TabsContent,\n  TabsList,\n  TabsTrigger,\n} from '@/components/vela/ui/tabs'\n\nexport interface Issue {\n  id: string\n  title: string\n  status: 'backlog' | 'in_progress' | 'done'\n  priority: 'high' | 'medium'\n  assignee: string\n  subtasks: { id: string; title: string; done: boolean }[]\n}\n\nexport function BoardPage({ issues, setIssues }: { issues: Issue[]; setIssues: Dispatch<SetStateAction<Issue[]>> }) {\n  const [view, setView] = useState<'kanban' | 'list'>('kanban')\n  const [activeId, setActiveId] = useState<string | null>(null)\n  const active = issues.find((i) => i.id === activeId) ?? null\n\n  return (\n    <div className=\"space-y-4\">\n      <SegmentedControl label=\"View\" size=\"sm\" value={view} onChange={(v) => setView(v as 'kanban' | 'list')} options={[{ value: 'kanban', label: 'Board' }, { value: 'list', label: 'List' }]} />\n      <div className={view === 'kanban' ? 'grid gap-3 md:grid-cols-3' : 'space-y-2'}>\n        {issues.map((issue) => (\n          <div key={issue.id} className=\"flex items-center justify-between rounded-xl border border-gray-200 bg-white p-3 text-xs dark:border-gray-800 dark:bg-gray-900\">\n            <div>\n              <div className=\"font-mono text-gray-400\">{issue.id}</div>\n              <div className=\"font-semibold\">{issue.title}</div>\n            </div>\n            <div className=\"flex items-center gap-2\">\n              <Badge size=\"xs\" variant=\"light\" color=\"info\">{issue.status}</Badge>\n              <Button size=\"xs\" variant=\"outline\" onClick={() => setActiveId(issue.id)}>Open</Button>\n            </div>\n          </div>\n        ))}\n      </div>\n      <DrawerSheet open={Boolean(active)} onOpenChange={(o) => { if (!o) setActiveId(null) }} size=\"large\">\n        {active && (\n          <>\n            <DrawerHeader icon={Kanban} tone=\"violet\"><SheetTitle>{active.id} · {active.title}</SheetTitle></DrawerHeader>\n            <DrawerBody>\n              <Tabs defaultValue=\"details\" variant=\"pills\" size=\"sm\">\n                <TabsList>\n                  <TabsTrigger value=\"details\">Details</TabsTrigger>\n                  <TabsTrigger value=\"subtasks\">Subtasks</TabsTrigger>\n                </TabsList>\n                <TabsContent value=\"details\">\n                  <SimpleSelect\n                    value={active.status}\n                    onValueChange={(v) => setIssues((prev) => prev.map((x) => (x.id === active.id ? { ...x, status: v as Issue['status'] } : x)))}\n                    options={[{ value: 'backlog', label: 'Backlog' }, { value: 'in_progress', label: 'In Progress' }, { value: 'done', label: 'Done' }]}\n                  />\n                </TabsContent>\n                <TabsContent value=\"subtasks\" className=\"space-y-2 text-xs\">\n                  {active.subtasks.map((st) => (\n                    <label key={st.id} className=\"flex items-center gap-2\">\n                      <Checkbox\n                        checked={st.done}\n                        onCheckedChange={() => setIssues((prev) => prev.map((x) => (x.id === active.id ? { ...x, subtasks: x.subtasks.map((s) => (s.id === st.id ? { ...s, done: !s.done } : s)) } : x)))}\n                      />\n                      <span>{st.title}</span>\n                    </label>\n                  ))}\n                </TabsContent>\n              </Tabs>\n            </DrawerBody>\n          </>\n        )}\n      </DrawerSheet>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/templates/project-issue-tracker/src/pages/SprintPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/SprintPage.tsx",
+      "content": "// @vela-source: project-issue-tracker @2.0.2 sha256:36bc7107e6321f8a\nimport { AnnotatedLineCard } from '@/components/vela/charts/annotated-line-card'\n\nexport function SprintPage() {\n  return (\n    <AnnotatedLineCard\n      title=\"Sprint 14 Burndown\"\n      unit=\"pts\"\n      points={[{ label: 'D1', value: 42 }, { label: 'D7', value: 24 }, { label: 'D14', value: 6 }]}\n    />\n  )\n}\n"
+    },
+    {
+      "path": "registry/templates/project-issue-tracker/src/pages/RoadmapPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/RoadmapPage.tsx",
+      "content": "// @vela-source: project-issue-tracker @2.0.2 sha256:b17347f66fa218b6\nimport {\n  Card,\n  CardContent,\n  CardHeader,\n  CardTitle,\n} from '@/components/vela/ui/card'\nimport { Progress } from '@/components/vela/ui/progress'\n\nexport function RoadmapPage() {\n  return (\n    <Card>\n      <CardHeader><CardTitle>Q4 2026 · Expand Template Catalog</CardTitle></CardHeader>\n      <CardContent><Progress value={88} /></CardContent>\n    </Card>\n  )\n}\n"
+    },
+    {
+      "path": "registry/templates/project-issue-tracker/src/pages/WorkloadPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/WorkloadPage.tsx",
+      "content": "// @vela-source: project-issue-tracker @2.0.2 sha256:33141d44c53a9ea5\nimport { CompareBarsCard } from '@/components/vela/charts/compare-bars-card'\n\nexport function WorkloadPage() {\n  return (\n    <CompareBarsCard\n      title=\"Completed vs Planned Story Points\"\n      currentLabel=\"Completed\"\n      previousLabel=\"Planned\"\n      unit=\" pts\"\n      items={[{ label: 'Lin Zhiyuan', current: 15, previous: 18 }, { label: 'Zhou Mingyuan', current: 14, previous: 15 }]}\n    />\n  )\n}\n"
+    },
+    {
+      "path": "registry/templates/project-issue-tracker/src/pages/SettingsPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/SettingsPage.tsx",
+      "content": "// @vela-source: project-issue-tracker @2.0.2 sha256:d4e1897f7b24e3a8\n'use client';\n\nimport { useState } from 'react'\nimport {\n  Card,\n  CardContent,\n  CardHeader,\n  CardTitle,\n} from '@/components/vela/ui/card'\nimport { Switch } from '@/components/vela/ui/switch'\n\nexport function SettingsPage() {\n  const [autoClose, setAutoClose] = useState(true)\n  return (\n    <Card>\n      <CardHeader><CardTitle>Workflow Automation</CardTitle></CardHeader>\n      <CardContent className=\"flex items-center justify-between text-xs\">\n        <span>Auto-close linked issues on PR merge</span>\n        <Switch checked={autoClose} onCheckedChange={setAutoClose} />\n      </CardContent>\n    </Card>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "project-issue-tracker",
+    "version": "2.0.2",
+    "sha256": "a13a8a70bff06a29",
+    "layer": "template",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/site",
+    "needsUseClient": true,
+    "usesProse": false
+  }
+}

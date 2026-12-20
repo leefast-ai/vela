@@ -1,0 +1,74 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "site-header",
+  "type": "registry:component",
+  "title": "Site Header",
+  "description": "Standalone @vela/growth module (growth/src/layout/site-header.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/site-header",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/growth-theme.json",
+    "https://vela.leefast.com/r/sheet.json",
+    "https://vela.leefast.com/r/width.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/growth/site-header.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/site-header.tsx",
+      "content": "// @vela-source: site-header @2.0.2 sha256:4d4f807ed4d48452\n'use client';\n\nimport { useState, type MouseEvent, type ReactNode } from 'react'\nimport { ExternalLink, Menu } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\nimport {\n  Sheet,\n  SheetContent,\n  SheetDescription,\n  SheetHeader,\n  SheetTitle,\n} from '@/components/vela/ui/sheet'\nimport {\n  resolveContainerMaxWidth,\n  type GrowthContainerWidth,\n} from '@/components/vela/growth/width'\n\nexport interface SiteHeaderLabels {\n  mobileMenuLabel: string\n  drawerTitle: string\n  drawerDescription: string\n  primaryNavigation: string\n  mobileNavigation: string\n}\n\nexport const DEFAULT_SITE_HEADER_LABELS: SiteHeaderLabels = {\n  mobileMenuLabel: \"Open navigation menu\",\n  drawerTitle: \"Navigation\",\n  drawerDescription: \"Explore pages and tools\",\n  primaryNavigation: \"Primary navigation\",\n  mobileNavigation: \"Mobile navigation\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof SiteHeaderLabels>> = {\n  \"Open navigation menu\": \"mobileMenuLabel\",\n  \"Navigation\": \"drawerTitle\",\n  \"Explore pages and tools\": \"drawerDescription\",\n  \"Primary navigation\": \"primaryNavigation\",\n  \"Mobile navigation\": \"mobileNavigation\",\n}\nfunction _useStandaloneLocale(labels?: Partial<SiteHeaderLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface SiteNavItem {\n  label: string\n  href: string\n  active?: boolean\n  badge?: string\n  external?: boolean\n  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void\n}\n\nexport type SiteHeaderMobileBreakpoint = 'sm' | 'md' | 'lg' | 'xl'\n\nconst DESKTOP_NAV_CLASS: Record<SiteHeaderMobileBreakpoint, string> = {\n  sm: 'hidden items-center gap-1 sm:flex',\n  md: 'hidden items-center gap-1 md:flex',\n  lg: 'hidden items-center gap-1 lg:flex',\n  xl: 'hidden items-center gap-1 xl:flex',\n}\n\nconst MOBILE_TRIGGER_CLASS: Record<SiteHeaderMobileBreakpoint, string> = {\n  sm: 'h-9 w-9 p-0 sm:hidden',\n  md: 'h-9 w-9 p-0 md:hidden',\n  lg: 'h-9 w-9 p-0 lg:hidden',\n  xl: 'h-9 w-9 p-0 xl:hidden',\n}\n\nexport interface SiteHeaderProps {\n  /** 品牌 Logo / 名称 */\n  brand: ReactNode\n  /** 当传入字符串或元素需要外包跳转链接时可选提供 */\n  brandHref?: string\n  /** 主导航链接列表 */\n  navItems?: readonly SiteNavItem[]\n  /** 语言切换器插槽（通常传入 <LocaleSwitcher />） */\n  localeSwitcher?: ReactNode\n  /** 右侧操作区（CTA 按钮、主题切换等） */\n  actions?: ReactNode\n  /** 是否吸顶（默认 true） */\n  sticky?: boolean\n  /** 内容最大宽度，与 GrowthShell 保持一致 */\n  maxWidth?: GrowthContainerWidth\n  /** 移动端导航折叠断点（默认 'md'；导航项较多时可设为 'lg' 或 'xl'） */\n  mobileBreakpoint?: SiteHeaderMobileBreakpoint\n  /** 移动端菜单按钮无障碍标签 */\n  mobileMenuLabel?: string\n  /** 移动端抽屉标题 */\n  mobileDrawerTitle?: string\n  /** 移动端抽屉副标题 */\n  mobileDrawerDescription?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<SiteHeaderLabels>\n}\n\nexport function SiteHeader({\n  brand,\n  brandHref,\n  navItems = [],\n  localeSwitcher,\n  actions,\n  sticky = true,\n  maxWidth = '6xl',\n  mobileBreakpoint = 'md',\n  mobileMenuLabel,\n  mobileDrawerTitle,\n  mobileDrawerDescription,\n  className,\n labels, }: SiteHeaderProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedMobileMenuLabel = mobileMenuLabel ?? select('打开导航菜单', 'Open navigation menu')\n  const resolvedDrawerTitle = mobileDrawerTitle ?? select('导航菜单', 'Navigation')\n  const resolvedDrawerDescription =\n    mobileDrawerDescription ?? select('浏览页面与工具', 'Explore pages and tools')\n  const [mobileOpen, setMobileOpen] = useState(false)\n  const containerMaxWidth = resolveContainerMaxWidth(maxWidth)\n\n  const brandNode = brandHref ? (\n    <a\n      href={brandHref}\n      className=\"inline-flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-gray-900 transition-opacity hover:opacity-85 dark:text-white\"\n    >\n      {brand}\n    </a>\n  ) : (\n    <div className=\"inline-flex shrink-0 items-center gap-2\">{brand}</div>\n  )\n\n  return (\n    <header\n      data-slot=\"site-header\"\n      className={cn(\n        'w-full border-b border-gray-200/80 bg-white/90 backdrop-blur-md dark:border-gray-800/80 dark:bg-gray-950/85',\n        sticky && 'sticky top-0 z-40',\n        className,\n      )}\n    >\n      <div\n        style={{ maxWidth: containerMaxWidth }}\n        className=\"mx-auto flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8\"\n      >\n        <div className=\"flex min-w-0 items-center gap-6\">\n          {brandNode}\n\n          {navItems.length > 0 ? (\n            <nav\n              aria-label={select('主导航', 'Primary navigation')}\n              className={DESKTOP_NAV_CLASS[mobileBreakpoint]}\n            >\n              {navItems.map((item) => (\n                <a\n                  key={`${item.href}-${item.label}`}\n                  href={item.href}\n                  target={item.external ? '_blank' : undefined}\n                  rel={item.external ? 'noopener noreferrer' : undefined}\n                  aria-current={item.active ? 'page' : undefined}\n                  onClick={item.onClick}\n                  className={cn(\n                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',\n                    item.active\n                      ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300'\n                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white',\n                  )}\n                >\n                  <span>{item.label}</span>\n                  {item.badge ? (\n                    <Badge size=\"xs\" color=\"primary\" variant=\"light\">\n                      {item.badge}\n                    </Badge>\n                  ) : null}\n                  {item.external ? (\n                    <ExternalLink className=\"size-3.5 opacity-60\" aria-hidden=\"true\" />\n                  ) : null}\n                </a>\n              ))}\n            </nav>\n          ) : null}\n        </div>\n\n        <div className=\"flex shrink-0 items-center gap-2\">\n          {localeSwitcher ? <div className=\"hidden sm:block\">{localeSwitcher}</div> : null}\n          {actions ? <div className=\"hidden items-center gap-2 sm:flex\">{actions}</div> : null}\n\n          {navItems.length > 0 || actions || localeSwitcher ? (\n            <Button\n              type=\"button\"\n              variant=\"outline\"\n              size=\"xs\"\n              data-slot=\"site-header-mobile-trigger\"\n              aria-label={resolvedMobileMenuLabel}\n              aria-expanded={mobileOpen}\n              className={MOBILE_TRIGGER_CLASS[mobileBreakpoint]}\n              onClick={() => setMobileOpen(true)}\n            >\n              <Menu className=\"size-4\" aria-hidden=\"true\" />\n            </Button>\n          ) : null}\n        </div>\n      </div>\n\n      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>\n        <SheetContent side=\"right\" size=\"default\" className=\"w-[300px] sm:max-w-[340px]\">\n          <SheetHeader className=\"border-b border-gray-200 px-5 py-4 dark:border-gray-800\">\n            <SheetTitle>{resolvedDrawerTitle}</SheetTitle>\n            <SheetDescription>{resolvedDrawerDescription}</SheetDescription>\n          </SheetHeader>\n\n          <div className=\"flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5\">\n            {navItems.length > 0 ? (\n              <nav\n                aria-label={select('移动端导航', 'Mobile navigation')}\n                className=\"flex flex-col gap-1\"\n              >\n                {navItems.map((item) => (\n                  <a\n                    key={`mobile-${item.href}-${item.label}`}\n                    href={item.href}\n                    target={item.external ? '_blank' : undefined}\n                    rel={item.external ? 'noopener noreferrer' : undefined}\n                    aria-current={item.active ? 'page' : undefined}\n                    onClick={(event) => {\n                      item.onClick?.(event)\n                      setMobileOpen(false)\n                    }}\n                    className={cn(\n                      'flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',\n                      item.active\n                        ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300'\n                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5',\n                    )}\n                  >\n                    <span className=\"inline-flex items-center gap-2\">\n                      <span>{item.label}</span>\n                      {item.badge ? (\n                        <Badge size=\"xs\" color=\"primary\" variant=\"light\">\n                          {item.badge}\n                        </Badge>\n                      ) : null}\n                    </span>\n                    {item.external ? (\n                      <ExternalLink className=\"size-3.5 opacity-60\" aria-hidden=\"true\" />\n                    ) : null}\n                  </a>\n                ))}\n              </nav>\n            ) : null}\n\n            {localeSwitcher ? (\n              <div className=\"border-t border-gray-200 pt-4 dark:border-gray-800\">\n                {localeSwitcher}\n              </div>\n            ) : null}\n\n            {actions ? (\n              <div className=\"flex flex-col gap-2 border-t border-gray-200 pt-4 dark:border-gray-800\">\n                {actions}\n              </div>\n            ) : null}\n          </div>\n        </SheetContent>\n      </Sheet>\n    </header>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "site-header",
+    "legacySlug": "vela-site-header",
+    "aliases": [
+      "vela-site-header"
+    ],
+    "version": "2.0.2",
+    "sha256": "4d4f807ed4d48452",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/layout/site-header.tsx",
+    "importPath": "@/components/vela/growth/site-header",
+    "exports": [
+      "SiteHeader",
+      "SiteHeaderLabels",
+      "SiteHeaderMobileBreakpoint",
+      "SiteHeaderProps",
+      "SiteNavItem"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "SiteHeaderLabels"
+  }
+}

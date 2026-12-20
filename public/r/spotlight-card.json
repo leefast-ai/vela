@@ -1,0 +1,92 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spotlight-card",
+  "type": "registry:ui",
+  "title": "Spotlight Card",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/spotlight-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/spotlight-card",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "shadow-v-card-hover": "var(--v-shadow-card-hover)"
+    },
+    "light": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), 0 2px 4px -0.5px oklch(0.15 0.01 260 / 0.06), 0 8px 18px -4px oklch(0.15 0.01 260 / 0.07), 0 16px 32px -8px oklch(0.15 0.01 260 / 0.06)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 4px 12px -2px oklch(0 0 0 / 0.38), 0 12px 28px -6px oklch(0 0 0 / 0.52)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/spotlight-card.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/spotlight-card.tsx",
+      "content": "// @vela-source: spotlight-card @2.0.2 sha256:145be64ca7367e15\n'use client';\n\nimport * as React from 'react'\nimport { motion, useMotionTemplate, useMotionValue, useSpring } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface SpotlightCardLabels {\n  spotlightCardLabel: string\n}\n\nexport const DEFAULT_SPOTLIGHT_CARD_LABELS: SpotlightCardLabels = {\n  spotlightCardLabel: \"Interactive spotlight card\",\n}\nfunction _useStandaloneLocale(labels?: Partial<SpotlightCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    actions: {\n      spotlightCardLabel: labels?.spotlightCardLabel ?? \"Interactive spotlight card\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\n\nexport type SpotlightCardPadding = 'none' | 'sm' | 'md' | 'lg'\n\nexport interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 聚光灯表面柔光池颜色（默认柔和光学紫蓝透明色） */\n  spotlightColor?: string\n  /** 离指针最近的 1px 边缘高亮描边色 */\n  borderColor?: string\n  /** 聚光灯照射半径（px，默认 280） */\n  radius?: number\n  /** 是否开启指针跟随微光（默认 true） */\n  interactive?: boolean\n  /** 内边距密度（默认 `'md'`） */\n  padding?: SpotlightCardPadding\n  /** 画廊悬停自动巡游开关（默认 false，开启后柔光沿平滑椭圆轨迹轻柔巡游一遍） */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<SpotlightCardLabels>\n}\n\nconst PADDING_CLASSES: Record<SpotlightCardPadding, string> = {\n  none: '',\n  sm: 'p-4',\n  md: 'p-5',\n  lg: 'p-6',\n}\n\nconst POINTER_SPRING = { stiffness: 320, damping: 32, mass: 0.6 } as const\n\n/**\n * 光学聚光灯卡片：\n * 通过 `useMotionValue` + `useSpring` 零 React 重渲染追踪指针惯性坐标，\n * 同步渲染「表面柔光池」与「1px 指针近距边缘高亮描边」，\n * 底层搭载 `--vela-shadow-card` 光学微阴影，支持浅色与炭黑暗色双主题。\n */\nexport const SpotlightCard = React.forwardRef<HTMLDivElement, SpotlightCardProps>(\n  (\n    {\n      children,\n      spotlightColor = 'rgba(116, 94, 255, 0.13)',\n      borderColor = 'rgba(140, 89, 255, 0.42)',\n      radius = 280,\n      interactive = true,\n      padding = 'md',\n      playing = false,\n      className,\n      onPointerMove,\n      onPointerEnter,\n      onPointerLeave,\n      'aria-label': ariaLabel,\n      'aria-labelledby': ariaLabelledBy,\n      role,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, messages } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const resolvedAriaLabel =\n      ariaLabel ?? (role && !ariaLabelledBy ? messages.actions.spotlightCardLabel : undefined)\n    const cardRef = React.useRef<HTMLDivElement | null>(null)\n    const [pointerActive, setPointerActive] = React.useState(false)\n    const [cruiseActive, setCruiseActive] = React.useState(false)\n    const pointerActiveRef = React.useRef(false)\n\n    const rawX = useMotionValue(-radius)\n    const rawY = useMotionValue(-radius)\n    const smoothX = useSpring(rawX, POINTER_SPRING)\n    const smoothY = useSpring(rawY, POINTER_SPRING)\n\n    const edgeRadius = Math.max(140, Math.round(radius * 0.72))\n    const surfaceBackground = useMotionTemplate`radial-gradient(${radius}px circle at ${smoothX}px ${smoothY}px, ${spotlightColor}, transparent 72%)`\n    const borderBackground = useMotionTemplate`radial-gradient(${edgeRadius}px circle at ${smoothX}px ${smoothY}px, ${borderColor}, transparent 70%)`\n\n    const setRefs = React.useCallback(\n      (node: HTMLDivElement | null) => {\n        cardRef.current = node\n        if (typeof ref === 'function') {\n          ref(node)\n        } else if (ref) {\n          ;(ref as React.MutableRefObject<HTMLDivElement | null>).current = node\n        }\n      },\n      [ref],\n    )\n\n    // 画廊悬停微剧本：柔光沿平滑椭圆轨迹轻柔巡游一遍\n    React.useEffect(() => {\n      if (!playing || !interactive || reducedMotion || typeof window === 'undefined') {\n        setCruiseActive(false)\n        return\n      }\n      if (pointerActiveRef.current) {\n        return\n      }\n\n      let rafId = 0\n      let cancelled = false\n      const durationMs = 2400\n      const startTime = performance.now()\n      const rect = cardRef.current?.getBoundingClientRect()\n      const width = rect && rect.width > 0 ? rect.width : 320\n      const height = rect && rect.height > 0 ? rect.height : 200\n      const cx = width * 0.5\n      const cy = height * 0.5\n      const rx = width * 0.34\n      const ry = height * 0.3\n\n      setCruiseActive(true)\n      // 立即定位起点，避免从 (-radius, -radius) 飞入\n      const startAngle = -Math.PI * 0.75\n      const startX = cx + Math.cos(startAngle) * rx\n      const startY = cy + Math.sin(startAngle) * ry\n      rawX.jump(startX)\n      rawY.jump(startY)\n      smoothX.jump(startX)\n      smoothY.jump(startY)\n\n      const step = (now: number) => {\n        if (cancelled || pointerActiveRef.current) return\n        const elapsed = now - startTime\n        const t = Math.min(1, elapsed / durationMs)\n        const angle = startAngle + t * Math.PI * 2\n        rawX.set(cx + Math.cos(angle) * rx)\n        rawY.set(cy + Math.sin(angle) * ry)\n\n        if (t < 1) {\n          rafId = window.requestAnimationFrame(step)\n        } else {\n          setCruiseActive(false)\n        }\n      }\n\n      rafId = window.requestAnimationFrame(step)\n\n      return () => {\n        cancelled = true\n        if (rafId) window.cancelAnimationFrame(rafId)\n        setCruiseActive(false)\n      }\n    }, [playing, interactive, reducedMotion, rawX, rawY, smoothX, smoothY])\n\n    const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {\n      onPointerMove?.(event)\n      if (!interactive) return\n      const rect = event.currentTarget.getBoundingClientRect()\n      rawX.set(event.clientX - rect.left)\n      rawY.set(event.clientY - rect.top)\n      if (!pointerActiveRef.current) {\n        pointerActiveRef.current = true\n        setPointerActive(true)\n      }\n    }\n\n    const handlePointerEnter: React.PointerEventHandler<HTMLDivElement> = (event) => {\n      onPointerEnter?.(event)\n      if (!interactive) return\n      const rect = event.currentTarget.getBoundingClientRect()\n      const nextX = event.clientX - rect.left\n      const nextY = event.clientY - rect.top\n      rawX.set(nextX)\n      rawY.set(nextY)\n      pointerActiveRef.current = true\n      setCruiseActive(false)\n      setPointerActive(true)\n    }\n\n    const handlePointerLeave: React.PointerEventHandler<HTMLDivElement> = (event) => {\n      onPointerLeave?.(event)\n      pointerActiveRef.current = false\n      setPointerActive(false)\n    }\n\n    const isSpotlightVisible = interactive && (pointerActive || cruiseActive)\n\n    const borderMaskStyle: React.CSSProperties = {\n      padding: '1px',\n      WebkitMask:\n        'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',\n      WebkitMaskComposite: 'xor',\n      maskComposite: 'exclude',\n    }\n\n    return (\n      <div\n        ref={setRefs}\n        role={role}\n        aria-label={resolvedAriaLabel}\n        aria-labelledby={ariaLabelledBy}\n        data-slot=\"spotlight-card\"\n        data-locale={locale}\n        data-spotlight-active={isSpotlightVisible ? 'true' : 'false'}\n        data-playing={playing ? 'true' : 'false'}\n        onPointerMove={handlePointerMove}\n        onPointerEnter={handlePointerEnter}\n        onPointerLeave={handlePointerLeave}\n        className={cn(\n          'group relative overflow-hidden rounded-2xl border border-v-border-card bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] transition-shadow duration-300 hover:shadow-v-card-hover',\n          PADDING_CLASSES[padding],\n          className,\n        )}\n        {...props}\n      >\n        {interactive ? (\n          <>\n            {/* 表面柔光池 */}\n            <motion.div\n              aria-hidden=\"true\"\n              data-slot=\"spotlight-glow\"\n              style={{\n                opacity: isSpotlightVisible ? 1 : 0,\n                background: surfaceBackground,\n              }}\n              className=\"pointer-events-none absolute -inset-px rounded-[inherit] transition-opacity duration-300 motion-reduce:hidden\"\n            />\n            {/* 1px 指针近距边缘高亮描边 */}\n            <motion.div\n              aria-hidden=\"true\"\n              data-slot=\"spotlight-border\"\n              style={{\n                ...borderMaskStyle,\n                opacity: isSpotlightVisible ? 1 : 0,\n                background: borderBackground,\n              }}\n              className=\"pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 motion-reduce:hidden\"\n            />\n          </>\n        ) : null}\n        <div className=\"relative z-10\">{children}</div>\n      </div>\n    )\n  },\n)\nSpotlightCard.displayName = 'SpotlightCard'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "spotlight-card",
+    "legacySlug": "vela-spotlight-card",
+    "aliases": [
+      "vela-spotlight-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "145be64ca7367e15",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/spotlight-card.tsx",
+    "importPath": "@/components/vela/ui/spotlight-card",
+    "exports": [
+      "SpotlightCard",
+      "SpotlightCardLabels",
+      "SpotlightCardPadding",
+      "SpotlightCardProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "SpotlightCardLabels"
+  }
+}

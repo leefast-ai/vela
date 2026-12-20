@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-theme",
+  "type": "registry:lib",
+  "title": "Chart Theme",
+  "description": "Standalone @vela/charts module (charts/src/chart-theme.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/charts-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/charts/chart-theme.ts",
+      "type": "registry:lib",
+      "target": "src/components/vela/charts/chart-theme.ts",
+      "content": "// @vela-source: chart-theme @2.0.2 sha256:b2ad6bdf43212d0d\n'use client';\n\nimport { useEffect, useState, type RefObject } from 'react'\n\nexport type ChartPaletteName = 'brand' | 'semantic' | 'categorical' | 'ocean'\n\nexport type UseIsDarkThemeOptions = {\n  /** 可选容器 ref：传入后自动感知容器自身及最近 `.dark` 祖先元素 */\n  containerRef?: RefObject<HTMLElement | null>\n  /** 强制启用暗色图表主题（如嵌入深色指挥大屏时）；未传或为 `false` 时自动感知 DOM `.dark` */\n  forceDark?: boolean\n}\n\nexport type ChartThemeTokens = {\n  isDark: boolean\n  ink: string\n  muted: string\n  grid: string\n  border: string\n  surface: string\n  track: string\n  fontFamily: string\n  paletteName: ChartPaletteName\n  palette: readonly string[]\n}\n\nexport const CHART_PALETTES: Record<\n  ChartPaletteName,\n  { light: readonly string[]; dark: readonly string[] }\n> = {\n  brand: {\n    light: ['#465fff', '#0ba5ec', '#12b76a', '#7a5af8', '#f79009', '#ee46bc'],\n    dark: ['#7592ff', '#36bffa', '#32d583', '#9b8afb', '#fdb022', '#f670c7'],\n  },\n  semantic: {\n    light: ['#12b76a', '#0ba5ec', '#f79009', '#f04438', '#667085'],\n    dark: ['#32d583', '#36bffa', '#fdb022', '#f97066', '#98a2b3'],\n  },\n  categorical: {\n    light: [\n      '#465fff',\n      '#0ba5ec',\n      '#12b76a',\n      '#7a5af8',\n      '#f79009',\n      '#ee46bc',\n      '#0d9488',\n      '#f04438',\n      '#6366f1',\n      '#ca8a04',\n    ],\n    dark: [\n      '#7592ff',\n      '#36bffa',\n      '#32d583',\n      '#a48afb',\n      '#fdb022',\n      '#f670c7',\n      '#2dd4bf',\n      '#f97066',\n      '#818cf8',\n      '#facc15',\n    ],\n  },\n  ocean: {\n    light: ['#2a31d8', '#465fff', '#0086c9', '#0ba5ec', '#06b6d4', '#14b8a6'],\n    dark: ['#7592ff', '#9cb9ff', '#36bffa', '#7cd4fd', '#22d3ee', '#2dd4bf'],\n  },\n}\n\nfunction detectDarkInDom(container?: HTMLElement | null): boolean {\n  if (typeof document === 'undefined') return false\n  if (document.documentElement.classList.contains('dark')) return true\n  if (container && typeof container.closest === 'function') {\n    return Boolean(container.closest('.dark'))\n  }\n  return false\n}\n\nexport function useIsDarkTheme(\n  targetOrOptions?: RefObject<HTMLElement | null> | UseIsDarkThemeOptions,\n): boolean {\n  const isRef = Boolean(targetOrOptions && 'current' in targetOrOptions)\n  const containerRef = isRef\n    ? (targetOrOptions as RefObject<HTMLElement | null>)\n    : (targetOrOptions as UseIsDarkThemeOptions | undefined)?.containerRef\n  const forceDark = isRef\n    ? undefined\n    : (targetOrOptions as UseIsDarkThemeOptions | undefined)?.forceDark\n\n  const [domDark, setDomDark] = useState(() =>\n    forceDark ? true : detectDarkInDom(containerRef?.current),\n  )\n\n  useEffect(() => {\n    if (forceDark) {\n      setDomDark(true)\n      return\n    }\n    if (typeof document === 'undefined') return\n    const root = document.documentElement\n    const sync = () => setDomDark(detectDarkInDom(containerRef?.current))\n    sync()\n\n    const observer = new MutationObserver(sync)\n    observer.observe(root, { attributes: true, attributeFilter: ['class'] })\n\n    let node: HTMLElement | null = containerRef?.current ?? null\n    while (node && node !== root) {\n      observer.observe(node, { attributes: true, attributeFilter: ['class'] })\n      node = node.parentElement\n    }\n\n    return () => observer.disconnect()\n  }, [containerRef, forceDark])\n\n  return forceDark ? true : domDark\n}\n\nexport function getChartThemeTokens(\n  isDark: boolean,\n  paletteName: ChartPaletteName = 'brand',\n): ChartThemeTokens {\n  const entry = CHART_PALETTES[paletteName] ?? CHART_PALETTES.brand\n  return {\n    isDark,\n    ink: isDark ? '#f2f4f7' : '#101828',\n    muted: isDark ? '#98a2b3' : '#667085',\n    grid: isDark ? '#1d2939' : '#f2f4f7',\n    border: isDark ? '#1d2939' : '#e4e7ec',\n    surface: isDark ? '#101828' : '#ffffff',\n    track: isDark ? '#1d2939' : '#f2f4f7',\n    fontFamily: 'Outfit, ui-sans-serif, system-ui, sans-serif',\n    paletteName,\n    palette: isDark ? entry.dark : entry.light,\n  }\n}\n\nexport function resolveSeriesColor(\n  tokens: ChartThemeTokens,\n  index: number,\n  explicitColor?: string,\n): string {\n  return explicitColor ?? tokens.palette[index % tokens.palette.length]\n}\n\n/**\n * Pure TypeScript structural subset of ApexCharts `ApexOptions`.\n * Lives inside `chart-theme.ts` (already free & zero-ApexCharts) so consumers importing\n * pure SVG charts from `@vela/charts` or `@vela/charts/svg` compile cleanly with\n * `tsc --noEmit` even when optional peer `apexcharts` is omitted, without adding extra\n * standalone registry items.\n */\nexport interface ApexFormatterOpts {\n  seriesIndex?: number\n  dataPointIndex?: number\n  value?: number\n  w?: Record<string, unknown>\n  [key: string]: unknown\n}\n\nexport interface ApexCustomTooltipOpts {\n  series?: unknown\n  seriesIndex: number\n  dataPointIndex: number\n  w?: Record<string, unknown>\n  [key: string]: unknown\n}\n\nexport interface ApexEventConfig {\n  xaxis?: { min?: number; max?: number }\n  yaxis?: Array<{ min?: number; max?: number }>\n  [key: string]: unknown\n}\n\nexport interface ApexOptions {\n  // eslint-disable-next-line @typescript-eslint/no-explicit-any\n  series?: readonly any[] | any[]\n  chart?: {\n    type?: string\n    background?: string\n    fontFamily?: string\n    stacked?: boolean\n    sparkline?: { enabled?: boolean }\n    toolbar?: { show?: boolean; [key: string]: unknown }\n    zoom?: { enabled?: boolean; [key: string]: unknown }\n    selection?: { enabled?: boolean; [key: string]: unknown }\n    events?: {\n      zoomed?: (chart: unknown, options?: ApexEventConfig) => void\n      selection?: (chart: unknown, options?: ApexEventConfig) => void\n      [key: string]: unknown\n    }\n    [key: string]: unknown\n  }\n  plotOptions?: {\n    bar?: {\n      horizontal?: boolean\n      [key: string]: unknown\n    }\n    radialBar?: {\n      startAngle?: number\n      endAngle?: number\n      [key: string]: unknown\n    }\n    [key: string]: unknown\n  }\n  markers?: {\n    discrete?: Array<{\n      seriesIndex?: number\n      dataPointIndex?: number\n      fillColor?: string\n      strokeColor?: string\n      size?: number\n      shape?: string\n      cssClass?: string\n    }>\n    [key: string]: unknown\n  }\n  theme?: {\n    mode?: 'light' | 'dark'\n    [key: string]: unknown\n  }\n  tooltip?: {\n    enabled?: boolean\n    shared?: boolean\n    intersect?: boolean\n    theme?: 'light' | 'dark' | string\n    x?: {\n      formatter?: (val: number | string, opts?: ApexFormatterOpts) => string\n      [key: string]: unknown\n    }\n    y?: {\n      formatter?: (val: number, opts?: ApexFormatterOpts) => string\n      [key: string]: unknown\n    }\n    z?: {\n      title?: string\n      formatter?: (val: number, opts?: ApexFormatterOpts) => string\n      [key: string]: unknown\n    }\n    custom?: (opts: ApexCustomTooltipOpts) => string\n    [key: string]: unknown\n  }\n  xaxis?: {\n    labels?: {\n      formatter?: (val: string, timestamp?: number, opts?: ApexFormatterOpts) => string | string[]\n      [key: string]: unknown\n    }\n    [key: string]: unknown\n  }\n  yaxis?:\n    | {\n        labels?: {\n          formatter?: (val: number, opts?: ApexFormatterOpts) => string | string[]\n          [key: string]: unknown\n        }\n        [key: string]: unknown\n      }\n    | Array<{\n        labels?: {\n          formatter?: (val: number, opts?: ApexFormatterOpts) => string | string[]\n          [key: string]: unknown\n        }\n        [key: string]: unknown\n      }>\n  dataLabels?: {\n    enabled?: boolean\n    formatter?: (val: string | number | number[], opts?: ApexFormatterOpts) => string | number\n    [key: string]: unknown\n  }\n  colors?: string[]\n  labels?: string[]\n  stroke?: Record<string, unknown>\n  fill?: Record<string, unknown>\n  grid?: Record<string, unknown>\n  legend?: Record<string, unknown>\n  states?: Record<string, unknown>\n  annotations?: Record<string, unknown>\n  responsive?: Array<Record<string, unknown>>\n  [key: string]: unknown\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "chart-theme",
+    "legacySlug": "vela-chart-theme",
+    "aliases": [
+      "vela-chart-theme"
+    ],
+    "version": "2.0.2",
+    "sha256": "b2ad6bdf43212d0d",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/chart-theme.ts",
+    "importPath": "@/components/vela/charts/chart-theme",
+    "exports": [
+      "ApexCustomTooltipOpts",
+      "ApexEventConfig",
+      "ApexFormatterOpts",
+      "ApexOptions",
+      "CHART_PALETTES",
+      "ChartPaletteName",
+      "ChartThemeTokens",
+      "UseIsDarkThemeOptions",
+      "getChartThemeTokens",
+      "resolveSeriesColor",
+      "useIsDarkTheme"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-chart-theme"
+  }
+}

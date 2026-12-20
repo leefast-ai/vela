@@ -1,0 +1,102 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chat-mode-toggle",
+  "type": "registry:component",
+  "title": "Chat Mode Toggle",
+  "description": "Standalone @vela/ai module (ai/src/chat/chat-mode-toggle.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/chat-mode-toggle",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/chat-mode-toggle.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/chat-mode-toggle.tsx",
+      "content": "// @vela-source: chat-mode-toggle @2.0.2 sha256:70134fe869a6438c\n'use client';\n\nimport { useState, type KeyboardEvent, type ReactNode } from 'react'\nimport { Code2, Globe, MessageSquare, Telescope } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface ChatModeToggleLabels {\n  ariaLabel: string\n  label: string\n}\n\nexport const DEFAULT_CHAT_MODE_TOGGLE_LABELS: ChatModeToggleLabels = {\n  ariaLabel: \"Chat mode toggle\",\n  label: \": \",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ChatModeToggleLabels>> = {\n  \"Chat mode toggle\": \"ariaLabel\",\n  \": \": \"label\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ChatModeToggleLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type ChatModeKey = 'chat' | 'research' | 'code' | 'search' | (string & {})\n\nexport interface ChatModeItem {\n  key: ChatModeKey\n  /** 模式名称 */\n  label: string\n  /** 英文模式名称（可选） */\n  labelEn?: string\n  /** 悬停提示与无障碍说明 */\n  description?: string\n  /** 英文悬停提示（可选） */\n  descriptionEn?: string\n  /** 自定义图标 */\n  icon?: ReactNode\n  /** 可选徽标（如 `Beta`） */\n  badge?: string\n  disabled?: boolean\n}\n\nexport interface ChatModeToggleProps {\n  /** 受控当前模式 */\n  value?: ChatModeKey\n  /** 非受控初始模式（默认 `'chat'`） */\n  defaultValue?: ChatModeKey\n  /** 模式切换回调 */\n  onChange?: (mode: ChatModeKey, item: ChatModeItem) => void\n  /** 模式选项列表 */\n  modes?: readonly ChatModeItem[]\n  /** 尺寸规格 */\n  size?: 'sm' | 'md'\n  /** 无障碍标签 */\n  ariaLabel?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ChatModeToggleLabels>\n}\n\nexport const DEFAULT_CHAT_MODES: readonly ChatModeItem[] = [\n  {\n    key: 'chat',\n    label: '对话',\n    labelEn: 'Chat',\n    description: '标准多轮对话，响应迅速且上下文连贯',\n    descriptionEn: 'Fast multi-turn conversation with full context continuity',\n    icon: <MessageSquare className=\"size-3.5\" aria-hidden=\"true\" />,\n  },\n  {\n    key: 'research',\n    label: '深度研究',\n    labelEn: 'Deep Research',\n    description: '自动拆解子问题并交叉检索多来源生成研究报告',\n    descriptionEn: 'Decomposes sub-questions and cross-checks multiple sources into a report',\n    icon: <Telescope className=\"size-3.5\" aria-hidden=\"true\" />,\n  },\n  {\n    key: 'code',\n    label: '代码模式',\n    labelEn: 'Code',\n    description: '聚焦仓库代码读写、Diff 评审与测试验证',\n    descriptionEn: 'Focused on repository edits, diff reviews, and test verification',\n    icon: <Code2 className=\"size-3.5\" aria-hidden=\"true\" />,\n  },\n  {\n    key: 'search',\n    label: '联网检索',\n    labelEn: 'Web Search',\n    description: '实时检索公开网络资讯并附带可核验引文来源',\n    descriptionEn: 'Real-time web search with verifiable source citations',\n    icon: <Globe className=\"size-3.5\" aria-hidden=\"true\" />,\n  },\n]\n\nexport function ChatModeToggle({\n  value,\n  defaultValue = 'chat',\n  onChange,\n  modes = DEFAULT_CHAT_MODES,\n  size = 'md',\n  ariaLabel,\n  className,\n labels, }: ChatModeToggleProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { isEn, text, select } = _useStandaloneLocale(labels)\n  const resolvedAriaLabel = ariaLabel ?? text('对话模式切换', 'Chat mode toggle')\n  const safeModes = modes.length > 0 ? modes : DEFAULT_CHAT_MODES\n  const isControlled = value !== undefined\n  const [innerMode, setInnerMode] = useState<ChatModeKey>(defaultValue)\n  const [hoveredKey, setHoveredKey] = useState<ChatModeKey | null>(null)\n\n  const activeKey = isControlled ? value : innerMode\n  const activeIndex = Math.max(\n    0,\n    safeModes.findIndex((m) => m.key === activeKey),\n  )\n\n  const selectMode = (item: ChatModeItem) => {\n    if (item.disabled) return\n    if (!isControlled) setInnerMode(item.key)\n    onChange?.(item.key, item)\n  }\n\n  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {\n    const enabledIndexes = safeModes\n      .map((m, i) => (m.disabled ? -1 : i))\n      .filter((i) => i >= 0)\n    if (enabledIndexes.length === 0) return\n\n    const pos = enabledIndexes.indexOf(activeIndex)\n    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {\n      e.preventDefault()\n      const nextIdx = enabledIndexes[(pos + 1) % enabledIndexes.length]!\n      selectMode(safeModes[nextIdx]!)\n    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {\n      e.preventDefault()\n      const prevIdx = enabledIndexes[(pos - 1 + enabledIndexes.length) % enabledIndexes.length]!\n      selectMode(safeModes[prevIdx]!)\n    }\n  }\n\n  const count = safeModes.length\n  const hoveredItem = hoveredKey ? safeModes.find((m) => m.key === hoveredKey) : null\n\n  return (\n    <motion.div\n      data-slot=\"chat-mode-toggle\"\n      data-mode={activeKey}\n      className={cn('relative inline-flex flex-col items-start', className)}\n    \n      initial={reducedMotion ? false : { opacity: 0.96, y: 4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n    >\n      <div\n        role=\"radiogroup\"\n        aria-label={resolvedAriaLabel}\n        onKeyDown={handleKeyDown}\n        className=\"relative grid rounded-xl border border-v-border-hairline p-1 shadow-v-card bg-v-surface backdrop-blur-[var(--v-glass-blur,0px)]\"\n        style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}\n      >\n        {/* 滑动高亮胶囊 */}\n        <span\n          aria-hidden=\"true\"\n          data-slot=\"chat-mode-pill\"\n          style={{\n            width: `calc((100% - 8px) / ${count})`,\n            transform: `translateX(${activeIndex * 100}%)`,\n          }}\n          className=\"pointer-events-none absolute top-1 bottom-1 left-1 rounded-lg bg-v-surface shadow-v-card ring-1 ring-v-border-hairline transition-transform duration-300 ease-out motion-reduce:transition-none backdrop-blur-[var(--v-glass-blur,0px)]\"\n        />\n\n        {safeModes.map((item) => {\n          const isSelected = item.key === activeKey\n          const itemLabel = isEn && item.labelEn ? item.labelEn : item.label\n          const itemDesc = isEn && item.descriptionEn ? item.descriptionEn : item.description\n          return (\n            <button\n              key={item.key}\n              type=\"button\"\n              role=\"radio\"\n              aria-checked={isSelected}\n              disabled={item.disabled}\n              title={itemDesc}\n              onClick={() => selectMode(item)}\n              onMouseEnter={() => setHoveredKey(item.key)}\n              onMouseLeave={() => setHoveredKey((prev) => (prev === item.key ? null : prev))}\n              onFocus={() => setHoveredKey(item.key)}\n              onBlur={() => setHoveredKey((prev) => (prev === item.key ? null : prev))}\n              data-slot=\"chat-mode-option\"\n              data-active={isSelected ? 'true' : 'false'}\n              className={cn(\n                'relative z-10 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring motion-reduce:transition-none',\n                size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-xs',\n                isSelected\n                  ? 'text-v-accent-text'\n                  : 'text-v-fg-muted hover:text-v-fg',\n                item.disabled && 'cursor-not-allowed opacity-45',\n              )}\n            >\n              {item.icon}\n              <span>{itemLabel}</span>\n              {item.badge ? (\n                <span className=\"rounded bg-v-accent-soft px-1 py-0.5 text-[10px] font-semibold text-v-accent-text\">\n                  {item.badge}\n                </span>\n              ) : null}\n            </button>\n          )\n        })}\n      </div>\n\n      {hoveredItem?.description ? (\n        <div\n          role=\"tooltip\"\n          data-slot=\"chat-mode-tooltip\"\n          className=\"mt-1.5 max-w-xs rounded-lg border border-v-border-hairline bg-v-surface px-2.5 py-1 text-[11px] text-v-fg-muted shadow-v-card transition-opacity duration-200 motion-reduce:transition-none backdrop-blur-[var(--v-glass-blur,0px)]\"\n        >\n          <span className=\"font-medium text-v-fg\">\n            {isEn && hoveredItem.labelEn ? hoveredItem.labelEn : hoveredItem.label}\n            {select('：', ': ')}\n          </span>\n          {isEn && hoveredItem.descriptionEn ? hoveredItem.descriptionEn : hoveredItem.description}\n        </div>\n      ) : null}\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "chat-mode-toggle",
+    "legacySlug": "vela-chat-mode-toggle",
+    "aliases": [
+      "vela-chat-mode-toggle"
+    ],
+    "version": "2.0.2",
+    "sha256": "70134fe869a6438c",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/chat-mode-toggle.tsx",
+    "importPath": "@/components/vela/ai/chat-mode-toggle",
+    "exports": [
+      "ChatModeItem",
+      "ChatModeKey",
+      "ChatModeToggle",
+      "ChatModeToggleLabels",
+      "ChatModeToggleProps",
+      "DEFAULT_CHAT_MODES"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ChatModeToggleLabels"
+  }
+}

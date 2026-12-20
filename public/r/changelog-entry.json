@@ -1,0 +1,84 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "changelog-entry",
+  "type": "registry:ui",
+  "title": "Changelog Entry",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/changelog-entry.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/changelog-entry",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-200": "#c2d6ff",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "color-error-200": "#fecdca",
+      "color-error-300": "#fda29b",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-700": "#b42318",
+      "color-success-200": "#a6f4c5",
+      "color-success-300": "#6ce9a6",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-700": "#027a48",
+      "color-warning-200": "#fedf89",
+      "color-warning-300": "#fec84b",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-700": "#b54708",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/changelog-entry.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/changelog-entry.tsx",
+      "content": "// @vela-source: changelog-entry @2.0.2 sha256:a0195b245f12549b\n'use client';\n\nimport * as React from 'react'\nimport { AlertTriangle, Bug, PlusCircle, Sparkles, Tag } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nfunction _useStandaloneLocale() {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type ChangelogCategory = 'added' | 'improved' | 'fixed' | 'breaking'\n\nexport interface ChangelogChangeItem {\n  text: React.ReactNode\n  /** 关联 PR / Issue 编号标签（如 `#412`） */\n  refTag?: string\n  href?: string\n}\n\nexport interface ChangelogGroup {\n  category: ChangelogCategory\n  /** 可选自定义分组标签（默认按分类显示 新增/优化/修复/破坏性变更） */\n  label?: string\n  items: readonly (string | ChangelogChangeItem)[]\n}\n\nexport interface ChangelogEntryProps {\n  /** 版本号（如 `'v0.8.0'`） */\n  version: string\n  /** 发布日期（如 `'2026-12-01'`） */\n  date: string\n  /** 版本标题 */\n  title?: React.ReactNode\n  /** 版本概述说明 */\n  summary?: React.ReactNode\n  /** 可选额外标签（如 `'最新'`、`'LTS'`） */\n  tag?: string\n  /** 分类变更列表 */\n  groups: readonly ChangelogGroup[]\n  /** 可选底部补充区域 */\n  footer?: React.ReactNode\n  className?: string\n}\n\nconst CATEGORY_META: Record<\n  ChangelogCategory,\n  {\n    zh: string\n    en: string\n    badgeClass: string\n    dotClass: string\n    icon: React.ComponentType<{ className?: string }>\n  }\n> = {\n  added: {\n    zh: '新增',\n    en: 'Added',\n    badgeClass:\n      'bg-success-50 text-success-700 ring-success-200/80 dark:bg-success-500/15 dark:text-success-300 dark:ring-success-500/30',\n    dotClass: 'bg-success-500',\n    icon: PlusCircle,\n  },\n  improved: {\n    zh: '优化',\n    en: 'Improved',\n    badgeClass:\n      'bg-brand-50 text-brand-700 ring-brand-200/80 dark:bg-brand-500/15 dark:text-brand-300 dark:ring-brand-500/30',\n    dotClass: 'bg-brand-500',\n    icon: Sparkles,\n  },\n  fixed: {\n    zh: '修复',\n    en: 'Fixed',\n    badgeClass:\n      'bg-warning-50 text-warning-700 ring-warning-200/80 dark:bg-warning-500/15 dark:text-warning-300 dark:ring-warning-500/30',\n    dotClass: 'bg-warning-500',\n    icon: Bug,\n  },\n  breaking: {\n    zh: '破坏性变更',\n    en: 'Breaking',\n    badgeClass:\n      'bg-error-50 text-error-700 ring-error-200/80 dark:bg-error-500/15 dark:text-error-300 dark:ring-error-500/30',\n    dotClass: 'bg-error-500',\n    icon: AlertTriangle,\n  },\n}\n\n/**\n * 版本更新日志条目：左日期/版本胶囊 + 右分类变更列表（新增/优化/修复/破坏性变更），\n * 适用于产品更新日志与控制台发布记录展示。\n */\nexport function ChangelogEntry({\n  version,\n  date,\n  title,\n  summary,\n  tag,\n  groups,\n  footer,\n  className,\n}: ChangelogEntryProps) {\n  const { isEn } = _useStandaloneLocale()\n  return (\n    <article\n      data-slot=\"changelog-entry\"\n      data-version={version}\n      className={cn(\n        'grid grid-cols-1 gap-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs md:grid-cols-[180px_minmax(0,1fr)] md:gap-8 dark:border-gray-800 dark:bg-gray-900',\n        className,\n      )}\n    >\n      {/* 左侧日期与版本胶囊 */}\n      <div className=\"flex flex-row items-center justify-between gap-2 md:flex-col md:items-start md:justify-start\">\n        <div className=\"flex flex-wrap items-center gap-2\">\n          <span\n            data-slot=\"changelog-version\"\n            className=\"inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 font-mono text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200/80 dark:bg-brand-500/15 dark:text-brand-300 dark:ring-brand-500/30\"\n          >\n            <Tag className=\"size-3\" aria-hidden=\"true\" />\n            {version}\n          </span>\n          {tag ? (\n            <span className=\"rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600 dark:bg-white/10 dark:text-gray-300\">\n              {tag}\n            </span>\n          ) : null}\n        </div>\n\n        <time\n          data-slot=\"changelog-date\"\n          className=\"font-mono text-xs text-gray-500 dark:text-gray-400\"\n        >\n          {date}\n        </time>\n      </div>\n\n      {/* 右侧标题与分类变更列表 */}\n      <div className=\"min-w-0 space-y-4\">\n        {title || summary ? (\n          <div className=\"space-y-1\">\n            {title ? (\n              <h3 className=\"text-base font-semibold tracking-tight text-gray-900 dark:text-gray-100\">\n                {title}\n              </h3>\n            ) : null}\n            {summary ? (\n              <p className=\"text-xs leading-5 text-gray-500 dark:text-gray-400\">{summary}</p>\n            ) : null}\n          </div>\n        ) : null}\n\n        <div className=\"space-y-4\">\n          {groups.map((group, gIdx) => {\n            const meta = CATEGORY_META[group.category]\n            const Icon = meta.icon\n            const groupLabel = group.label ?? (isEn ? meta.en : meta.zh)\n            return (\n              <section\n                key={`${group.category}-${gIdx}`}\n                data-changelog-category={group.category}\n                className=\"space-y-2\"\n              >\n                <div className=\"inline-flex items-center gap-1.5\">\n                  <span\n                    className={cn(\n                      'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset',\n                      meta.badgeClass,\n                    )}\n                  >\n                    <Icon className=\"size-3\" />\n                    {groupLabel}\n                  </span>\n                </div>\n\n                <ul className=\"space-y-1.5 pl-1\">\n                  {group.items.map((rawItem, iIdx) => {\n                    const item: ChangelogChangeItem =\n                      typeof rawItem === 'string' ? { text: rawItem } : rawItem\n                    return (\n                      <li\n                        key={iIdx}\n                        className=\"flex items-start gap-2.5 text-sm leading-6 text-gray-700 dark:text-gray-200\"\n                      >\n                        <span\n                          aria-hidden=\"true\"\n                          className={cn('mt-2.5 size-1.5 shrink-0 rounded-full', meta.dotClass)}\n                        />\n                        <span className=\"min-w-0 flex-1\">\n                          {item.text}\n                          {item.refTag ? (\n                            item.href ? (\n                              <a\n                                href={item.href}\n                                className=\"ml-1.5 inline-flex rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-brand-600 hover:underline dark:bg-white/10 dark:text-brand-300\"\n                              >\n                                {item.refTag}\n                              </a>\n                            ) : (\n                              <span className=\"ml-1.5 inline-flex rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-gray-500 dark:bg-white/10 dark:text-gray-400\">\n                                {item.refTag}\n                              </span>\n                            )\n                          ) : null}\n                        </span>\n                      </li>\n                    )\n                  })}\n                </ul>\n              </section>\n            )\n          })}\n        </div>\n\n        {footer ? (\n          <div className=\"border-t border-gray-100 pt-3 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400\">\n            {footer}\n          </div>\n        ) : null}\n      </div>\n    </article>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "changelog-entry",
+    "legacySlug": "vela-changelog-entry",
+    "aliases": [
+      "vela-changelog-entry"
+    ],
+    "version": "2.0.2",
+    "sha256": "a0195b245f12549b",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/changelog-entry.tsx",
+    "importPath": "@/components/vela/ui/changelog-entry",
+    "exports": [
+      "ChangelogCategory",
+      "ChangelogChangeItem",
+      "ChangelogEntry",
+      "ChangelogEntryProps",
+      "ChangelogGroup"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-bar",
+  "type": "registry:ui",
+  "title": "Action Bar",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/action-bar.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/action-bar",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/drawn-check.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/action-bar.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/action-bar.tsx",
+      "content": "// @vela-source: action-bar @2.0.2 sha256:abfb4298356eb8cd\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { Archive, Download, Loader2, RotateCcw, Trash2 } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { DrawnCheck } from '@/lib/vela/drawn-check'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface ActionBarLabels {\n  exportLabel: string\n  archive: string\n  deleteLabel: string\n  archived: string\n  bulkSelectionActions: string\n  completed: string\n  undo: string\n  selected: string\n  reset: string\n  selectAll: string\n  clear: string\n}\n\nexport const DEFAULT_ACTION_BAR_LABELS: ActionBarLabels = {\n  exportLabel: \"Export\",\n  archive: \"Archive\",\n  deleteLabel: \"Delete\",\n  archived: \"Archived\",\n  bulkSelectionActions: \"Bulk selection actions\",\n  completed: \"Completed\",\n  undo: \"Undo\",\n  selected: \"selected\",\n  reset: \"Reset\",\n  selectAll: \"Select all\",\n  clear: \"Clear\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ActionBarLabels>> = {\n  \"Export\": \"exportLabel\",\n  \"Archive\": \"archive\",\n  \"Delete\": \"deleteLabel\",\n  \"Archived\": \"archived\",\n  \"Bulk selection actions\": \"bulkSelectionActions\",\n  \"Completed\": \"completed\",\n  \"Undo\": \"undo\",\n  \"selected\": \"selected\",\n  \"Reset\": \"reset\",\n  \"Select all\": \"selectAll\",\n  \"Clear\": \"clear\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ActionBarLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ActionBarAction {\n  key: string\n  label: string\n  icon?: React.ReactNode\n  danger?: boolean\n  onAction?: () => void\n}\n\nexport type ActionBarStatus = 'idle' | 'running' | 'done'\n\nexport interface ActionBarProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 已选条目数量（默认 4） */\n  selectedCount?: number\n  /** 总条目数量（用于全选切换，默认 12） */\n  totalCount?: number\n  /** 批量操作按钮列表 */\n  actions?: readonly ActionBarAction[]\n  /** 外部受控执行状态 */\n  status?: ActionBarStatus\n  /** 全选回调 */\n  onSelectAll?: () => void\n  /** 清空选择回调 */\n  onClear?: () => void\n  /** 撤销回调 */\n  onUndo?: () => void\n  /** 画廊悬停微剧本演示：自动演示 选中 -> 执行中 -> 完成并可撤销 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ActionBarLabels>\n}\n\nexport const ActionBar = React.forwardRef<HTMLDivElement, ActionBarProps>(\n  (\n    {\n      selectedCount = 4,\n      totalCount = 12,\n      actions,\n      status: controlledStatus,\n      onSelectAll,\n      onClear,\n      onUndo,\n      playing = false,\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const [internalCount, setInternalCount] = React.useState(selectedCount)\n    const [internalStatus, setInternalStatus] = React.useState<ActionBarStatus>('idle')\n    const [lastActionLabel, setLastActionLabel] = React.useState<string>('')\n    const [demoStatus, setDemoStatus] = React.useState<ActionBarStatus | null>(null)\n    const [demoLabel, setDemoLabel] = React.useState<string>('')\n\n    React.useEffect(() => {\n      setInternalCount(selectedCount)\n    }, [selectedCount])\n\n    const defaultActions = React.useMemo<readonly ActionBarAction[]>(\n      () => [\n        { key: 'export', label: select('导出', 'Export'), icon: <Download className=\"size-3.5\" /> },\n        { key: 'archive', label: select('归档', 'Archive'), icon: <Archive className=\"size-3.5\" /> },\n        {\n          key: 'delete',\n          label: select('删除', 'Delete'),\n          icon: <Trash2 className=\"size-3.5\" />,\n          danger: true,\n        },\n      ],\n      [isEn],\n    )\n\n    const resolvedActions = actions ?? defaultActions\n    const effectiveStatus = controlledStatus ?? demoStatus ?? internalStatus\n    const effectiveCount = internalCount\n\n    React.useEffect(() => {\n      if (!playing) {\n        setDemoStatus(null)\n        setDemoLabel('')\n        return\n      }\n      setDemoStatus('running')\n      setDemoLabel(select('已归档', 'Archived'))\n      const t1 = window.setTimeout(() => {\n        setDemoStatus('done')\n      }, 750)\n      const t2 = window.setTimeout(() => {\n        setDemoStatus(null)\n      }, 2400)\n      return () => {\n        window.clearTimeout(t1)\n        window.clearTimeout(t2)\n        setDemoStatus(null)\n      }\n    }, [playing, isEn])\n\n    const handleTriggerAction = (actItem: ActionBarAction) => {\n      setLastActionLabel(actItem.label)\n      actItem.onAction?.()\n      if (controlledStatus !== undefined) return\n      setInternalStatus('running')\n      window.setTimeout(() => {\n        setInternalStatus('done')\n      }, 450)\n    }\n\n    const handleSelectAll = () => {\n      setInternalCount(effectiveCount === totalCount ? selectedCount : totalCount)\n      onSelectAll?.()\n    }\n\n    const handleUndo = () => {\n      if (controlledStatus === undefined) setInternalStatus('idle')\n      onUndo?.()\n    }\n\n    const isAllSelected = effectiveCount >= totalCount\n\n    return (\n      <motion.div\n        ref={ref}\n        layout={!reducedMotion}\n        transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n        role=\"toolbar\"\n        aria-label={select('批量选择操作栏', 'Bulk selection actions')}\n        data-slot=\"action-bar\"\n        data-locale={locale}\n        data-status={effectiveStatus}\n        data-playing={playing ? 'true' : 'false'}\n        className={cn(\n          'inline-flex flex-wrap items-center gap-2 rounded-full border border-v-border-card bg-v-surface px-3 py-2 text-xs text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          className,\n        )}\n        {...(props as Record<string, unknown>)}\n      >\n        {effectiveStatus === 'running' ? (\n          <motion.div\n            key=\"running\"\n            initial={reducedMotion ? false : { opacity: 0, y: 4 }}\n            animate={{ opacity: 1, y: 0 }}\n            transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n            className=\"flex items-center gap-2 px-1.5 py-0.5\"\n          >\n            <Loader2 className={cn('size-3.5 text-v-accent-text', !reducedMotion && 'animate-spin')} />\n            <span className=\"font-medium\">\n              {isEn\n                ? `Processing ${effectiveCount} items…`\n                : `正在处理 ${effectiveCount} 项…`}\n            </span>\n          </motion.div>\n        ) : effectiveStatus === 'done' ? (\n          <motion.div\n            key=\"done\"\n            initial={reducedMotion ? false : { opacity: 0, y: 4 }}\n            animate={{ opacity: 1, y: 0 }}\n            transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n            className=\"flex items-center gap-2.5 px-1\"\n          >\n            <span className=\"inline-flex items-center gap-1.5 font-medium text-v-success-text\">\n              <DrawnCheck size={14} />\n              <span>\n                {demoLabel || lastActionLabel || (select('已完成', 'Completed'))} (\n                {effectiveCount})\n              </span>\n            </span>\n            <button\n              type=\"button\"\n              onClick={handleUndo}\n              className=\"inline-flex cursor-pointer items-center gap-1 rounded-full bg-v-subtle px-2.5 py-1 text-[11px] font-semibold text-v-fg transition-colors hover:bg-v-accent-soft hover:text-v-accent-text\"\n            >\n              <RotateCcw className=\"size-3\" />\n              <span>{select('撤销', 'Undo')}</span>\n            </button>\n          </motion.div>\n        ) : (\n          <motion.div\n            key=\"idle\"\n            initial={reducedMotion ? false : { opacity: 0, y: 4 }}\n            animate={{ opacity: 1, y: 0 }}\n            transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n            className=\"flex flex-wrap items-center gap-2\"\n          >\n            <span className=\"inline-flex items-center gap-1.5 rounded-full bg-v-accent-soft px-2.5 py-1 font-semibold text-v-accent-text\">\n              <RollingNumber value={effectiveCount} />\n              <span>{select('已选', 'selected')}</span>\n            </span>\n\n            <button\n              type=\"button\"\n              onClick={handleSelectAll}\n              className=\"cursor-pointer rounded-full px-2 py-1 text-[11px] font-medium text-v-fg-muted transition-colors hover:bg-v-hover-tint hover:text-v-fg\"\n            >\n              {isAllSelected\n                ? select('重置', 'Reset')\n                : select('全选', 'Select all')}\n            </button>\n\n            <span\n              aria-hidden=\"true\"\n              className=\"h-4 w-px bg-v-border-hairline\"\n            />\n\n            {resolvedActions.map((actItem) => (\n              <button\n                key={actItem.key}\n                type=\"button\"\n                onClick={() => handleTriggerAction(actItem)}\n                className={cn(\n                  'inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 font-medium transition-colors',\n                  actItem.danger\n                    ? 'text-v-danger-text hover:bg-v-danger-soft'\n                    : 'text-v-fg hover:bg-v-hover-tint',\n                )}\n              >\n                {actItem.icon}\n                <span>{actItem.label}</span>\n              </button>\n            ))}\n\n            {onClear ? (\n              <button\n                type=\"button\"\n                onClick={onClear}\n                className=\"cursor-pointer rounded-full px-2 py-1 text-[11px] text-v-fg-muted hover:text-v-fg\"\n              >\n                {select('清空', 'Clear')}\n              </button>\n            ) : null}\n          </motion.div>\n        )}\n      </motion.div>\n    )\n  },\n)\n\nActionBar.displayName = 'ActionBar'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "action-bar",
+    "legacySlug": "vela-action-bar",
+    "aliases": [
+      "vela-action-bar"
+    ],
+    "version": "2.0.2",
+    "sha256": "abfb4298356eb8cd",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/action-bar.tsx",
+    "importPath": "@/components/vela/ui/action-bar",
+    "exports": [
+      "ActionBar",
+      "ActionBarAction",
+      "ActionBarLabels",
+      "ActionBarProps",
+      "ActionBarStatus"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ActionBarLabels",
+    "aliasedFrom": "vela-action-bar"
+  }
+}

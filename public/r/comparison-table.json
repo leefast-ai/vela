@@ -1,0 +1,72 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "comparison-table",
+  "type": "registry:component",
+  "title": "Comparison Table",
+  "description": "Standalone @vela/growth module (growth/src/sections/comparison-table.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/comparison-table",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/growth-theme.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-success-400": "#32d583",
+      "color-success-600": "#039855",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/growth/comparison-table.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/comparison-table.tsx",
+      "content": "// @vela-source: comparison-table @2.0.2 sha256:2566c63d266a11fd\n'use client';\n\nimport type { ReactNode } from 'react'\nimport { Check, Minus } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\n\nexport interface ComparisonTableLabels {\n  featureColumnLabel: string\n  included: string\n  notIncluded: string\n}\n\nexport const DEFAULT_COMPARISON_TABLE_LABELS: ComparisonTableLabels = {\n  featureColumnLabel: \"Feature\",\n  included: \"Included\",\n  notIncluded: \"Not included\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ComparisonTableLabels>> = {\n  \"Feature\": \"featureColumnLabel\",\n  \"Included\": \"included\",\n  \"Not included\": \"notIncluded\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ComparisonTableLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ComparisonColumn {\n  id: string\n  label: string\n  sublabel?: string\n  badge?: string\n  /** 是否高亮推荐列 */\n  highlighted?: boolean\n}\n\nexport interface ComparisonRow {\n  id?: string\n  feature: string\n  hint?: string\n  values: Record<string, boolean | ReactNode>\n}\n\nexport interface ComparisonTableProps {\n  title?: ReactNode\n  subtitle?: ReactNode\n  featureColumnLabel?: string\n  columns: readonly ComparisonColumn[]\n  rows: readonly ComparisonRow[]\n  caption?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ComparisonTableLabels>\n}\n\nexport function ComparisonTable({\n  title,\n  subtitle,\n  featureColumnLabel,\n  columns,\n  rows,\n  caption,\n  className,\n labels, }: ComparisonTableProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedFeatureColumnLabel = featureColumnLabel ?? select('功能特性', 'Feature')\n  return (\n    <section data-slot=\"comparison-table\" className={cn('space-y-4', className)}>\n      {title || subtitle ? (\n        <div className=\"space-y-1.5\">\n          {title ? (\n            <h2 className=\"text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl dark:text-white\">\n              {title}\n            </h2>\n          ) : null}\n          {subtitle ? (\n            <p className=\"text-sm text-gray-500 dark:text-gray-400\">{subtitle}</p>\n          ) : null}\n        </div>\n      ) : null}\n\n      <div className=\"overflow-x-auto rounded-[var(--growth-radius-card,0.875rem)] border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-gray-900\">\n        <table className=\"w-full min-w-[540px] border-collapse text-left text-sm\">\n          {caption ? <caption className=\"sr-only\">{caption}</caption> : null}\n          <thead>\n            <tr className=\"border-b border-gray-200 bg-gray-50/80 dark:border-gray-800 dark:bg-gray-950/50\">\n              <th\n                scope=\"col\"\n                className=\"px-5 py-3.5 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400\"\n              >\n                {resolvedFeatureColumnLabel}\n              </th>\n              {columns.map((col) => (\n                <th\n                  key={col.id}\n                  scope=\"col\"\n                  data-highlighted={col.highlighted ? 'true' : undefined}\n                  className={cn(\n                    'px-5 py-3.5 text-center align-bottom',\n                    col.highlighted && 'bg-brand-50/75 dark:bg-brand-500/12',\n                  )}\n                >\n                  <div className=\"inline-flex flex-col items-center gap-1\">\n                    {col.badge ? (\n                      <Badge size=\"xs\" color=\"primary\" variant=\"solid\">\n                        {col.badge}\n                      </Badge>\n                    ) : null}\n                    <span className=\"text-sm font-semibold text-gray-900 dark:text-white\">\n                      {col.label}\n                    </span>\n                    {col.sublabel ? (\n                      <span className=\"text-xs font-normal text-gray-500 dark:text-gray-400\">\n                        {col.sublabel}\n                      </span>\n                    ) : null}\n                  </div>\n                </th>\n              ))}\n            </tr>\n          </thead>\n\n          <tbody className=\"divide-y divide-gray-100 dark:divide-gray-800/80\">\n            {rows.map((row, idx) => (\n              <tr\n                key={row.id ?? `${row.feature}-${idx}`}\n                className=\"transition-colors hover:bg-gray-50/60 dark:hover:bg-white/[0.02]\"\n              >\n                <th scope=\"row\" className=\"px-5 py-3.5 font-medium text-gray-900 dark:text-gray-100\">\n                  <div>{row.feature}</div>\n                  {row.hint ? (\n                    <div className=\"mt-0.5 text-xs font-normal text-gray-500 dark:text-gray-400\">\n                      {row.hint}\n                    </div>\n                  ) : null}\n                </th>\n                {columns.map((col) => {\n                  const val = row.values[col.id]\n                  return (\n                    <td\n                      key={`${row.feature}-${col.id}`}\n                      data-highlighted={col.highlighted ? 'true' : undefined}\n                      className={cn(\n                        'px-5 py-3.5 text-center text-sm text-gray-700 dark:text-gray-300',\n                        col.highlighted && 'bg-brand-50/45 font-medium dark:bg-brand-500/8',\n                      )}\n                    >\n                      {typeof val === 'boolean' ? (\n                        val ? (\n                          <span className=\"inline-flex items-center justify-center text-success-600 dark:text-success-400\">\n                            <Check className=\"size-4\" aria-hidden=\"true\" />\n                            <span className=\"sr-only\">{select('支持', 'Included')}</span>\n                          </span>\n                        ) : (\n                          <span className=\"inline-flex items-center justify-center text-gray-300 dark:text-gray-600\">\n                            <Minus className=\"size-4\" aria-hidden=\"true\" />\n                            <span className=\"sr-only\">{select('不支持', 'Not included')}</span>\n                          </span>\n                        )\n                      ) : (\n                        val ?? '—'\n                      )}\n                    </td>\n                  )\n                })}\n              </tr>\n            ))}\n          </tbody>\n        </table>\n      </div>\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "comparison-table",
+    "legacySlug": "vela-comparison-table",
+    "aliases": [
+      "vela-comparison-table"
+    ],
+    "version": "2.0.2",
+    "sha256": "2566c63d266a11fd",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/sections/comparison-table.tsx",
+    "importPath": "@/components/vela/growth/comparison-table",
+    "exports": [
+      "ComparisonColumn",
+      "ComparisonRow",
+      "ComparisonTable",
+      "ComparisonTableLabels",
+      "ComparisonTableProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ComparisonTableLabels"
+  }
+}

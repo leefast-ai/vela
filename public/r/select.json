@@ -1,0 +1,127 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Select",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/select.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/select",
+  "dependencies": [
+    "@radix-ui/react-select",
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/drawn-check.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-raised": "var(--v-raised)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-raised": "oklch(1.000 0.000 0)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-raised": "oklch(0.258 0.012 265)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/select.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/select.tsx",
+      "content": "// @vela-source: select @2.0.2 sha256:dd234e50fd50b398\n'use client';\n\nimport * as React from \"react\";\nimport * as SelectPrimitive from \"@radix-ui/react-select\";\nimport { ChevronDown, ChevronUp, X } from \"lucide-react\";\nimport { cn } from '@/lib/vela/utils'\n\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { DrawnCheck } from '@/lib/vela/drawn-check'\n\nexport interface SelectLabels {\n  placeholder: string\n  clearLabel: string\n}\n\nexport const DEFAULT_SELECT_LABELS: SelectLabels = {\n  placeholder: \"Select\",\n  clearLabel: \"Clear selection\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof SelectLabels>> = {\n  \"Select\": \"placeholder\",\n  \"Clear selection\": \"clearLabel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<SelectLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nconst EMPTY_SENTINEL = \"__VELA_EMPTY__\";\n\nfunction hasEmptySelectItem(children: React.ReactNode): boolean {\n  let found = false;\n  React.Children.forEach(children, (child) => {\n    if (found || !React.isValidElement(child)) return;\n    const props = child.props as { value?: unknown; children?: React.ReactNode };\n    if (\n      props.value === \"\" &&\n      (child.type === SelectItem ||\n        (typeof child.type === \"object\" &&\n          child.type !== null &&\n          \"displayName\" in child.type &&\n          (child.type as { displayName?: string }).displayName === SelectItem.displayName))\n    ) {\n      found = true;\n      return;\n    }\n    if (props.children) {\n      if (hasEmptySelectItem(props.children)) {\n        found = true;\n      }\n    }\n  });\n  return found;\n}\n\nexport type SelectProps = React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>;\n\nfunction Select({\n  value,\n  defaultValue,\n  onValueChange,\n  children,\n  ...props\n}: SelectProps) {\n  const supportsEmpty = React.useMemo(() => hasEmptySelectItem(children), [children]);\n\n  const mappedValue =\n    value === \"\" && supportsEmpty ? EMPTY_SENTINEL : value;\n  const mappedDefaultValue =\n    defaultValue === \"\" && supportsEmpty ? EMPTY_SENTINEL : defaultValue;\n\n  const handleValueChange = React.useCallback(\n    (next: string) => {\n      onValueChange?.(next === EMPTY_SENTINEL ? \"\" : next);\n    },\n    [onValueChange],\n  );\n\n  return (\n    <SelectPrimitive.Root\n      {...props}\n      value={mappedValue}\n      defaultValue={mappedDefaultValue}\n      onValueChange={onValueChange ? handleValueChange : undefined}\n    >\n      {children}\n    </SelectPrimitive.Root>\n  );\n}\nSelect.displayName = \"Select\";\n\nconst SelectGroup = SelectPrimitive.Group;\nconst SelectValue = SelectPrimitive.Value;\n\nexport type SelectTriggerProps = React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {\n  /** 紧凑模式：用于横向筛选条中，避免 w-full 撑破整行 */\n  compact?: boolean;\n};\n\nconst SelectTrigger = React.forwardRef<\n  React.ElementRef<typeof SelectPrimitive.Trigger>,\n  SelectTriggerProps\n>(({ className, compact = false, children, ...props }, ref) => {\n  const reducedMotion = useReducedMotionSafe();\n  return (\n    <SelectPrimitive.Trigger\n      ref={ref}\n      data-slot=\"select-trigger\"\n      data-compact={compact ? \"true\" : undefined}\n      data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n      className={cn(\n        \"flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-v-border-strong bg-v-surface text-v-fg shadow-v-btn-secondary backdrop-blur-[var(--v-glass-blur,0px)] transition-colors placeholder:text-v-fg-subtle focus:outline-hidden focus:border-v-accent focus:ring-2 focus:ring-v-accent-ring disabled:cursor-not-allowed disabled:bg-v-muted disabled:opacity-45 [&>span]:line-clamp-1\",\n        compact\n          ? \"h-9 w-auto min-w-28 max-w-full shrink-0 px-3 py-1.5 text-xs\"\n          : \"h-11 w-full px-4 py-2.5 text-sm\",\n        className,\n      )}\n      {...props}\n    >\n      {children}\n      <SelectPrimitive.Icon asChild>\n        <ChevronDown className=\"size-4 shrink-0 text-v-fg-subtle\" />\n      </SelectPrimitive.Icon>\n    </SelectPrimitive.Trigger>\n  );\n});\nSelectTrigger.displayName = SelectPrimitive.Trigger.displayName;\n\nconst SelectScrollUpButton = React.forwardRef<\n  React.ElementRef<typeof SelectPrimitive.ScrollUpButton>,\n  React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollUpButton>\n>(({ className, ...props }, ref) => (\n  <SelectPrimitive.ScrollUpButton\n    ref={ref}\n    className={cn(\"flex cursor-default items-center justify-center py-1\", className)}\n    {...props}\n  >\n    <ChevronUp className=\"size-4\" />\n  </SelectPrimitive.ScrollUpButton>\n));\nSelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;\n\nconst SelectScrollDownButton = React.forwardRef<\n  React.ElementRef<typeof SelectPrimitive.ScrollDownButton>,\n  React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollDownButton>\n>(({ className, ...props }, ref) => (\n  <SelectPrimitive.ScrollDownButton\n    ref={ref}\n    className={cn(\"flex cursor-default items-center justify-center py-1\", className)}\n    {...props}\n  >\n    <ChevronDown className=\"size-4\" />\n  </SelectPrimitive.ScrollDownButton>\n));\nSelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayName;\n\nconst SelectContent = React.forwardRef<\n  React.ElementRef<typeof SelectPrimitive.Content>,\n  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>\n>(({ className, children, position = \"popper\", ...props }, ref) => {\n  const reducedMotion = useReducedMotionSafe();\n  return (\n    <SelectPrimitive.Portal>\n      <SelectPrimitive.Content\n        ref={ref}\n        data-slot=\"select-content\"\n        data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n        className={cn(\n          \"relative z-[100020] max-h-96 min-w-[8rem] overflow-hidden rounded-xl border border-v-border-card bg-v-raised text-v-fg shadow-v-overlay backdrop-blur-[var(--v-glass-blur,0px)] data-[state=closed]:pointer-events-none\",\n          !reducedMotion &&\n            \"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2\",\n          position === \"popper\" &&\n            \"data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1\",\n          className,\n        )}\n        position={position}\n        {...props}\n      >\n        <SelectScrollUpButton />\n        <SelectPrimitive.Viewport\n          className={cn(\n            \"p-1\",\n            position === \"popper\" &&\n              \"h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]\",\n          )}\n        >\n          {children}\n        </SelectPrimitive.Viewport>\n        <SelectScrollDownButton />\n      </SelectPrimitive.Content>\n    </SelectPrimitive.Portal>\n  );\n});\nSelectContent.displayName = SelectPrimitive.Content.displayName;\n\nconst SelectLabel = React.forwardRef<\n  React.ElementRef<typeof SelectPrimitive.Label>,\n  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>\n>(({ className, ...props }, ref) => (\n  <SelectPrimitive.Label\n    ref={ref}\n    className={cn(\"px-4 py-2 text-xs font-medium text-v-fg-subtle\", className)}\n    {...props}\n  />\n));\nSelectLabel.displayName = SelectPrimitive.Label.displayName;\n\nconst SelectItem = React.forwardRef<\n  React.ElementRef<typeof SelectPrimitive.Item>,\n  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>\n>(({ className, children, value, ...props }, ref) => (\n  <SelectPrimitive.Item\n    ref={ref}\n    value={value === \"\" ? EMPTY_SENTINEL : value}\n    className={cn(\n      \"relative flex w-full cursor-pointer select-none items-center rounded-lg px-4 py-2 pr-9 text-sm text-v-fg outline-hidden transition-colors focus:bg-v-hover-tint data-[disabled]:pointer-events-none data-[disabled]:opacity-50\",\n      className,\n    )}\n    {...props}\n  >\n    <span className=\"absolute right-3 flex size-3.5 items-center justify-center text-v-accent-text\">\n      <SelectPrimitive.ItemIndicator>\n        <DrawnCheck size={14} strokeWidth={2.4} />\n      </SelectPrimitive.ItemIndicator>\n    </span>\n    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>\n  </SelectPrimitive.Item>\n));\nSelectItem.displayName = SelectPrimitive.Item.displayName;\n\nconst SelectSeparator = React.forwardRef<\n  React.ElementRef<typeof SelectPrimitive.Separator>,\n  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>\n>(({ className, ...props }, ref) => (\n  <SelectPrimitive.Separator\n    ref={ref}\n    className={cn(\"-mx-1 my-1 h-px bg-v-border-hairline\", className)}\n    {...props}\n  />\n));\nSelectSeparator.displayName = SelectPrimitive.Separator.displayName;\n\nexport interface SimpleSelectOption {\n  value: string;\n  label: React.ReactNode;\n  disabled?: boolean;\n}\n\nexport interface SimpleSelectProps extends React.AriaAttributes {\n  options: readonly SimpleSelectOption[];\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  placeholder?: string;\n  allowClear?: boolean;\n  clearLabel?: string;\n  disabled?: boolean;\n  name?: string;\n  required?: boolean;\n  id?: string;\n  size?: \"sm\" | \"md\";\n  /** 紧凑模式：用于横向筛选条，避免 w-full 撑破整行 */\n  compact?: boolean;\n  className?: string;\n  triggerClassName?: string;\n  contentClassName?: string;\n  \"data-testid\"?: string;\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<SelectLabels>\n}\n\nconst SimpleSelect = React.forwardRef<\n  React.ElementRef<typeof SelectPrimitive.Trigger>,\n  SimpleSelectProps\n>(\n  (\n    {\n      options,\n      value: controlledValue,\n      defaultValue,\n      onValueChange,\n      placeholder,\n      allowClear = false,\n      clearLabel,\n      disabled = false,\n      name,\n      required,\n      id,\n      size = \"md\",\n      compact = false,\n      className,\n      triggerClassName,\n      contentClassName,\n      \"data-testid\": dataTestId,\n      labels, ...aria\n    },\n    ref,\n  ) => {\n    const { select } = _useStandaloneLocale(labels);\n    const resolvedPlaceholder = placeholder ?? select(\"请选择\", \"Select\");\n    const resolvedClearLabel = clearLabel ?? select(\"清空选择\", \"Clear selection\");\n    const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue ?? \"\");\n    const isControlled = controlledValue !== undefined;\n    const currentValue = isControlled ? controlledValue : uncontrolledValue;\n\n    const handleChange = React.useCallback(\n      (next: string) => {\n        if (!isControlled) {\n          setUncontrolledValue(next);\n        }\n        onValueChange?.(next);\n      },\n      [isControlled, onValueChange],\n    );\n\n    const canClear = allowClear && !disabled && currentValue !== \"\";\n\n    return (\n      <div\n        data-slot=\"simple-select\"\n        className={cn(\n          \"relative inline-flex items-center\",\n          compact ? \"w-auto shrink-0\" : \"w-full\",\n          className,\n        )}\n      >\n        <Select\n          value={currentValue}\n          onValueChange={handleChange}\n          disabled={disabled}\n          name={name}\n          required={required}\n        >\n          <SelectTrigger\n            ref={ref}\n            id={id}\n            compact={compact}\n            data-testid={dataTestId}\n            className={cn(\n              !compact && size === \"sm\" && \"h-9 px-3 py-1.5 text-xs\",\n              canClear && \"pr-9\",\n              triggerClassName,\n            )}\n            {...aria}\n          >\n            <SelectValue placeholder={resolvedPlaceholder} />\n          </SelectTrigger>\n          <SelectContent className={contentClassName}>\n            {options.map((option) => (\n              <SelectItem\n                key={option.value === \"\" ? EMPTY_SENTINEL : option.value}\n                value={option.value}\n                disabled={option.disabled}\n              >\n                {option.label}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n        {canClear ? (\n          <button\n            type=\"button\"\n            aria-label={resolvedClearLabel}\n            onPointerDown={(e) => {\n              e.preventDefault();\n              e.stopPropagation();\n            }}\n            onClick={(e) => {\n              e.preventDefault();\n              e.stopPropagation();\n              handleChange(\"\");\n            }}\n            className=\"absolute right-8 top-1/2 inline-flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-v-fg-subtle transition-colors hover:bg-v-hover-tint hover:text-v-fg\"\n          >\n            <X className=\"size-3.5\" aria-hidden=\"true\" />\n          </button>\n        ) : null}\n      </div>\n    );\n  },\n);\nSimpleSelect.displayName = \"SimpleSelect\";\n\nexport {\n  Select,\n  SelectGroup,\n  SelectValue,\n  SelectTrigger,\n  SelectContent,\n  SelectLabel,\n  SelectItem,\n  SelectSeparator,\n  SelectScrollUpButton,\n  SelectScrollDownButton,\n  SimpleSelect,\n};\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "select",
+    "legacySlug": "vela-select",
+    "aliases": [
+      "vela-select"
+    ],
+    "version": "2.0.2",
+    "sha256": "dd234e50fd50b398",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/select.tsx",
+    "importPath": "@/components/vela/ui/select",
+    "exports": [
+      "Select",
+      "SelectContent",
+      "SelectGroup",
+      "SelectItem",
+      "SelectLabel",
+      "SelectLabels",
+      "SelectProps",
+      "SelectScrollDownButton",
+      "SelectScrollUpButton",
+      "SelectSeparator",
+      "SelectTrigger",
+      "SelectTriggerProps",
+      "SelectValue",
+      "SimpleSelect",
+      "SimpleSelectOption",
+      "SimpleSelectProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "SelectLabels"
+  }
+}

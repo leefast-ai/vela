@@ -1,0 +1,111 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "Standalone @vela/ui module (ui/src/ui/overlays/dialog.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/dialog",
+  "dependencies": [
+    "@radix-ui/react-dialog",
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-raised": "var(--v-raised)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-raised": "oklch(1.000 0.000 0)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-raised": "oklch(0.258 0.012 265)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/dialog.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/dialog.tsx",
+      "content": "// @vela-source: dialog @2.0.2 sha256:5d7343b1b93f1743\n'use client';\n\nimport * as React from \"react\";\nimport * as DialogPrimitive from \"@radix-ui/react-dialog\";\nimport { X } from \"lucide-react\";\nimport { cn } from '@/lib/vela/utils'\n\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface DialogLabels {\n  close: string\n}\n\nexport const DEFAULT_DIALOG_LABELS: DialogLabels = {\n  close: \"Close\",\n}\nfunction _useStandaloneLocale(labels?: Partial<DialogLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    common: {\n      close: labels?.close ?? \"Close\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\nfunction resolveFallbackLocaleMessages(ctx: ReturnType<typeof _useStandaloneLocale>) {\n  return ctx.messages\n}\n\nconst Dialog = DialogPrimitive.Root;\nconst DialogTrigger = DialogPrimitive.Trigger;\nconst DialogPortal = DialogPrimitive.Portal;\nconst DialogClose = DialogPrimitive.Close;\n\nconst DialogOverlay = React.forwardRef<\n  React.ElementRef<typeof DialogPrimitive.Overlay>,\n  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>\n>(({ className, style, ...props }, ref) => {\n  const reducedMotion = useReducedMotionSafe();\n  return (\n    <DialogPrimitive.Overlay\n      ref={ref}\n      data-slot=\"dialog-overlay\"\n      data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n      style={{ pointerEvents: \"auto\", ...style }}\n      className={cn(\n        \"fixed inset-0 z-[100000] bg-black/35 backdrop-blur-xs data-[state=closed]:pointer-events-none\",\n        !reducedMotion &&\n          \"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0\",\n        className,\n      )}\n      {...props}\n    />\n  );\n});\nDialogOverlay.displayName = DialogPrimitive.Overlay.displayName;\n\nexport interface DialogContentProps\n  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {\n  /** Custom accessible close button label; defaults to the active 15-locale `common.close` message */\n  closeLabel?: string;\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<DialogLabels>\n}\n\nconst DialogContent = React.forwardRef<\n  React.ElementRef<typeof DialogPrimitive.Content>,\n  DialogContentProps\n>(\n  (\n    {\n      className,\n      children,\n      closeLabel,\n      onPointerDownOutside,\n      onInteractOutside,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const localeCtx = _useStandaloneLocale(labels);\n    const reducedMotion = useReducedMotionSafe();\n    const resolvedCloseLabel =\n      closeLabel ?? resolveFallbackLocaleMessages(localeCtx).common.close;\n    const contentNodeRef = React.useRef<HTMLDivElement | null>(null);\n    const closeButtonRef = React.useRef<HTMLButtonElement | null>(null);\n    const outsideBlockedRef = React.useRef(false);\n    const outsideEventRanRef = React.useRef(false);\n\n    const setRefs = React.useCallback(\n      (node: HTMLDivElement | null) => {\n        contentNodeRef.current = node;\n        if (typeof ref === \"function\") {\n          ref(node);\n        } else if (ref) {\n          (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;\n        }\n      },\n      [ref],\n    );\n\n    const hasCustomOutsideGuard = Boolean(onPointerDownOutside || onInteractOutside);\n\n    const handleOverlayClick = React.useCallback(\n      (event: React.MouseEvent<HTMLDivElement>) => {\n        if (event.target !== event.currentTarget) return;\n        const wasBlocked = outsideBlockedRef.current;\n        const ranOutside = outsideEventRanRef.current;\n        outsideBlockedRef.current = false;\n        outsideEventRanRef.current = false;\n        if (wasBlocked) return;\n        if (hasCustomOutsideGuard && !ranOutside) return;\n        queueMicrotask(() => {\n          const node = contentNodeRef.current;\n          if (node && node.getAttribute(\"data-state\") === \"open\") {\n            closeButtonRef.current?.click();\n          }\n        });\n      },\n      [hasCustomOutsideGuard],\n    );\n\n    return (\n      <DialogPortal>\n        <DialogOverlay onClick={handleOverlayClick} />\n        <DialogPrimitive.Content\n          ref={setRefs}\n          data-slot=\"dialog-content\"\n          data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n          onPointerDownOutside={(event) => {\n            outsideBlockedRef.current = false;\n            outsideEventRanRef.current = true;\n            onPointerDownOutside?.(event);\n            if (event.defaultPrevented) {\n              outsideBlockedRef.current = true;\n            }\n          }}\n          onInteractOutside={(event) => {\n            outsideEventRanRef.current = true;\n            onInteractOutside?.(event);\n            if (event.defaultPrevented) {\n              outsideBlockedRef.current = true;\n            }\n          }}\n          className={cn(\n            \"fixed top-1/2 left-1/2 z-[100001] grid max-h-[85dvh] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl border border-v-border-card bg-v-raised p-6 text-v-fg shadow-v-overlay backdrop-blur-[var(--v-glass-blur,0px)] sm:max-w-lg data-[state=closed]:pointer-events-none\",\n            !reducedMotion &&\n              \"duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95\",\n            className,\n          )}\n          {...props}\n        >\n          {children}\n          <DialogPrimitive.Close\n            ref={closeButtonRef}\n            aria-label={resolvedCloseLabel}\n            className=\"absolute top-4 right-4 cursor-pointer rounded-lg p-1 text-v-fg-muted opacity-75 transition-opacity hover:bg-v-hover-tint hover:text-v-fg hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring disabled:pointer-events-none\"\n          >\n            <X className=\"size-4\" />\n            <span className=\"sr-only\">{resolvedCloseLabel}</span>\n          </DialogPrimitive.Close>\n        </DialogPrimitive.Content>\n      </DialogPortal>\n    );\n  },\n);\nDialogContent.displayName = DialogPrimitive.Content.displayName;\n\nfunction DialogHeader({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div className={cn(\"flex flex-col gap-2 text-left\", className)} {...props} />\n  );\n}\n\nfunction DialogFooter({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      className={cn(\"flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction DialogTitle({\n  className,\n  ...props\n}: React.ComponentProps<typeof DialogPrimitive.Title>) {\n  return (\n    <DialogPrimitive.Title\n      className={cn(\"text-base font-semibold leading-6 text-v-fg\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction DialogDescription({\n  className,\n  ...props\n}: React.ComponentProps<typeof DialogPrimitive.Description>) {\n  return (\n    <DialogPrimitive.Description\n      className={cn(\"text-xs leading-5 text-v-fg-muted\", className)}\n      {...props}\n    />\n  );\n}\n\nexport {\n  Dialog,\n  DialogPortal,\n  DialogOverlay,\n  DialogClose,\n  DialogTrigger,\n  DialogContent,\n  DialogHeader,\n  DialogFooter,\n  DialogTitle,\n  DialogDescription,\n};\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "dialog",
+    "legacySlug": "vela-dialog",
+    "aliases": [
+      "vela-dialog"
+    ],
+    "version": "2.0.2",
+    "sha256": "5d7343b1b93f1743",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/overlays/dialog.tsx",
+    "importPath": "@/components/vela/ui/dialog",
+    "exports": [
+      "Dialog",
+      "DialogClose",
+      "DialogContent",
+      "DialogContentProps",
+      "DialogDescription",
+      "DialogFooter",
+      "DialogHeader",
+      "DialogLabels",
+      "DialogOverlay",
+      "DialogPortal",
+      "DialogTitle",
+      "DialogTrigger"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "DialogLabels",
+    "aliasedFrom": "vela-dialog"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-core",
+  "type": "registry:lib",
+  "title": "Motion Core",
+  "description": "Standalone @vela/ui module (ui/src/lib/motion-core.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [
+    "motion"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/lib/vela/motion-core.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/motion-core.ts",
+      "content": "// @vela-source: motion-core @2.0.2 sha256:633bf3c156994277\n'use client';\n\nimport * as React from 'react'\nimport { MotionConfigContext, useReducedMotion, type Transition } from 'motion/react'\n\nexport interface VelaSpringConfig {\n  readonly type: 'spring'\n  readonly stiffness: number\n  readonly damping: number\n  readonly mass: number\n}\n\nexport interface VelaReducedTransitionConfig {\n  readonly type: 'tween'\n  readonly duration: number\n  readonly ease: 'linear'\n}\n\n/**\n * Vela 统一物理弹簧内核预设：\n * - `snappy`: 按钮、芯片、微抬（高刚度快响应）\n * - `smooth`: 浮层、滑块、布局变形（顺滑无过冲）\n * - `gentle`: 抽屉、Dock 展开、卡片容器（柔和舒展）\n * - `bouncy`: 完成勾选、通知徽点（轻盈回弹）\n */\nexport const VELA_SPRING = Object.freeze({\n  snappy: Object.freeze({ type: 'spring', stiffness: 480, damping: 32, mass: 0.9 }),\n  smooth: Object.freeze({ type: 'spring', stiffness: 360, damping: 30, mass: 1 }),\n  gentle: Object.freeze({ type: 'spring', stiffness: 260, damping: 28, mass: 1.05 }),\n  bouncy: Object.freeze({ type: 'spring', stiffness: 420, damping: 22, mass: 0.85 }),\n} as const satisfies Record<string, VelaSpringConfig>)\n\nexport type VelaSpringName = keyof typeof VELA_SPRING\n\n/**\n * 减弱动效模式下的瞬态透明度切换配置（<= 120ms，无位移/缩放/弹跳）。\n */\nexport const VELA_REDUCED_TRANSITION: VelaReducedTransitionConfig = Object.freeze({\n  type: 'tween',\n  duration: 0.1,\n  ease: 'linear',\n})\n\n/**\n * 减弱动效模式下的即时零时长过渡（用于布局指示器与路径绘制）。\n */\nexport const VELA_INSTANT_TRANSITION = Object.freeze({\n  duration: 0,\n} as const)\n\n/**\n * 根据减弱动效状态解析弹簧或降级瞬态过渡配置。\n */\nexport function getVelaTransition(\n  spring: VelaSpringName | VelaSpringConfig | Transition,\n  reducedMotion: boolean,\n): Transition {\n  if (reducedMotion) {\n    return VELA_REDUCED_TRANSITION\n  }\n  if (typeof spring === 'string') {\n    return VELA_SPRING[spring]\n  }\n  return spring\n}\n\nconst REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'\n\nconst emptySubscribe = () => () => {}\n\nfunction subscribeReducedMotionMedia(callback: () => void): () => void {\n  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {\n    return () => {}\n  }\n  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY)\n  if (!mediaQuery) {\n    return () => {}\n  }\n  if (typeof mediaQuery.addEventListener === 'function') {\n    mediaQuery.addEventListener('change', callback)\n    return () => mediaQuery.removeEventListener('change', callback)\n  }\n  if (typeof mediaQuery.addListener === 'function') {\n    mediaQuery.addListener(callback)\n    return () => mediaQuery.removeListener(callback)\n  }\n  return () => {}\n}\n\nfunction getReducedMotionMediaSnapshot(): boolean {\n  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {\n    return false\n  }\n  return Boolean(window.matchMedia(REDUCED_MOTION_QUERY)?.matches)\n}\n\nfunction getClientHydratedSnapshot(): boolean {\n  return true\n}\n\nfunction getServerSnapshot(): boolean {\n  return false\n}\n\n/**\n * SSR & 水合安全的减弱动态效果检测 Hook。\n * 使用 `useSyncExternalStore` 与 `motion/react` 的 `useReducedMotion()` 协同，\n * 确保服务端渲染与客户端首帧水合严格一致（均为 `false`），无水合告警与首帧闪烁。\n */\nexport function useReducedMotionSafe(): boolean {\n  const motionConfig = React.useContext(MotionConfigContext)\n  const motionReduced = useReducedMotion()\n  const hydrated = React.useSyncExternalStore(\n    emptySubscribe,\n    getClientHydratedSnapshot,\n    getServerSnapshot,\n  )\n  const mediaReduced = React.useSyncExternalStore(\n    subscribeReducedMotionMedia,\n    getReducedMotionMediaSnapshot,\n    getServerSnapshot,\n  )\n\n  if (!hydrated) {\n    return false\n  }\n\n  const hasExplicitMotionConfig =\n    Boolean(motionConfig) && Object.prototype.hasOwnProperty.call(motionConfig, 'transition')\n\n  if (motionConfig?.reducedMotion === 'always') {\n    return true\n  }\n  if (hasExplicitMotionConfig && motionConfig?.reducedMotion === 'never') {\n    return false\n  }\n\n  return motionReduced === true || mediaReduced\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "motion-core",
+    "legacySlug": "vela-motion-core",
+    "aliases": [
+      "vela-motion-core"
+    ],
+    "version": "2.0.2",
+    "sha256": "633bf3c156994277",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/lib/motion-core.ts",
+    "importPath": "@/lib/vela/motion-core",
+    "exports": [
+      "VELA_INSTANT_TRANSITION",
+      "VELA_REDUCED_TRANSITION",
+      "VELA_SPRING",
+      "VelaReducedTransitionConfig",
+      "VelaSpringConfig",
+      "VelaSpringName",
+      "getVelaTransition",
+      "useReducedMotionSafe"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-motion-core"
+  }
+}

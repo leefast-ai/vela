@@ -1,0 +1,106 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "compare-bars",
+  "type": "registry:component",
+  "title": "Compare Bars",
+  "description": "Standalone @vela/charts module (charts/src/compare-bars.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/compare-bars",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/compare-bars.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/compare-bars.tsx",
+      "content": "// @vela-source: compare-bars @2.0.2 sha256:e6a2a42b07e7a338\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface CompareBarsItem {\n  label: string\n  current: number\n  previous: number\n}\n\nexport interface CompareBarsLabels {\n  current: string\n  previous: string\n}\n\nconst DEFAULT_COMPARE_LABELS: CompareBarsLabels = {\n  current: 'Current',\n  previous: 'Previous',\n}\n\nexport interface CompareBarsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {\n  /** Data points comparing current vs previous period */\n  data: readonly CompareBarsItem[]\n  /** Optional chart title */\n  title?: React.ReactNode\n  /** Chart plot height in px (default 200) */\n  height?: number\n  /** Custom value formatter */\n  formatValue?: (value: number) => string\n  /** Optional override labels (zero mandatory locale dependency) */\n  labels?: Partial<CompareBarsLabels>\n}\n\nfunction truncateAxisLabel(label: string, maxChars: number): string {\n  if (maxChars <= 0) return ''\n  if (label.length <= maxChars) return label\n  if (maxChars === 1) return '…'\n  return `${label.slice(0, maxChars - 1).trimEnd()}…`\n}\n\n/**\n * CompareBars — zero-ApexCharts pure SVG + Motion period-comparison bar chart\n * using OKLCH `--v-*` tokens and `useReducedMotionSafe()`.\n */\nexport const CompareBars = React.forwardRef<HTMLDivElement, CompareBarsProps>(\n  (\n    {\n      data,\n      title,\n      height = 200,\n      formatValue = (v) => v.toLocaleString('en-US'),\n      labels,\n      className,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const resolvedLabels = { ...DEFAULT_COMPARE_LABELS, ...labels }\n    const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null)\n    const plotWrapperRef = React.useRef<HTMLDivElement | null>(null)\n    const [measuredWidth, setMeasuredWidth] = React.useState(0)\n\n    React.useEffect(() => {\n      const el = plotWrapperRef.current\n      if (!el) return\n      const updateWidth = () => {\n        const next = Math.round(el.getBoundingClientRect().width || el.clientWidth || 0)\n        if (next > 0) {\n          setMeasuredWidth((prev) => (prev === next ? prev : next))\n        }\n      }\n      updateWidth()\n      if (typeof ResizeObserver === 'undefined') return\n      const observer = new ResizeObserver(updateWidth)\n      observer.observe(el)\n      return () => observer.disconnect()\n    }, [])\n\n    const maxVal = React.useMemo(() => {\n      let m = 1\n      for (const item of data) {\n        if (item.current > m) m = item.current\n        if (item.previous > m) m = item.previous\n      }\n      return m\n    }, [data])\n\n    const safeHeight = Math.max(80, Number.isFinite(height) ? height : 200)\n    const fallbackWidth = Math.max(260, data.length * 56)\n    const vbWidth = measuredWidth > 0 ? measuredWidth : fallbackWidth\n    const padTop = 14\n    const padBottom = 26\n    const plotH = Math.max(40, safeHeight - padTop - padBottom)\n    const count = Math.max(1, data.length)\n    const slotW = vbWidth / count\n    const gap = slotW < 24 ? 2 : 4\n    const barW = Math.min(24, Math.max(1.5, Math.min(slotW * 0.28, (slotW - gap - 2) / 2)))\n    const minLabelSlotW = 44\n    const labelStride = Math.max(1, Math.ceil(minLabelSlotW / Math.max(1, slotW)))\n    const maxLabelChars = Math.max(3, Math.min(20, Math.floor((slotW * labelStride - 8) / 6.8)))\n    const activeItem = hoveredIdx !== null ? data[hoveredIdx] : null\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"compare-bars\"\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn(\n          'rounded-2xl border border-v-border-card bg-v-surface p-4 text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          className,\n        )}\n        {...props}\n      >\n        <div className=\"mb-3 flex flex-wrap items-center justify-between gap-2 text-xs\">\n          {title ? <h3 className=\"font-semibold text-v-fg\">{title}</h3> : <span />}\n          <div className=\"flex items-center gap-3 text-[11px] text-v-fg-muted\">\n            <span className=\"inline-flex items-center gap-1.5\">\n              <span className=\"size-2 rounded-xs bg-v-accent\" aria-hidden=\"true\" />\n              <span>{resolvedLabels.current}</span>\n            </span>\n            <span className=\"inline-flex items-center gap-1.5\">\n              <span className=\"size-2 rounded-xs bg-v-track\" aria-hidden=\"true\" />\n              <span>{resolvedLabels.previous}</span>\n            </span>\n          </div>\n        </div>\n\n        <div\n          ref={plotWrapperRef}\n          className=\"relative w-full min-w-0\"\n          onMouseLeave={() => setHoveredIdx(null)}\n        >\n          <svg\n            role=\"img\"\n            data-slot=\"compare-bars-svg\"\n            data-height={safeHeight}\n            aria-label={typeof title === 'string' ? title : 'Comparison bar chart'}\n            width=\"100%\"\n            height={safeHeight}\n            viewBox={`0 0 ${vbWidth} ${safeHeight}`}\n            preserveAspectRatio=\"xMidYMid meet\"\n            style={{ height: safeHeight }}\n            className=\"block w-full overflow-hidden\"\n          >\n            {/* Subtle horizontal gridlines */}\n            {[0, 0.5, 1].map((ratio) => {\n              const y = padTop + plotH * (1 - ratio)\n              return (\n                <line\n                  key={ratio}\n                  x1={0}\n                  x2={vbWidth}\n                  y1={y}\n                  y2={y}\n                  stroke=\"var(--v-border-hairline)\"\n                  strokeDasharray={ratio === 0 ? undefined : '3 3'}\n                />\n              )\n            })}\n\n            {data.map((item, idx) => {\n              const groupX = idx * slotW\n              const totalPairW = barW * 2 + gap\n              const startX = groupX + (slotW - totalPairW) / 2\n\n              const prevH = Math.max(2, (Math.max(0, item.previous) / maxVal) * plotH)\n              const curH = Math.max(2, (Math.max(0, item.current) / maxVal) * plotH)\n              const baseLineY = padTop + plotH\n              const isDimmed = hoveredIdx !== null && hoveredIdx !== idx\n              const showLabel = idx % labelStride === 0\n              const displayLabel = truncateAxisLabel(item.label, maxLabelChars)\n\n              return (\n                <g\n                  key={`${item.label}-${idx}`}\n                  className=\"cursor-pointer\"\n                  onMouseEnter={() => setHoveredIdx(idx)}\n                  onFocus={() => setHoveredIdx(idx)}\n                  onBlur={() => setHoveredIdx(null)}\n                  tabIndex={0}\n                  aria-label={`${item.label}: ${resolvedLabels.current} ${formatValue(item.current)}, ${resolvedLabels.previous} ${formatValue(item.previous)}`}\n                >\n                  <title>{item.label}</title>\n                  <rect\n                    x={groupX}\n                    y={padTop}\n                    width={slotW}\n                    height={plotH}\n                    fill=\"transparent\"\n                  />\n                  {/* Previous period bar */}\n                  <motion.rect\n                    x={startX}\n                    y={baseLineY - prevH}\n                    width={barW}\n                    height={prevH}\n                    rx={4}\n                    fill=\"var(--v-track)\"\n                    fillOpacity={isDimmed ? 0.35 : 0.95}\n                    initial={reducedMotion ? false : { scaleY: 0 }}\n                    animate={{ scaleY: 1 }}\n                    transition={\n                      reducedMotion\n                        ? VELA_REDUCED_TRANSITION\n                        : { ...VELA_SPRING.smooth, delay: Math.min(idx * 0.035, 0.25) }\n                    }\n                    style={{ transformOrigin: `${startX + barW / 2}px ${baseLineY}px` }}\n                  />\n                  {/* Current period bar */}\n                  <motion.rect\n                    x={startX + barW + gap}\n                    y={baseLineY - curH}\n                    width={barW}\n                    height={curH}\n                    rx={4}\n                    fill=\"var(--v-accent)\"\n                    fillOpacity={isDimmed ? 0.35 : 1}\n                    initial={reducedMotion ? false : { scaleY: 0 }}\n                    animate={{ scaleY: 1 }}\n                    transition={\n                      reducedMotion\n                        ? VELA_REDUCED_TRANSITION\n                        : { ...VELA_SPRING.smooth, delay: Math.min(idx * 0.035 + 0.04, 0.3) }\n                    }\n                    style={{ transformOrigin: `${startX + barW + gap + barW / 2}px ${baseLineY}px` }}\n                  />\n                  {showLabel ? (\n                    <text\n                      data-slot=\"compare-bars-xlabel\"\n                      x={groupX + slotW / 2}\n                      y={safeHeight - 7}\n                      textAnchor=\"middle\"\n                      className=\"fill-v-fg-subtle text-[11px]\"\n                    >\n                      {displayLabel}\n                    </text>\n                  ) : null}\n                </g>\n              )\n            })}\n          </svg>\n\n          {activeItem ? (\n            <div\n              role=\"status\"\n              data-slot=\"compare-bars-readout\"\n              className=\"mt-2 flex items-center justify-between rounded-lg bg-v-subtle px-3 py-1.5 text-xs tabular-nums\"\n            >\n              <span className=\"font-semibold text-v-fg\">{activeItem.label}</span>\n              <span className=\"flex items-center gap-3 font-mono\">\n                <span className=\"text-v-accent-text\">\n                  {resolvedLabels.current}: {formatValue(activeItem.current)}\n                </span>\n                <span className=\"text-v-fg-muted\">\n                  {resolvedLabels.previous}: {formatValue(activeItem.previous)}\n                </span>\n              </span>\n            </div>\n          ) : null}\n        </div>\n      </div>\n    )\n  },\n)\nCompareBars.displayName = 'CompareBars'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "compare-bars",
+    "legacySlug": "vela-compare-bars",
+    "aliases": [
+      "vela-compare-bars"
+    ],
+    "version": "2.0.2",
+    "sha256": "e6a2a42b07e7a338",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/compare-bars.tsx",
+    "importPath": "@/components/vela/charts/compare-bars",
+    "exports": [
+      "CompareBars",
+      "CompareBarsItem",
+      "CompareBarsLabels",
+      "CompareBarsProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-compare-bars"
+  }
+}

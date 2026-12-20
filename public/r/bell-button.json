@@ -1,0 +1,79 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bell-button",
+  "type": "registry:ui",
+  "title": "Bell Button",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/bell-button.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/bell-button",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff",
+      "color-error-500": "#f04438"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-hover-tint": "color-mix(in srgb, var(--vela-fg) 4%, var(--vela-surface))",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-hover-tint": "color-mix(in srgb, var(--vela-fg) 6%, var(--vela-surface))",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/bell-button.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/bell-button.tsx",
+      "content": "// @vela-source: bell-button @2.0.2 sha256:1c9d1c5c398bd3fa\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { Bell } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nfunction _useStandaloneLocale() {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface BellButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {\n  /** 未读通知数量（默认 3） */\n  count?: number\n  /** 徽章最大显示数值（默认 99） */\n  maxCount?: number\n  /** 显示静默红点而非数字 */\n  dot?: boolean\n  /** 画廊悬停微剧本演示：触发铃铛阻尼摇摆与新消息递增预览 */\n  playing?: boolean\n}\n\nexport const BellButton = React.forwardRef<HTMLButtonElement, BellButtonProps>(\n  (\n    {\n      count = 3,\n      maxCount = 99,\n      dot = false,\n      playing = false,\n      className,\n      onClick,\n      'aria-label': ariaLabel,\n      ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn } = _useStandaloneLocale()\n    const reducedMotion = useReducedMotionSafe()\n    const [ringEpoch, setRingEpoch] = React.useState(0)\n    const [demoBonus, setDemoBonus] = React.useState(0)\n    const prevCountRef = React.useRef(count)\n\n    React.useEffect(() => {\n      if (count > prevCountRef.current) {\n        setRingEpoch((n) => n + 1)\n      }\n      prevCountRef.current = count\n    }, [count])\n\n    React.useEffect(() => {\n      if (!playing) {\n        setDemoBonus(0)\n        return\n      }\n      setRingEpoch((n) => n + 1)\n      setDemoBonus(1)\n      const timer = window.setInterval(() => {\n        setRingEpoch((n) => n + 1)\n        setDemoBonus((b) => (b >= 3 ? 1 : b + 1))\n      }, 1500)\n      return () => {\n        window.clearInterval(timer)\n        setDemoBonus(0)\n      }\n    }, [playing])\n\n    const displayCount = Math.max(0, count + demoBonus)\n    const formattedCount = displayCount > maxCount ? `${maxCount}+` : displayCount\n\n    const resolvedAriaLabel =\n      ariaLabel ??\n      (isEn\n        ? `Notifications (${displayCount} unread)`\n        : `消息通知（${displayCount} 条未读）`)\n\n    const handleClick: React.MouseEventHandler<HTMLButtonElement> = (event) => {\n      setRingEpoch((n) => n + 1)\n      onClick?.(event)\n    }\n\n    return (\n      <button\n        ref={ref}\n        type={props.type ?? 'button'}\n        aria-label={resolvedAriaLabel}\n        data-slot=\"bell-button\"\n        data-locale={locale}\n        data-count={displayCount}\n        data-playing={playing ? 'true' : 'false'}\n        onClick={handleClick}\n        className={cn(\n          'relative inline-flex size-10 items-center justify-center rounded-xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] text-[var(--vela-fg,#18181b)] shadow-[var(--vela-shadow-card)] transition-colors hover:bg-[var(--vela-hover-tint,#f4f4f5)] focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/30 dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)]',\n          className,\n        )}\n        {...props}\n      >\n        <motion.span\n          key={ringEpoch}\n          data-slot=\"bell-icon\"\n          style={{ transformOrigin: '50% 18%' }}\n          animate={\n            reducedMotion || ringEpoch === 0\n              ? undefined\n              : { rotate: [0, -18, 16, -12, 8, -4, 0] }\n          }\n          transition={\n            reducedMotion\n              ? { duration: 0 }\n              : { duration: 0.68, ease: [0.22, 1, 0.36, 1] }\n          }\n          className=\"inline-flex items-center justify-center\"\n        >\n          <Bell className=\"size-4.5\" />\n        </motion.span>\n\n        <AnimatePresence>\n          {displayCount > 0 ? (\n            <motion.span\n              data-slot=\"bell-badge\"\n              initial={reducedMotion ? false : { scale: 0.5, opacity: 0 }}\n              animate={{ scale: 1, opacity: 1 }}\n              exit={reducedMotion ? undefined : { scale: 0.5, opacity: 0 }}\n              transition={reducedMotion ? { duration: 0 } : VELA_SPRING.bouncy}\n              className={cn(\n                'pointer-events-none absolute -right-1 -top-1 flex items-center justify-center rounded-full bg-error-500 font-semibold text-white ring-2 ring-[var(--vela-surface,#ffffff)] dark:ring-[var(--vela-surface,#222222)]',\n                dot ? 'size-2.5' : 'min-w-[18px] px-1 text-[10px] leading-[18px]',\n              )}\n            >\n              {dot ? null : <RollingNumber value={formattedCount} />}\n            </motion.span>\n          ) : null}\n        </AnimatePresence>\n      </button>\n    )\n  },\n)\n\nBellButton.displayName = 'BellButton'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "bell-button",
+    "legacySlug": "vela-bell-button",
+    "aliases": [
+      "vela-bell-button"
+    ],
+    "version": "2.0.2",
+    "sha256": "1c9d1c5c398bd3fa",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/bell-button.tsx",
+    "importPath": "@/components/vela/ui/bell-button",
+    "exports": [
+      "BellButton",
+      "BellButtonProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "query-shell",
+  "type": "registry:ui",
+  "title": "Query Shell",
+  "description": "Standalone @vela/ui module (ui/src/ui/feedback/query-shell.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/query-shell",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/content-state.json",
+    "https://vela.leefast.com/r/skeleton.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/ui/query-shell.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/query-shell.tsx",
+      "content": "// @vela-source: query-shell @2.0.2 sha256:f053b29bdf82dd1b\n'use client';\n\nimport type { ReactNode } from 'react'\n\nimport { Button } from '@/components/vela/ui/button'\nimport { ContentState } from '@/components/vela/ui/content-state'\nimport { TableSkeleton } from '@/components/vela/ui/skeleton'\n\nexport interface QueryShellLabels {\n  emptyTitle: string\n  failedToLoad: string\n  retry: string\n}\n\nexport const DEFAULT_QUERY_SHELL_LABELS: QueryShellLabels = {\n  emptyTitle: \"No data\",\n  failedToLoad: \"Failed to load\",\n  retry: \"Retry\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof QueryShellLabels>> = {\n  \"No data\": \"emptyTitle\",\n  \"Failed to load\": \"failedToLoad\",\n  \"Retry\": \"retry\",\n}\nfunction _useStandaloneLocale(labels?: Partial<QueryShellLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type QueryStatus = 'loading' | 'success' | 'empty' | 'error' | 'partial'\n\nexport function QueryShell({\n  status,\n  children,\n  emptyTitle,\n  emptyDescription,\n  emptyAction,\n  emptyIcon,\n  partialBanner,\n  onRetry,\n  errorMessage,\n  /** 为 true 时由 children 自行渲染空态（保留页内工具栏/卡片壳层） */\n  delegateEmptyToChildren = false,\n}: {\n  status: QueryStatus\n  children: ReactNode\n  emptyTitle?: string\n  emptyDescription?: string\n  emptyAction?: ReactNode\n  emptyIcon?: ReactNode\n  partialBanner?: ReactNode\n  onRetry?: () => void\n  errorMessage?: string\n  delegateEmptyToChildren?: boolean\n}) {\n  const { select } = _useStandaloneLocale()\n  const resolvedEmptyTitle = emptyTitle ?? select('暂无数据', 'No data')\n\n  if (status === 'loading') {\n    return (\n      <div className=\"min-h-0 flex-1 overflow-hidden\">\n        <TableSkeleton rows={5} variant=\"embedded\" />\n      </div>\n    )\n  }\n  if (status === 'empty') {\n    if (delegateEmptyToChildren && children) {\n      return <div className=\"flex min-h-0 flex-1 flex-col\">{children}</div>\n    }\n    return (\n      <div className=\"flex min-h-[14rem] flex-1 items-center justify-center px-4 py-10\">\n        <ContentState\n          variant=\"empty\"\n          title={resolvedEmptyTitle}\n          description={emptyDescription}\n          action={emptyAction}\n          icon={emptyIcon}\n        />\n      </div>\n    )\n  }\n  if (status === 'error') {\n    return (\n      <div className=\"flex min-h-[14rem] flex-1 items-center justify-center px-4 py-10\">\n        <ContentState\n          variant=\"error\"\n          title={select('加载失败', 'Failed to load')}\n          description={errorMessage}\n          action={\n            onRetry ? (\n              <Button type=\"button\" variant=\"primary\" onClick={onRetry}>\n                {select('重试', 'Retry')}\n              </Button>\n            ) : undefined\n          }\n        />\n      </div>\n    )\n  }\n  return (\n    <>\n      {status === 'partial' && partialBanner}\n      {children}\n    </>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "query-shell",
+    "legacySlug": "vela-query-shell",
+    "aliases": [
+      "vela-query-shell"
+    ],
+    "version": "2.0.2",
+    "sha256": "f053b29bdf82dd1b",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/feedback/query-shell.tsx",
+    "importPath": "@/components/vela/ui/query-shell",
+    "exports": [
+      "QueryShell",
+      "QueryShellLabels",
+      "QueryStatus"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "QueryShellLabels"
+  }
+}

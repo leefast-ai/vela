@@ -1,0 +1,71 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bulk-action-bar",
+  "type": "registry:ui",
+  "title": "Bulk Action Bar",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/bulk-action-bar.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/bulk-action-bar",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-200": "#c2d6ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "shadow-theme-md": "0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06)",
+      "shadow-theme-xl": "0px 20px 24px -4px rgba(16, 24, 40, 0.08), 0px 8px 8px -4px rgba(16, 24, 40, 0.03)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/bulk-action-bar.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/bulk-action-bar.tsx",
+      "content": "// @vela-source: bulk-action-bar @2.0.2 sha256:cd305b6b480ba524\n'use client';\n\nimport type { ReactNode } from 'react'\nimport { X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\n\nexport interface BulkActionBarLabels {\n  clearLabel: string\n  bulkActions: string\n}\n\nexport const DEFAULT_BULK_ACTION_BAR_LABELS: BulkActionBarLabels = {\n  clearLabel: \"Clear selection\",\n  bulkActions: \"Bulk actions\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof BulkActionBarLabels>> = {\n  \"Clear selection\": \"clearLabel\",\n  \"Bulk actions\": \"bulkActions\",\n}\nfunction _useStandaloneLocale(labels?: Partial<BulkActionBarLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface BulkActionItem {\n  id?: string\n  label: ReactNode\n  icon?: ReactNode\n  onClick: () => void\n  variant?: 'primary' | 'outline' | 'ghost' | 'danger' | 'danger-outline' | 'danger-subtle'\n  disabled?: boolean\n  loading?: boolean\n}\n\nexport interface BulkActionBarProps {\n  selectedCount: number\n  onClear: () => void\n  clearLabel?: string\n  summary?: ReactNode\n  actions?: readonly BulkActionItem[]\n  children?: ReactNode\n  position?: 'inline' | 'sticky' | 'floating'\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<BulkActionBarLabels>\n}\n\nexport function BulkActionBar({\n  selectedCount,\n  onClear,\n  clearLabel,\n  summary,\n  actions = [],\n  children,\n  position = 'inline',\n  className,\n labels, }: BulkActionBarProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedClearLabel = clearLabel ?? select('清空选择', 'Clear selection')\n  if (selectedCount <= 0) return null\n\n  return (\n    <div\n      role=\"region\"\n      aria-label={select('批量操作栏', 'Bulk actions')}\n      aria-live=\"polite\"\n      data-slot=\"bulk-action-bar\"\n      data-position={position}\n      className={cn(\n        'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200/80 bg-brand-50/90 px-4 py-2.5 text-sm backdrop-blur-xs dark:border-brand-500/30 dark:bg-gray-900/95',\n        position === 'sticky' && 'sticky bottom-4 z-30 shadow-theme-md',\n        position === 'floating' &&\n          'fixed bottom-6 left-1/2 z-40 w-[min(46rem,calc(100vw-2rem))] -translate-x-1/2 shadow-theme-xl',\n        className,\n      )}\n    >\n      <div className=\"flex flex-wrap items-center gap-2.5\">\n        <Badge variant=\"light\" color=\"primary\" size=\"sm\" className=\"tabular-nums\">\n          {summary ?? select(`已选择 ${selectedCount} 项`, `${selectedCount} selected`)}\n        </Badge>\n        <button\n          type=\"button\"\n          onClick={onClear}\n          className=\"inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-gray-600 transition-colors hover:bg-white/70 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100\"\n        >\n          <X className=\"size-3.5\" aria-hidden=\"true\" />\n          <span>{resolvedClearLabel}</span>\n        </button>\n      </div>\n\n      <div className=\"flex flex-wrap items-center gap-2\">\n        {actions.map((action, index) => (\n          <Button\n            key={action.id ?? index}\n            type=\"button\"\n            size=\"xs\"\n            variant={action.variant ?? 'outline'}\n            disabled={action.disabled}\n            loading={action.loading}\n            onClick={action.onClick}\n          >\n            {action.icon}\n            {action.label}\n          </Button>\n        ))}\n        {children}\n      </div>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "bulk-action-bar",
+    "legacySlug": "vela-bulk-action-bar",
+    "aliases": [
+      "vela-bulk-action-bar"
+    ],
+    "version": "2.0.2",
+    "sha256": "cd305b6b480ba524",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/bulk-action-bar.tsx",
+    "importPath": "@/components/vela/ui/bulk-action-bar",
+    "exports": [
+      "BulkActionBar",
+      "BulkActionBarLabels",
+      "BulkActionBarProps",
+      "BulkActionItem"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "BulkActionBarLabels",
+    "aliasedFrom": "vela-bulk-action-bar"
+  }
+}

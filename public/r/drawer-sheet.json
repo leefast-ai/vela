@@ -1,0 +1,101 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drawer-sheet",
+  "type": "registry:ui",
+  "title": "Drawer Sheet",
+  "description": "Standalone @vela/ui module (ui/src/ui/overlays/drawer-sheet.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/drawer-sheet",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/alert-dialog.json",
+    "https://vela.leefast.com/r/sheet.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-blue-light-200": "#b9e6fe",
+      "color-blue-light-400": "#36bffa",
+      "color-blue-light-50": "#f0f9ff",
+      "color-blue-light-500": "#0ba5ec",
+      "color-blue-light-600": "#0086c9",
+      "color-brand-200": "#c2d6ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-error-200": "#fecdca",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-success-200": "#a6f4c5",
+      "color-success-400": "#32d583",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-600": "#039855",
+      "color-theme-purple-500": "#7a5af8",
+      "color-warning-200": "#fedf89",
+      "color-warning-400": "#fdb022",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803",
+      "shadow-theme-lg": "0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/drawer-sheet.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/drawer-sheet.tsx",
+      "content": "// @vela-source: drawer-sheet @2.0.2 sha256:25e1d06eb5257f0f\n'use client';\n\nimport * as React from 'react'\nimport { isValidElement, useCallback, useEffect, useState, type ComponentProps, type ReactNode } from 'react'\nimport { ArrowLeft, type LucideIcon } from 'lucide-react'\nimport { ConfirmDialog } from '@/components/vela/ui/alert-dialog'\nimport {\n  Sheet,\n  SheetContent,\n  SheetFooter,\n  SheetHeader,\n  type SheetContentProps,\n} from '@/components/vela/ui/sheet'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface DrawerSheetLabels {\n  dirtyConfirmMessage: string\n  discardUnsavedChanges: string\n  discardClose: string\n  keepEditing: string\n  backLabel: string\n}\n\nexport const DEFAULT_DRAWER_SHEET_LABELS: DrawerSheetLabels = {\n  dirtyConfirmMessage: \"You have unsaved changes. Discard them and close the drawer?\",\n  discardUnsavedChanges: \"Discard unsaved changes?\",\n  discardClose: \"Discard & close\",\n  keepEditing: \"Keep editing\",\n  backLabel: \"Go back\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof DrawerSheetLabels>> = {\n  \"You have unsaved changes. Discard them and close the drawer?\": \"dirtyConfirmMessage\",\n  \"Discard unsaved changes?\": \"discardUnsavedChanges\",\n  \"Discard & close\": \"discardClose\",\n  \"Keep editing\": \"keepEditing\",\n  \"Go back\": \"backLabel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<DrawerSheetLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\n/** 右侧抽屉面板 — 全高、浅遮罩、头/体/脚分层（控制台 / Admin 共用） */\nexport const DRAWER_PANEL_CLASS =\n  'flex h-dvh max-h-dvh min-h-0 flex-col overflow-hidden border-gray-200/80 bg-white shadow-theme-lg dark:border-gray-800/80 dark:bg-gray-900'\n\nexport const DRAWER_OVERLAY_CLASS = 'bg-gray-900/25 dark:bg-black/30'\n\nexport type DrawerTone =\n  | 'brand'\n  | 'info'\n  | 'sky'\n  | 'success'\n  | 'emerald'\n  | 'warning'\n  | 'amber'\n  | 'danger'\n  | 'violet'\n  | 'slate'\n  | 'neutral'\n\nconst DRAWER_TONES: Record<DrawerTone, string> = {\n  brand:\n    'bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-200/70 dark:bg-brand-500/15 dark:text-brand-400 dark:ring-brand-500/25',\n  info: 'bg-blue-light-50 text-blue-light-600 ring-1 ring-inset ring-blue-light-200/70 dark:bg-blue-light-500/15 dark:text-blue-light-400 dark:ring-blue-light-500/25',\n  sky: 'bg-blue-light-50 text-blue-light-600 ring-1 ring-inset ring-blue-light-200/70 dark:bg-blue-light-500/15 dark:text-blue-light-400 dark:ring-blue-light-500/25',\n  success:\n    'bg-success-50 text-success-600 ring-1 ring-inset ring-success-200/70 dark:bg-success-500/15 dark:text-success-400 dark:ring-success-500/25',\n  emerald:\n    'bg-success-50 text-success-600 ring-1 ring-inset ring-success-200/70 dark:bg-success-500/15 dark:text-success-400 dark:ring-success-500/25',\n  warning:\n    'bg-warning-50 text-warning-600 ring-1 ring-inset ring-warning-200/70 dark:bg-warning-500/15 dark:text-warning-400 dark:ring-warning-500/25',\n  amber:\n    'bg-warning-50 text-warning-600 ring-1 ring-inset ring-warning-200/70 dark:bg-warning-500/15 dark:text-warning-400 dark:ring-warning-500/25',\n  danger:\n    'bg-error-50 text-error-600 ring-1 ring-inset ring-error-200/70 dark:bg-error-500/15 dark:text-error-400 dark:ring-error-500/25',\n  violet:\n    'bg-theme-purple-500/10 text-theme-purple-500 ring-1 ring-inset ring-theme-purple-500/20 dark:bg-theme-purple-500/15 dark:text-theme-purple-500',\n  slate:\n    'bg-gray-100 text-gray-600 ring-1 ring-inset ring-gray-200/70 dark:bg-white/10 dark:text-gray-300 dark:ring-white/10',\n  neutral:\n    'bg-gray-100 text-gray-600 ring-1 ring-inset ring-gray-200/70 dark:bg-white/10 dark:text-gray-300 dark:ring-white/10',\n}\n\nexport function DrawerIcon({\n  icon,\n  tone = 'brand',\n  className,\n}: {\n  icon: LucideIcon | ReactNode\n  tone?: DrawerTone\n  className?: string\n}) {\n  const rendered =\n    typeof icon === 'function' ||\n    (typeof icon === 'object' && icon !== null && !isValidElement(icon) && 'render' in icon)\n      ? (() => {\n          const Comp = icon as LucideIcon\n          return <Comp className=\"size-5\" aria-hidden=\"true\" />\n        })()\n      : icon\n\n  return (\n    <span\n      data-slot=\"drawer-icon\"\n      data-tone={tone}\n      className={cn(\n        'inline-flex size-10 shrink-0 items-center justify-center rounded-xl [&_svg]:size-5',\n        DRAWER_TONES[tone],\n        className,\n      )}\n    >\n      {rendered}\n    </span>\n  )\n}\n\nexport type DrawerSheetProps = {\n  open: boolean\n  onOpenChange: (open: boolean) => void\n  children: ReactNode\n  /** 可选固定在抽屉底部的操作栏，不随正文滚动 */\n  footer?: ReactNode\n  size?: SheetContentProps['size']\n  contentClassName?: string\n  busy?: boolean\n  dirty?: boolean\n  dirtyConfirmMessage?: string\n  'data-testid'?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<DrawerSheetLabels>\n}\n\n/** Select / Dropdown 等 Portal 内容在抽屉 DOM 外，点击时勿当作「点外部」关抽屉。 */\nfunction isPortaledOverlayTarget(target: EventTarget | null): boolean {\n  if (!(target instanceof Element)) return false\n  return Boolean(\n    target.closest('[data-radix-popper-content-wrapper]') ||\n    target.closest('[data-radix-select-viewport]') ||\n    target.closest('[role=\"listbox\"]') ||\n    target.closest('[role=\"menu\"]') ||\n    target.closest('[role=\"dialog\"][data-radix-select-content]') ||\n    target.closest('[data-slot=\"select-content\"]') ||\n    target.closest('[role=\"alertdialog\"]') ||\n    target.closest('[data-slot=\"dialog-content\"]') ||\n    target.closest('[data-slot=\"dialog-overlay\"]'),\n  )\n}\n\nfunction composeOutsideHandler<E extends Event>(\n  user: ((event: E) => void) | undefined,\n  event: E,\n  busy?: boolean,\n) {\n  if (busy || isPortaledOverlayTarget(event.target)) {\n    event.preventDefault()\n  }\n  user?.(event)\n}\n\nexport type DrawerPanelProps = Omit<SheetContentProps, 'children'> & {\n  children: ReactNode\n  contentClassName?: string\n  busy?: boolean\n}\n\nexport const DrawerPanel = React.forwardRef<\n  React.ElementRef<typeof SheetContent>,\n  DrawerPanelProps\n>(\n  (\n    {\n      children,\n      size = 'edit',\n      className,\n      contentClassName,\n      busy = false,\n      closeDisabled,\n      onInteractOutside,\n      onPointerDownOutside,\n      onEscapeKeyDown,\n      ...props\n    },\n    ref,\n  ) => {\n    return (\n      <SheetContent\n        ref={ref}\n        side=\"right\"\n        size={size}\n        showOverlay\n        overlayBlur={false}\n        closeDisabled={closeDisabled ?? busy}\n        overlayClassName={DRAWER_OVERLAY_CLASS}\n        className={cn(DRAWER_PANEL_CLASS, contentClassName, className)}\n        onPointerDownOutside={(e) => composeOutsideHandler(onPointerDownOutside, e, busy)}\n        onInteractOutside={(e) => composeOutsideHandler(onInteractOutside, e, busy)}\n        onEscapeKeyDown={(e) => {\n          if (busy) {\n            e.preventDefault()\n          }\n          onEscapeKeyDown?.(e)\n        }}\n        {...props}\n      >\n        <div className=\"flex min-h-0 flex-1 flex-col overflow-hidden\">{children}</div>\n      </SheetContent>\n    )\n  },\n)\nDrawerPanel.displayName = 'DrawerPanel'\n\nexport function DrawerSheet({\n  open,\n  onOpenChange,\n  children,\n  footer,\n  size = 'edit',\n  contentClassName,\n  busy = false,\n  dirty = false,\n  dirtyConfirmMessage,\n  'data-testid': dataTestId,\n labels, }: DrawerSheetProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedDirtyConfirmMessage =\n    dirtyConfirmMessage ??\n    select(\n      '当前存在未保存的修改，确定要放弃并关闭抽屉吗？',\n      'You have unsaved changes. Discard them and close the drawer?',\n    )\n  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false)\n\n  useEffect(() => {\n    if (!open) {\n      setConfirmDiscardOpen(false)\n    }\n  }, [open])\n\n  const handleOpenChange = useCallback(\n    (next: boolean) => {\n      if (!next) {\n        if (busy) return\n        if (dirty) {\n          setConfirmDiscardOpen(true)\n          return\n        }\n      }\n      onOpenChange(next)\n    },\n    [busy, dirty, onOpenChange],\n  )\n\n  return (\n    <>\n      <Sheet open={open} onOpenChange={handleOpenChange} modal>\n        <DrawerPanel\n          size={size}\n          busy={busy}\n          contentClassName={contentClassName}\n          {...(dataTestId ? ({ 'data-testid': dataTestId } as const) : {})}\n        >\n          {children}\n          {footer ? <DrawerFooter>{footer}</DrawerFooter> : null}\n        </DrawerPanel>\n      </Sheet>\n      <ConfirmDialog\n        open={confirmDiscardOpen}\n        onOpenChange={setConfirmDiscardOpen}\n        title={select('放弃未保存的修改？', 'Discard unsaved changes?')}\n        description={resolvedDirtyConfirmMessage}\n        confirmLabel={select('放弃并关闭', 'Discard & close')}\n        cancelLabel={select('继续编辑', 'Keep editing')}\n        destructive\n        onConfirm={() => {\n          setConfirmDiscardOpen(false)\n          onOpenChange(false)\n        }}\n      />\n    </>\n  )\n}\n\nexport type DrawerHeaderProps = ComponentProps<typeof SheetHeader> & {\n  icon?: LucideIcon | ReactNode\n  tone?: DrawerTone\n  actions?: ReactNode\n  onBack?: () => void\n  backLabel?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<DrawerSheetLabels>\n}\n\nexport function DrawerHeader({\n  className,\n  icon,\n  tone = 'brand',\n  actions,\n  onBack,\n  backLabel,\n  children,\n  labels, ...props\n}: DrawerHeaderProps) {\n  const localeCtx = _useStandaloneLocale(labels)\n  const { select } = localeCtx\n  const resolvedBackLabel = backLabel ?? select('返回上一步', 'Go back')\n  const hasRichLayout = Boolean(icon || actions || onBack)\n  if (hasRichLayout) {\n    return (\n      <SheetHeader\n        className={cn('shrink-0 flex-row items-start gap-3 pr-12', className)}\n        {...props}\n      >\n        {onBack ? (\n          <button\n            type=\"button\"\n            aria-label={resolvedBackLabel}\n            onClick={onBack}\n            className=\"mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/25 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white\"\n          >\n            <ArrowLeft className=\"size-4\" aria-hidden=\"true\" />\n          </button>\n        ) : null}\n        {icon ? <DrawerIcon icon={icon} tone={tone} className=\"mt-0.5\" /> : null}\n        <div className=\"flex min-w-0 flex-1 flex-col gap-1\">{children}</div>\n        {actions ? (\n          <div className=\"ml-auto flex shrink-0 items-center gap-1.5\" data-slot=\"drawer-header-actions\">\n            {actions}\n          </div>\n        ) : null}\n      </SheetHeader>\n    )\n  }\n  return (\n    <SheetHeader className={cn('shrink-0 pr-12', className)} {...props}>\n      {children}\n    </SheetHeader>\n  )\n}\n\nexport function DrawerBody({ children, className }: { children: ReactNode; className?: string }) {\n  return (\n    <div\n      data-slot=\"drawer-body\"\n      className={cn('custom-scrollbar min-h-0 flex-1 overflow-y-auto', className)}\n    >\n      <div className=\"flex flex-col gap-3.5 px-5 py-4\">{children}</div>\n    </div>\n  )\n}\n\nexport function DrawerFooter({ className, ...props }: ComponentProps<typeof SheetFooter>) {\n  return (\n    <SheetFooter\n      data-slot=\"drawer-footer\"\n      className={cn('mt-auto shrink-0', className)}\n      {...props}\n    />\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "drawer-sheet",
+    "legacySlug": "vela-drawer-sheet",
+    "aliases": [
+      "vela-drawer-sheet"
+    ],
+    "version": "2.0.2",
+    "sha256": "25e1d06eb5257f0f",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/overlays/drawer-sheet.tsx",
+    "importPath": "@/components/vela/ui/drawer-sheet",
+    "exports": [
+      "DRAWER_OVERLAY_CLASS",
+      "DRAWER_PANEL_CLASS",
+      "DrawerBody",
+      "DrawerFooter",
+      "DrawerHeader",
+      "DrawerHeaderProps",
+      "DrawerIcon",
+      "DrawerPanel",
+      "DrawerPanelProps",
+      "DrawerSheet",
+      "DrawerSheetLabels",
+      "DrawerSheetProps",
+      "DrawerTone"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "DrawerSheetLabels"
+  }
+}

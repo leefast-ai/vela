@@ -1,0 +1,103 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "split-button",
+  "type": "registry:ui",
+  "title": "Split Button",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/split-button.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/split-button",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/dropdown-menu.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger-fg": "var(--v-danger-fg)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "shadow-v-btn-primary": "var(--v-shadow-btn-primary)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger-fg": "oklch(0.992 0.002 260)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 -1px 1px 0 oklch(0 0 0 / 0.14), 0 1px 2px 0 oklch(0.15 0.02 264 / 0.16), 0 4px 10px -2px oklch(0.15 0.02 264 / 0.12)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)"
+    },
+    "dark": {
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger-fg": "oklch(0.145 0.015 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 1px 0 oklch(0 0 0 / 0.20), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 4px 12px -2px oklch(0 0 0 / 0.40)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/split-button.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/split-button.tsx",
+      "content": "// @vela-source: split-button @2.0.2 sha256:2c4fc54b2a8e3e48\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { ChevronDown, type LucideIcon } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { Button } from '@/components/vela/ui/button'\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from '@/components/vela/ui/dropdown-menu'\n\nexport interface SplitButtonLabels {\n  menuLabel: string\n}\n\nexport const DEFAULT_SPLIT_BUTTON_LABELS: SplitButtonLabels = {\n  menuLabel: \"More actions\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof SplitButtonLabels>> = {\n  \"More actions\": \"menuLabel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<SplitButtonLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface SplitButtonItem {\n  key?: string\n  label: React.ReactNode\n  description?: React.ReactNode\n  icon?: LucideIcon\n  onSelect?: () => void\n  danger?: boolean\n  disabled?: boolean\n}\n\n/** 向后兼容 v0.2–v0.6 的菜单项类型别名 */\nexport type SplitButtonMenuItem = SplitButtonItem\n\nexport type SplitButtonVariant = 'primary' | 'outline' | 'danger'\nexport type SplitButtonSize = 'xs' | 'sm' | 'md'\n\nexport interface SplitButtonProps {\n  /** 主按钮文案 */\n  label: React.ReactNode\n  /** 主按钮点击回调 */\n  onClick?: () => void\n  /** 主按钮可选前置 Lucide 图标 */\n  icon?: LucideIcon\n  /** 下拉扩展操作列表（v0.7.0 推荐） */\n  items?: readonly SplitButtonItem[]\n  /** 兼容旧版调用方的菜单项别名 */\n  menuItems?: readonly SplitButtonMenuItem[]\n  /** 视觉变体（默认 `'primary'`） */\n  variant?: SplitButtonVariant\n  /** 尺寸（默认 `'md'`，主按钮与右侧下拉触发器严格等高） */\n  size?: SplitButtonSize\n  /** 主操作加载中状态（同时禁用下拉触发） */\n  loading?: boolean\n  /** 禁用整组按钮 */\n  disabled?: boolean\n  /** 下拉菜单对齐方式（默认 `'end'`） */\n  menuAlign?: 'start' | 'end'\n  /** 下拉触发按钮无障碍名称（默认 `'更多操作'`） */\n  menuLabel?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<SplitButtonLabels>\n}\n\nconst MAIN_SIZE_CLASSES: Record<SplitButtonSize, string> = {\n  xs: 'h-8 px-3 py-0 text-xs gap-1.5 [&_svg]:size-3.5',\n  sm: 'h-9 px-3.5 py-0 text-sm gap-2 [&_svg]:size-4',\n  md: 'h-10 px-4 py-0 text-sm gap-2 [&_svg]:size-4',\n}\n\nconst TRIGGER_SIZE_CLASSES: Record<SplitButtonSize, string> = {\n  xs: 'h-8 w-8 min-w-8 px-0 py-0 [&_svg]:size-3.5',\n  sm: 'h-9 w-9 min-w-9 px-0 py-0 [&_svg]:size-4',\n  md: 'h-10 w-10 min-w-10 px-0 py-0 [&_svg]:size-4',\n}\n\nconst DIVIDER_CLASSES: Record<SplitButtonVariant, string> = {\n  primary: 'border-r border-v-accent-fg/20',\n  danger: 'border-r border-v-danger-fg/20',\n  outline: '',\n}\n\n/**\n * 分割组合按钮：左侧承载主操作按钮，右侧无缝衔接下拉触发器以收纳次级或衍生动作，\n * 主按钮与下拉箭头严格等高、圆角无缝拼接，底层复用 `@vela/ui` `DropdownMenu`。\n */\nexport function SplitButton({\n  label,\n  onClick,\n  icon: Icon,\n  items,\n  menuItems,\n  variant = 'primary',\n  size = 'md',\n  loading = false,\n  disabled = false,\n  menuAlign = 'end',\n  menuLabel,\n  className,\n labels, }: SplitButtonProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const [open, setOpen] = React.useState(false)\n  const resolvedMenuLabel = menuLabel ?? select('更多操作', 'More actions')\n  const resolvedItems = items ?? menuItems ?? []\n  const isDisabled = disabled || loading\n\n  return (\n    <div\n      data-slot=\"split-button\"\n      data-variant={variant}\n      data-size={size}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      className={cn(\n        'inline-flex items-stretch rounded-lg',\n        variant === 'outline' ? 'shadow-v-btn-secondary' : 'shadow-v-btn-primary',\n        className,\n      )}\n    >\n      <Button\n        type=\"button\"\n        variant={variant}\n        loading={loading}\n        disabled={isDisabled}\n        onClick={onClick}\n        data-slot=\"split-button-main\"\n        className={cn(\n          'rounded-l-lg rounded-r-none shadow-none focus-visible:z-10',\n          MAIN_SIZE_CLASSES[size],\n          DIVIDER_CLASSES[variant],\n        )}\n      >\n        {!loading && Icon ? <Icon aria-hidden=\"true\" /> : null}\n        <span>{label}</span>\n      </Button>\n      <DropdownMenu open={open} onOpenChange={setOpen}>\n        <DropdownMenuTrigger asChild>\n          <Button\n            type=\"button\"\n            variant={variant}\n            disabled={isDisabled || resolvedItems.length === 0}\n            data-slot=\"split-button-trigger\"\n            className={cn(\n              'rounded-l-none rounded-r-lg shadow-none focus-visible:z-10',\n              variant === 'outline' && '-ml-px',\n              TRIGGER_SIZE_CLASSES[size],\n            )}\n            aria-label={resolvedMenuLabel}\n          >\n            <motion.span\n              aria-hidden=\"true\"\n              animate={{ rotate: open ? 180 : 0 }}\n              transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n              className=\"inline-flex items-center justify-center\"\n            >\n              <ChevronDown aria-hidden=\"true\" />\n            </motion.span>\n          </Button>\n        </DropdownMenuTrigger>\n        <DropdownMenuContent\n          align={menuAlign}\n          sideOffset={6}\n          data-slot=\"split-button-menu\"\n          className=\"min-w-[13rem] p-1.5\"\n        >\n          {resolvedItems.map((item, idx) => {\n            const ItemIcon = item.icon\n            const itemKey =\n              item.key ?? (typeof item.label === 'string' ? `${item.label}-${idx}` : `item-${idx}`)\n\n            return (\n              <DropdownMenuItem\n                key={itemKey}\n                disabled={item.disabled}\n                onSelect={() => item.onSelect?.()}\n                data-danger={item.danger ? 'true' : undefined}\n                className={cn(\n                  'items-start gap-2.5 px-2.5 py-2',\n                  item.danger &&\n                    'text-v-danger-text focus:bg-v-danger-soft focus:text-v-danger-text',\n                )}\n              >\n                {ItemIcon ? (\n                  <ItemIcon\n                    className={cn(\n                      'mt-0.5 size-4 shrink-0',\n                      item.danger ? 'text-v-danger-text' : 'text-v-fg-subtle',\n                    )}\n                    aria-hidden=\"true\"\n                  />\n                ) : null}\n                <span className=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n                  <span className=\"leading-5\">{item.label}</span>\n                  {item.description ? (\n                    <span\n                      className={cn(\n                        'text-xs font-normal leading-4',\n                        item.danger ? 'text-v-danger-text/80' : 'text-v-fg-muted',\n                      )}\n                    >\n                      {item.description}\n                    </span>\n                  ) : null}\n                </span>\n              </DropdownMenuItem>\n            )\n          })}\n        </DropdownMenuContent>\n      </DropdownMenu>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "split-button",
+    "legacySlug": "vela-split-button",
+    "aliases": [
+      "vela-split-button"
+    ],
+    "version": "2.0.2",
+    "sha256": "2c4fc54b2a8e3e48",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/split-button.tsx",
+    "importPath": "@/components/vela/ui/split-button",
+    "exports": [
+      "SplitButton",
+      "SplitButtonItem",
+      "SplitButtonLabels",
+      "SplitButtonMenuItem",
+      "SplitButtonProps",
+      "SplitButtonSize",
+      "SplitButtonVariant"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "SplitButtonLabels",
+    "aliasedFrom": "vela-split-button"
+  }
+}

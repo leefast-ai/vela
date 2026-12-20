@@ -1,0 +1,84 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reaction-button",
+  "type": "registry:ui",
+  "title": "Reaction Button",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/reaction-button.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/reaction-button",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-hover-tint": "color-mix(in srgb, var(--vela-fg) 4%, var(--vela-surface))",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-hover-tint": "color-mix(in srgb, var(--vela-fg) 6%, var(--vela-surface))",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/reaction-button.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/reaction-button.tsx",
+      "content": "// @vela-source: reaction-button @2.0.2 sha256:b9f04675a54c0fde\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { Heart, Star, ThumbsUp } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface ReactionButtonLabels {\n  star: string\n  like: string\n  love: string\n}\n\nexport const DEFAULT_REACTION_BUTTON_LABELS: ReactionButtonLabels = {\n  star: \"Star\",\n  like: \"Like\",\n  love: \"Love\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ReactionButtonLabels>> = {\n  \"Star\": \"star\",\n  \"Like\": \"like\",\n  \"Love\": \"love\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ReactionButtonLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type ReactionType = 'heart' | 'star' | 'thumbsUp'\n\nexport interface ReactionButtonProps\n  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onToggle'> {\n  /** 互动图标类型（默认 `'heart'`） */\n  reaction?: ReactionType\n  /** 受控激活态 */\n  active?: boolean\n  /** 非受控默认激活态 */\n  defaultActive?: boolean\n  /** 受控计数 */\n  count?: number\n  /** 非受控默认计数（默认 42） */\n  defaultCount?: number\n  /** 切换回调 */\n  onToggle?: (nextActive: boolean, nextCount: number) => void\n  /** 可选自定义文案 */\n  label?: string\n  /** 画廊悬停微剧本演示：弹跳切换一次互动反馈（不触发 onToggle） */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ReactionButtonLabels>\n}\n\nexport const ReactionButton = React.forwardRef<HTMLButtonElement, ReactionButtonProps>(\n  (\n    {\n      reaction = 'heart',\n      active: controlledActive,\n      defaultActive = false,\n      count: controlledCount,\n      defaultCount = 42,\n      onToggle,\n      label,\n      playing = false,\n      className,\n      onClick,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const [internalActive, setInternalActive] = React.useState(defaultActive)\n    const [internalCount, setInternalCount] = React.useState(defaultCount)\n    const [demoActive, setDemoActive] = React.useState<boolean | null>(null)\n\n    React.useEffect(() => {\n      if (!playing) {\n        setDemoActive(null)\n        return\n      }\n      setDemoActive(true)\n      const timer = window.setInterval(() => {\n        setDemoActive((prev) => !prev)\n      }, 1300)\n      return () => {\n        window.clearInterval(timer)\n        setDemoActive(null)\n      }\n    }, [playing])\n\n    const baseActive = controlledActive ?? internalActive\n    const isActive = demoActive !== null ? demoActive : baseActive\n    const baseCount = controlledCount ?? internalCount\n    const displayCount =\n      demoActive !== null\n        ? demoActive === baseActive\n          ? baseCount\n          : demoActive\n            ? baseCount + 1\n            : Math.max(0, baseCount - 1)\n        : baseCount\n\n    const handleClick: React.MouseEventHandler<HTMLButtonElement> = (event) => {\n      onClick?.(event)\n      const nextActive = !baseActive\n      const nextCount = nextActive ? baseCount + 1 : Math.max(0, baseCount - 1)\n      if (controlledActive === undefined) setInternalActive(nextActive)\n      if (controlledCount === undefined) setInternalCount(nextCount)\n      onToggle?.(nextActive, nextCount)\n    }\n\n    const IconComponent =\n      reaction === 'star' ? Star : reaction === 'thumbsUp' ? ThumbsUp : Heart\n\n    const activeAccent =\n      reaction === 'star'\n        ? 'border-amber-300 bg-amber-50 text-amber-600 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300'\n        : reaction === 'thumbsUp'\n          ? 'border-brand-300 bg-brand-50 text-brand-600 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-300'\n          : 'border-rose-300 bg-rose-50 text-rose-600 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300'\n\n    const defaultAria =\n      reaction === 'star'\n        ? select('收藏', 'Star')\n        : reaction === 'thumbsUp'\n          ? select('点赞', 'Like')\n          : select('喜欢', 'Love')\n\n    return (\n      <motion.button\n        ref={ref}\n        type={props.type ?? 'button'}\n        aria-pressed={isActive}\n        aria-label={props['aria-label'] ?? `${label ?? defaultAria} (${displayCount})`}\n        data-slot=\"reaction-button\"\n        data-reaction={reaction}\n        data-active={isActive ? 'true' : 'false'}\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        onClick={handleClick}\n        whileTap={reducedMotion ? undefined : { scale: 0.93 }}\n        transition={VELA_SPRING.bouncy}\n        className={cn(\n          'relative inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold shadow-[var(--vela-shadow-card)] transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/25',\n          isActive\n            ? activeAccent\n            : 'border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] text-[var(--vela-fg,#18181b)] hover:bg-[var(--vela-hover-tint,#f4f4f5)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)]',\n          className,\n        )}\n        {...(props as Record<string, unknown>)}\n      >\n        <motion.span\n          key={isActive ? 'on' : 'off'}\n          initial={reducedMotion ? false : { scale: isActive ? 0.62 : 1.12 }}\n          animate={{ scale: 1 }}\n          transition={reducedMotion ? { duration: 0 } : VELA_SPRING.bouncy}\n          className=\"inline-flex items-center justify-center\"\n        >\n          <IconComponent\n            className={cn('size-4', isActive && 'fill-current')}\n          />\n        </motion.span>\n        {label ? <span>{label}</span> : null}\n        <RollingNumber value={displayCount} className=\"font-mono text-xs\" />\n      </motion.button>\n    )\n  },\n)\n\nReactionButton.displayName = 'ReactionButton'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "reaction-button",
+    "legacySlug": "vela-reaction-button",
+    "aliases": [
+      "vela-reaction-button"
+    ],
+    "version": "2.0.2",
+    "sha256": "b9f04675a54c0fde",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/reaction-button.tsx",
+    "importPath": "@/components/vela/ui/reaction-button",
+    "exports": [
+      "ReactionButton",
+      "ReactionButtonLabels",
+      "ReactionButtonProps",
+      "ReactionType"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ReactionButtonLabels"
+  }
+}

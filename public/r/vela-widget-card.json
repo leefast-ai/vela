@@ -1,0 +1,111 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "widget-card",
+  "type": "registry:component",
+  "title": "Widget Card",
+  "description": "Standalone @vela/dashboard module (dashboard/src/widget-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "dashboard"
+  ],
+  "docs": "https://vela.leefast.com/components/widget-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/dialog.json",
+    "https://vela.leefast.com/r/screen-context.json",
+    "https://vela.leefast.com/r/skeleton.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/dashboard/widget-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/dashboard/widget-card.tsx",
+      "content": "// @vela-source: widget-card @2.0.2 sha256:bcaa83ac288eccb6\n'use client';\n\nimport { isValidElement, useState, type ReactNode } from 'react'\nimport {\n  Activity,\n  AlertTriangle,\n  Maximize2,\n  RefreshCw,\n  RotateCcw,\n  type LucideIcon,\n} from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Button } from '@/components/vela/ui/button'\nimport {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogHeader,\n  DialogTitle,\n} from '@/components/vela/ui/dialog'\nimport { Skeleton } from '@/components/vela/ui/skeleton'\nimport { useScreenMode } from '@/components/vela/dashboard/screen-context'\n\nexport interface WidgetCardLabels {\n  emptyText: string\n  refreshWidget: string\n  expandView: string\n  retry: string\n  expandedDetailView: string\n}\n\nexport const DEFAULT_WIDGET_CARD_LABELS: WidgetCardLabels = {\n  emptyText: \"No visualization data\",\n  refreshWidget: \"Refresh widget\",\n  expandView: \"Expand view\",\n  retry: \"Retry\",\n  expandedDetailView: \"Expanded Detail View\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof WidgetCardLabels>> = {\n  \"No visualization data\": \"emptyText\",\n  \"Refresh widget\": \"refreshWidget\",\n  \"Expand view\": \"expandView\",\n  \"Retry\": \"retry\",\n  \"Expanded Detail View\": \"expandedDetailView\",\n}\nfunction _useStandaloneLocale(labels?: Partial<WidgetCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface WidgetCardProps {\n  title: string\n  subtitle?: string\n  icon?: LucideIcon | ReactNode\n  timeRange?: string\n  status?: ReactNode\n  actions?: ReactNode\n  onRefresh?: () => void\n  expandable?: boolean\n  expandedContent?: ReactNode\n  loading?: boolean\n  empty?: boolean\n  emptyText?: string\n  error?: ReactNode\n  onRetry?: () => void\n  footer?: ReactNode\n  bodyClassName?: string\n  className?: string\n  children: ReactNode\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<WidgetCardLabels>\n}\n\nexport function WidgetCard({\n  title,\n  subtitle,\n  icon,\n  timeRange,\n  status,\n  actions,\n  onRefresh,\n  expandable = false,\n  expandedContent,\n  loading = false,\n  empty = false,\n  emptyText,\n  error,\n  onRetry,\n  footer,\n  bodyClassName,\n  className,\n  children,\n labels, }: WidgetCardProps) {\n  const { isEn, text } = _useStandaloneLocale(labels)\n  const resolvedEmptyText = emptyText ?? text('暂无可视化数据', 'No visualization data')\n  const mode = useScreenMode()\n  const isScreen = mode === 'screen'\n  const [expanded, setExpanded] = useState(false)\n\n  const renderedIcon =\n    icon === undefined\n      ? null\n      : typeof icon === 'function' ||\n          (typeof icon === 'object' && icon !== null && !isValidElement(icon) && 'render' in icon)\n        ? (() => {\n            const Comp = icon as LucideIcon\n            return <Comp className=\"size-4\" aria-hidden=\"true\" />\n          })()\n        : icon\n\n  return (\n    <>\n      <section\n        data-slot=\"widget-card\"\n        className={cn(\n          'flex min-w-0 flex-col overflow-hidden rounded-2xl border transition-colors',\n          isScreen\n            ? 'border-cyan-500/20 bg-slate-900/75 text-slate-100 shadow-[0_8px_30px_-12px_rgba(6,182,212,0.18)] backdrop-blur-md hover:border-cyan-400/35'\n            : 'border-v-border-hairline bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          className,\n        )}\n      >\n        <div\n          className={cn(\n            'flex flex-wrap items-center justify-between gap-2.5 border-b px-4 py-3.5 sm:px-5',\n            isScreen ? 'border-slate-800/90' : 'border-v-border-hairline',\n          )}\n        >\n          <div className=\"flex min-w-0 items-center gap-2.5\">\n            {renderedIcon ? (\n              <span\n                className={cn(\n                  'inline-flex size-8 shrink-0 items-center justify-center rounded-xl [&_svg]:size-4',\n                  isScreen\n                    ? 'border border-cyan-500/25 bg-cyan-500/10 text-cyan-300'\n                    : 'bg-v-accent-soft text-v-accent-text',\n                )}\n              >\n                {renderedIcon}\n              </span>\n            ) : null}\n            <div className=\"min-w-0\">\n              <h3\n                className={cn(\n                  'truncate text-sm font-semibold',\n                  isScreen ? 'text-slate-100' : 'text-v-fg',\n                )}\n              >\n                {title}\n              </h3>\n              {subtitle ? (\n                <p\n                  className={cn(\n                    'mt-0.5 truncate text-xs',\n                    isScreen ? 'text-slate-400' : 'text-v-fg-muted',\n                  )}\n                >\n                  {subtitle}\n                </p>\n              ) : null}\n            </div>\n          </div>\n\n          <div className=\"flex flex-wrap items-center gap-1.5\">\n            {timeRange ? (\n              <span\n                className={cn(\n                  'hidden rounded-md border px-2 py-0.5 font-mono text-[11px] sm:inline-block',\n                  isScreen\n                    ? 'border-slate-700/80 bg-slate-800/70 text-slate-300'\n                    : 'border-v-border-hairline text-v-fg-muted',\n                )}\n              >\n                {timeRange}\n              </span>\n            ) : null}\n\n            {status}\n            {actions}\n\n            {onRefresh ? (\n              <button\n                type=\"button\"\n                aria-label={isEn ? `Refresh ${title}` : `刷新 ${title}`}\n                title={text('刷新部件', 'Refresh widget')}\n                onClick={onRefresh}\n                className={cn(\n                  'inline-flex size-7 items-center justify-center rounded-lg border transition-colors',\n                  isScreen\n                    ? 'border-slate-700/80 bg-slate-900 text-slate-400 hover:border-cyan-400/50 hover:text-cyan-300'\n                    : 'border-v-border-hairline bg-v-surface text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg',\n                )}\n              >\n                <RefreshCw className=\"size-3.5\" />\n              </button>\n            ) : null}\n\n            {expandable ? (\n              <button\n                type=\"button\"\n                aria-label={isEn ? `Expand ${title}` : `放大查看 ${title}`}\n                title={text('放大查看', 'Expand view')}\n                onClick={() => setExpanded(true)}\n                className={cn(\n                  'inline-flex size-7 items-center justify-center rounded-lg border transition-colors',\n                  isScreen\n                    ? 'border-slate-700/80 bg-slate-900 text-slate-400 hover:border-cyan-400/50 hover:text-cyan-300'\n                    : 'border-v-border-hairline bg-v-surface text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg',\n                )}\n              >\n                <Maximize2 className=\"size-3.5\" />\n              </button>\n            ) : null}\n          </div>\n        </div>\n\n        <div className={cn('flex-1 px-4 pb-4 pt-3.5 sm:px-5', bodyClassName)}>\n          {loading ? (\n            <div data-slot=\"widget-skeleton\" aria-label={isEn ? `Loading ${title}` : `${title} 加载中`} className=\"space-y-3 py-2\">\n              <div className=\"flex gap-2\">\n                <Skeleton className=\"h-4 w-24 rounded-full\" />\n                <Skeleton className=\"h-4 w-16 rounded-full\" />\n              </div>\n              <Skeleton className=\"h-36 w-full rounded-xl\" />\n            </div>\n          ) : error ? (\n            <div\n              role=\"alert\"\n              className=\"flex min-h-40 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-v-danger/35 bg-v-danger-soft p-5 text-center\"\n            >\n              <AlertTriangle className=\"size-5 text-v-danger\" />\n              <p className=\"text-sm font-medium text-v-fg\">{error}</p>\n              {(onRetry ?? onRefresh) ? (\n                <Button\n                  type=\"button\"\n                  variant=\"outline\"\n                  size=\"xs\"\n                  onClick={onRetry ?? onRefresh}\n                >\n                  <RotateCcw className=\"size-3.5\" />\n                  {text('重试加载', 'Retry')}\n                </Button>\n              ) : null}\n            </div>\n          ) : empty ? (\n            <div className=\"ark-empty min-h-40\">\n              <Activity size={20} className=\"text-v-fg-subtle\" />\n              <span>{resolvedEmptyText}</span>\n            </div>\n          ) : (\n            children\n          )}\n\n          {!loading && !error && footer ? <div className=\"mt-3.5\">{footer}</div> : null}\n        </div>\n      </section>\n\n      {expandable ? (\n        <Dialog open={expanded} onOpenChange={setExpanded}>\n          <DialogContent className=\"max-w-4xl\">\n            <DialogHeader>\n              <DialogTitle>{title}</DialogTitle>\n              <DialogDescription>{subtitle ?? text('全屏放大详情视图', 'Expanded Detail View')}</DialogDescription>\n            </DialogHeader>\n            <div className=\"pt-2\">{expandedContent ?? children}</div>\n          </DialogContent>\n        </Dialog>\n      ) : null}\n    </>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "widget-card",
+    "legacySlug": "vela-widget-card",
+    "aliases": [
+      "vela-widget-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "bcaa83ac288eccb6",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/dashboard",
+    "sourcePath": "dashboard/src/widget-card.tsx",
+    "importPath": "@/components/vela/dashboard/widget-card",
+    "exports": [
+      "WidgetCard",
+      "WidgetCardLabels",
+      "WidgetCardProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "WidgetCardLabels",
+    "aliasedFrom": "vela-widget-card"
+  }
+}

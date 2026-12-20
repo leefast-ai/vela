@@ -1,0 +1,82 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ascii-loader",
+  "type": "registry:ui",
+  "title": "Ascii Loader",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/ascii-loader.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/ascii-loader",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-600": "#3641f5"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-fg-muted": "#535358",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-fg-muted": "#a1a1aa",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/ascii-loader.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/ascii-loader.tsx",
+      "content": "// @vela-source: ascii-loader @2.0.2 sha256:5bf4cc7b51f1baeb\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface AsciiLoaderLabels {\n  aiThinking: string\n  syncingArtifacts: string\n  working: string\n}\n\nexport const DEFAULT_ASCII_LOADER_LABELS: AsciiLoaderLabels = {\n  aiThinking: \"AI thinking…\",\n  syncingArtifacts: \"Syncing artifacts\",\n  working: \"Working…\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof AsciiLoaderLabels>> = {\n  \"AI thinking…\": \"aiThinking\",\n  \"Syncing artifacts\": \"syncingArtifacts\",\n  \"Working…\": \"working\",\n}\nfunction _useStandaloneLocale(labels?: Partial<AsciiLoaderLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type AsciiLoaderVariant = 'braille' | 'bar' | 'wave' | 'blocks'\n\nexport interface AsciiLoaderProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 字符加载器变体（默认 `'braille'`） */\n  variant?: AsciiLoaderVariant\n  /** 进度值 0-100（用于 `'bar'` 变体，默认 74） */\n  progress?: number\n  /** 进度条宽度字符数（默认 10） */\n  barWidth?: number\n  /** 自定义文案（不传时按 locale 自动提供中英默认文案） */\n  label?: string\n  /** 是否显示标签（默认 true） */\n  showLabel?: boolean\n  /** 动画帧间隔（ms，默认 110） */\n  intervalMs?: number\n  /** 画廊悬停微剧本演示（bar 变体自动推进进度，其余提速） */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<AsciiLoaderLabels>\n}\n\nconst BRAILLE_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'] as const\n\nconst WAVE_FRAMES = [\n  '· ∘ ○ ◎ ● ◎ ○ ∘ ·',\n  '∘ ○ ◎ ● ◎ ○ ∘ · ·',\n  '○ ◎ ● ◎ ○ ∘ · · ∘',\n  '◎ ● ◎ ○ ∘ · · ∘ ○',\n  '● ◎ ○ ∘ · · ∘ ○ ◎',\n  '◎ ○ ∘ · · ∘ ○ ◎ ●',\n  '○ ∘ · · ∘ ○ ◎ ● ◎',\n  '∘ · · ∘ ○ ◎ ● ◎ ○',\n] as const\n\nconst BLOCK_FRAMES = ['▁ ▂ ▃ ▄ ▅', '▂ ▃ ▄ ▅ ▆', '▃ ▄ ▅ ▆ ▇', '▄ ▅ ▆ ▇ ▆', '▅ ▆ ▇ ▆ ▄', '▆ ▇ ▆ ▄ ▂'] as const\n\nconst PARTIAL_BLOCKS = ['', '▏', '▎', '▍', '▌', '▋', '▊', '▉', '█'] as const\n\nfunction renderAsciiBar(percent: number, width: number): string {\n  const clamped = Math.max(0, Math.min(100, percent))\n  const exact = (clamped / 100) * width\n  const full = Math.floor(exact)\n  const remainder = exact - full\n  const partialIndex = Math.round(remainder * 8)\n  let out = '#'.repeat(full)\n  if (full < width) {\n    out += partialIndex > 0 ? PARTIAL_BLOCKS[partialIndex] : '·'\n    out += '·'.repeat(Math.max(0, width - full - 1))\n  }\n  return `[${out}]`\n}\n\nexport const AsciiLoader = React.forwardRef<HTMLDivElement, AsciiLoaderProps>(\n  (\n    {\n      variant = 'braille',\n      progress = 74,\n      barWidth = 10,\n      label,\n      showLabel = true,\n      intervalMs = 110,\n      playing = false,\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const [frame, setFrame] = React.useState(0)\n    const [demoProgress, setDemoProgress] = React.useState(progress)\n\n    React.useEffect(() => {\n      setDemoProgress(progress)\n    }, [progress])\n\n    React.useEffect(() => {\n      if (reducedMotion) return\n      const stepMs = playing ? Math.max(55, Math.round(intervalMs * 0.72)) : intervalMs\n      const id = window.setInterval(() => {\n        setFrame((f) => f + 1)\n        if (playing && variant === 'bar') {\n          setDemoProgress((p) => (p >= 100 ? 18 : Math.min(100, p + 4)))\n        }\n      }, stepMs)\n      return () => window.clearInterval(id)\n    }, [reducedMotion, intervalMs, playing, variant])\n\n    const resolvedLabel =\n      label ??\n      (variant === 'wave'\n        ? select('AI 思考中…', 'AI thinking…')\n        : variant === 'bar'\n          ? select('正在同步产物', 'Syncing artifacts')\n          : select('处理中…', 'Working…'))\n\n    const currentPercent = variant === 'bar' ? (playing ? demoProgress : progress) : progress\n\n    const glyph =\n      variant === 'braille'\n        ? BRAILLE_FRAMES[frame % BRAILLE_FRAMES.length]\n        : variant === 'wave'\n          ? WAVE_FRAMES[frame % WAVE_FRAMES.length]\n          : variant === 'blocks'\n            ? BLOCK_FRAMES[frame % BLOCK_FRAMES.length]\n            : renderAsciiBar(currentPercent, barWidth)\n\n    return (\n      <div\n        ref={ref}\n        role=\"status\"\n        aria-live=\"polite\"\n        data-slot=\"ascii-loader\"\n        data-variant={variant}\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        className={cn(\n          'inline-flex items-center gap-2.5 rounded-xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] px-3.5 py-2 font-mono text-xs text-[var(--vela-fg,#18181b)] shadow-[var(--vela-shadow-card)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)]',\n          className,\n        )}\n        {...props}\n      >\n        <motion.span\n          data-slot=\"ascii-loader-glyph\"\n          animate={reducedMotion ? undefined : { opacity: [0.82, 1, 0.82] }}\n          transition={\n            reducedMotion ? { duration: 0 } : { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }\n          }\n          className=\"font-mono font-semibold tracking-tight text-brand-600 dark:text-brand-400\"\n        >\n          {glyph}\n        </motion.span>\n\n        {variant === 'bar' ? (\n          <RollingNumber\n            value={Math.round(currentPercent)}\n            suffix=\"%\"\n            className=\"font-mono text-xs font-semibold text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg,#ededed)]\"\n          />\n        ) : null}\n\n        {showLabel ? (\n          <span className=\"font-sans text-xs font-medium text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n            {resolvedLabel}\n          </span>\n        ) : null}\n      </div>\n    )\n  },\n)\n\nAsciiLoader.displayName = 'AsciiLoader'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "ascii-loader",
+    "legacySlug": "vela-ascii-loader",
+    "aliases": [
+      "vela-ascii-loader"
+    ],
+    "version": "2.0.2",
+    "sha256": "5bf4cc7b51f1baeb",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/ascii-loader.tsx",
+    "importPath": "@/components/vela/ui/ascii-loader",
+    "exports": [
+      "AsciiLoader",
+      "AsciiLoaderLabels",
+      "AsciiLoaderProps",
+      "AsciiLoaderVariant"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "AsciiLoaderLabels",
+    "aliasedFrom": "vela-ascii-loader"
+  }
+}

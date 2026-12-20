@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives",
+  "type": "registry:lib",
+  "title": "Motion Primitives",
+  "description": "Standalone @vela/ui module (ui/src/lib/motion-primitives.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/drawn-check.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "files": [
+    {
+      "path": "registry/lib/vela/motion-primitives.tsx",
+      "type": "registry:lib",
+      "target": "src/lib/vela/motion-primitives.tsx",
+      "content": "// @vela-source: motion-primitives @2.0.2 sha256:483420249a188fd1\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion, type Transition } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_INSTANT_TRANSITION,\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\nimport { DrawnCheck, type DrawnCheckProps } from '@/lib/vela/drawn-check'\nexport {\n  RollingNumber,\n  type RollingNumberProps,\n} from '@/components/vela/ui/rolling-number'\nexport { DrawnCheck, type DrawnCheckProps }\n\nexport interface SlidingIndicatorProps {\n  /** 共享元素布局动画 ID */\n  layoutId: string\n  /** 弹簧过渡参数（默认 VELA_SPRING.smooth） */\n  transition?: Transition\n  /** 自定义类名 */\n  className?: string\n  /** 自定义样式 */\n  style?: React.CSSProperties\n}\n\n/**\n * 基于 `motion.span layoutId` 的共享元素弹簧滑块/高亮环封装。\n */\nexport const SlidingIndicator = React.forwardRef<HTMLSpanElement, SlidingIndicatorProps>(\n  ({ layoutId, transition = VELA_SPRING.smooth, className, style }, ref) => {\n    const reducedMotion = useReducedMotionSafe()\n\n    return (\n      <motion.span\n        ref={ref}\n        aria-hidden=\"true\"\n        data-slot=\"sliding-indicator\"\n        data-layout-id={layoutId}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        layoutId={layoutId}\n        transition={reducedMotion ? VELA_INSTANT_TRANSITION : transition}\n        style={style}\n        className={cn('pointer-events-none absolute inset-0 rounded-[inherit]', className)}\n      />\n    )\n  },\n)\nSlidingIndicator.displayName = 'SlidingIndicator'\n\nexport interface LayoutSpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {\n  /** 是否处于加载态 */\n  loading: boolean\n  /** 原始占位内容（加载时保持挂载仅透明度归零，确保 0px 宽度/高度抖动） */\n  children: React.ReactNode\n  /** 自定义旋转指示器 */\n  spinner?: React.ReactNode\n  /** 加载态读屏提示文案（默认 'Loading'，传空字符串可禁用 sr-only 文本） */\n  loadingLabel?: string\n  /** 加载时是否对辅助技术隐藏原占位内容（默认 true；嵌入 Button 时可设为 false 以保留按钮可访问名称） */\n  hideContentFromAT?: boolean\n  /** 旋转器尺寸（px，默认 16） */\n  spinnerSize?: number\n  /** 原内容占位层样式类 */\n  contentClassName?: string\n  /** 叠加旋转层样式类 */\n  spinnerClassName?: string\n}\n\n/**\n * 零布局抖动双层叠置 Loading 原语：\n * - 底层保留原始 children 占位（加载态设为 opacity: 0 + aria-hidden），确保按钮或标签 0px 宽度/高度抖动；\n * - 顶层通过 `AnimatePresence` 居中淡入旋转器；\n * - 在 `prefers-reduced-motion` 下移除缩放与持续旋转动画，仅保留 <= 120ms 瞬态透明度切换。\n */\nexport const LayoutSpinner = React.forwardRef<HTMLSpanElement, LayoutSpinnerProps>(\n  (\n    {\n      loading,\n      children,\n      spinner,\n      loadingLabel = 'Loading',\n      hideContentFromAT = true,\n      spinnerSize = 16,\n      contentClassName,\n      spinnerClassName,\n      className,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const layerTransition = reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy\n\n    return (\n      <span\n        ref={ref}\n        data-slot=\"layout-spinner\"\n        data-loading={loading ? 'true' : 'false'}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        aria-busy={loading || undefined}\n        className={cn('relative inline-flex items-center justify-center', className)}\n        {...props}\n      >\n        <motion.span\n          data-slot=\"layout-spinner-content\"\n          aria-hidden={loading && hideContentFromAT ? true : undefined}\n          animate={{\n            opacity: loading ? 0 : 1,\n            scale: loading && !reducedMotion ? 0.96 : 1,\n          }}\n          transition={layerTransition}\n          className={cn(\n            'inline-flex items-center justify-center gap-2',\n            loading && 'pointer-events-none select-none',\n            contentClassName,\n          )}\n        >\n          {children}\n        </motion.span>\n\n        <AnimatePresence initial={false}>\n          {loading ? (\n            <motion.span\n              key=\"spinner\"\n              data-slot=\"layout-spinner-overlay\"\n              role=\"status\"\n              aria-live=\"polite\"\n              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}\n              animate={{ opacity: 1, scale: 1 }}\n              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}\n              transition={layerTransition}\n              className={cn(\n                'pointer-events-none absolute inset-0 inline-flex items-center justify-center',\n                spinnerClassName,\n              )}\n            >\n              {spinner ?? (\n                <svg\n                  aria-hidden=\"true\"\n                  data-slot=\"layout-spinner-icon\"\n                  width={spinnerSize}\n                  height={spinnerSize}\n                  viewBox=\"0 0 24 24\"\n                  fill=\"none\"\n                  className={cn('shrink-0', !reducedMotion && 'animate-spin')}\n                >\n                  <circle\n                    cx=\"12\"\n                    cy=\"12\"\n                    r=\"9\"\n                    stroke=\"currentColor\"\n                    strokeWidth=\"2.5\"\n                    className=\"opacity-25\"\n                  />\n                  <path\n                    d=\"M21 12a9 9 0 0 0-9-9\"\n                    stroke=\"currentColor\"\n                    strokeWidth=\"2.5\"\n                    strokeLinecap=\"round\"\n                  />\n                </svg>\n              )}\n              {loadingLabel ? <span className=\"sr-only\">{loadingLabel}</span> : null}\n            </motion.span>\n          ) : null}\n        </AnimatePresence>\n      </span>\n    )\n  },\n)\nLayoutSpinner.displayName = 'LayoutSpinner'\n\nexport interface CopyMorphProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {\n  /** 是否处于已复制确认态 */\n  copied: boolean\n  /** 图标尺寸（px，默认 16，固定宽高确保 0px 布局抖动） */\n  size?: number\n  /** 图标线条粗细（默认 2） */\n  strokeWidth?: number\n  /** 自定义常态复制图标 */\n  copyIcon?: React.ReactNode\n  /** 自定义已复制图标（默认使用逐笔绘制的 `<DrawnCheck />`） */\n  copiedIcon?: React.ReactNode\n  /** 已复制时的读屏提示文案（可选） */\n  copiedLabel?: string\n}\n\n/**\n * Copy -> DrawnCheck 原地物理变形原语：\n * - 固定等宽高盒模型，状态切换 0px 布局抖动；\n * - 复制成功时通过 `VELA_SPRING.bouncy` 原地弹出并逐笔绘出 `<DrawnCheck />`；\n * - 在 `prefers-reduced-motion` 下移除缩放与旋转，仅保留 <= 120ms 瞬态透明度切换。\n */\nexport const CopyMorph = React.forwardRef<HTMLSpanElement, CopyMorphProps>(\n  (\n    {\n      copied,\n      size = 16,\n      strokeWidth = 2,\n      copyIcon,\n      copiedIcon,\n      copiedLabel,\n      className,\n      style,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n\n    return (\n      <span\n        ref={ref}\n        data-slot=\"copy-morph\"\n        data-state={copied ? 'copied' : 'idle'}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        style={{ width: size, height: size, ...style }}\n        className={cn('relative inline-flex shrink-0 items-center justify-center', className)}\n        {...props}\n      >\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          {copied ? (\n            <motion.span\n              key=\"copied\"\n              data-slot=\"copy-morph-copied\"\n              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -12 }}\n              animate={{ opacity: 1, scale: 1, rotate: 0 }}\n              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: 12 }}\n              transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.bouncy}\n              className=\"inline-flex items-center justify-center\"\n            >\n              {copiedIcon ?? <DrawnCheck size={size} strokeWidth={Math.max(strokeWidth, 2.2)} />}\n            </motion.span>\n          ) : (\n            <motion.span\n              key=\"copy\"\n              data-slot=\"copy-morph-idle\"\n              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}\n              animate={{ opacity: 1, scale: 1 }}\n              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}\n              transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n              className=\"inline-flex items-center justify-center\"\n            >\n              {copyIcon ?? (\n                <svg\n                  aria-hidden=\"true\"\n                  data-slot=\"copy-morph-icon\"\n                  width={size}\n                  height={size}\n                  viewBox=\"0 0 24 24\"\n                  fill=\"none\"\n                  stroke=\"currentColor\"\n                  strokeWidth={strokeWidth}\n                  strokeLinecap=\"round\"\n                  strokeLinejoin=\"round\"\n                  className=\"inline-block shrink-0\"\n                >\n                  <rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" />\n                  <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />\n                </svg>\n              )}\n            </motion.span>\n          )}\n        </AnimatePresence>\n        {copiedLabel !== undefined ? (\n          <span className=\"sr-only\" aria-live=\"polite\">\n            {copied ? copiedLabel : ''}\n          </span>\n        ) : null}\n      </span>\n    )\n  },\n)\nCopyMorph.displayName = 'CopyMorph'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "motion-primitives",
+    "legacySlug": "vela-motion-primitives",
+    "aliases": [
+      "vela-motion-primitives"
+    ],
+    "version": "2.0.2",
+    "sha256": "483420249a188fd1",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/lib/motion-primitives.tsx",
+    "importPath": "@/lib/vela/motion-primitives",
+    "exports": [
+      "CopyMorph",
+      "CopyMorphProps",
+      "DrawnCheck",
+      "DrawnCheckProps",
+      "LayoutSpinner",
+      "LayoutSpinnerProps",
+      "RollingNumber",
+      "RollingNumberProps",
+      "SlidingIndicator",
+      "SlidingIndicatorProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-motion-primitives"
+  }
+}

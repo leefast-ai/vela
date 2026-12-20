@@ -1,0 +1,116 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar-stack",
+  "type": "registry:ui",
+  "title": "Avatar Stack",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/avatar-stack.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/avatar-stack",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/avatar.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-inverse-fg": "var(--v-inverse-fg)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-raised": "var(--v-raised)",
+      "color-v-success": "var(--v-success)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "color-v-warning": "var(--v-warning)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-inverse-fg": "oklch(0.992 0.002 260)",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-raised": "oklch(1.000 0.000 0)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)",
+      "v-warning": "oklch(0.715 0.155 72)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-inverse-fg": "oklch(0.165 0.008 265)",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-raised": "oklch(0.258 0.012 265)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)",
+      "v-warning": "oklch(0.785 0.145 72)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/avatar-stack.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/avatar-stack.tsx",
+      "content": "// @vela-source: avatar-stack @2.0.2 sha256:e75a90b9623fa8e4\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\nimport { getFallbackColorClass, getInitials } from '@/components/vela/ui/avatar'\n\nfunction _useStandaloneLocale() {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface AvatarStackItem {\n  id: string\n  name: string\n  src?: string\n  role?: string\n  status?: 'online' | 'offline' | 'busy'\n}\n\nexport type AvatarStackSize = 'sm' | 'md' | 'lg'\n\nexport interface AvatarStackProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 成员头像列表 */\n  items: readonly AvatarStackItem[]\n  /** 最多直接显示的头像数量（默认 4，超出聚合为 +N 胶囊） */\n  max?: number\n  /** 头像尺寸（默认 `'md'`） */\n  size?: AvatarStackSize\n  /** 点击某个头像的回调 */\n  onItemClick?: (item: AvatarStackItem) => void\n  /** 点击 +N 溢出胶囊的回调 */\n  onOverflowClick?: (overflowItems: readonly AvatarStackItem[]) => void\n}\n\nconst SIZE_MAP: Record<AvatarStackSize, { avatar: string; text: string; pill: string; overlap: string }> = {\n  sm: { avatar: 'size-7', text: 'text-[11px]', pill: 'h-7 px-2 text-[11px]', overlap: '-space-x-2' },\n  md: { avatar: 'size-9', text: 'text-xs', pill: 'h-9 px-2.5 text-xs', overlap: '-space-x-2.5' },\n  lg: { avatar: 'size-11', text: 'text-sm', pill: 'h-11 px-3 text-xs', overlap: '-space-x-3' },\n}\n\nconst STATUS_DOT: Record<'online' | 'offline' | 'busy', string> = {\n  online: 'bg-v-success',\n  offline: 'bg-v-fg-subtle',\n  busy: 'bg-v-warning',\n}\n\n/**\n * 头像堆叠组：重叠圆形头像队列 + `+N` 溢出计数胶囊 + 悬停弹簧展开与成员提示。\n */\nexport function AvatarStack({\n  items,\n  max = 4,\n  size = 'md',\n  onItemClick,\n  onOverflowClick,\n  className,\n  ...props\n}: AvatarStackProps) {\n  const { select } = _useStandaloneLocale()\n  const reducedMotion = useReducedMotionSafe()\n  const [hoveredId, setHoveredId] = React.useState<string | null>(null)\n  const [overflowOpen, setOverflowOpen] = React.useState(false)\n\n  const visible = items.slice(0, max)\n  const overflowItems = items.slice(max)\n  const s = SIZE_MAP[size]\n\n  return (\n    <div\n      data-slot=\"avatar-stack\"\n      data-count={items.length}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      className={cn('inline-flex items-center', s.overlap, className)}\n      {...props}\n    >\n      {visible.map((item) => {\n        const isHovered = hoveredId === item.id\n        return (\n          <div\n            key={item.id}\n            className=\"relative inline-flex\"\n            onMouseEnter={() => setHoveredId(item.id)}\n            onMouseLeave={() => setHoveredId((prev) => (prev === item.id ? null : prev))}\n          >\n            <motion.button\n              type=\"button\"\n              data-avatar-id={item.id}\n              aria-label={\n                item.role\n                  ? select(`${item.name}（${item.role}）`, `${item.name} (${item.role})`)\n                  : item.name\n              }\n              animate={\n                reducedMotion\n                  ? undefined\n                  : { y: isHovered ? -3 : 0, scale: isHovered ? 1.06 : 1 }\n              }\n              transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n              onFocus={() => setHoveredId(item.id)}\n              onBlur={() => setHoveredId((prev) => (prev === item.id ? null : prev))}\n              onClick={() => onItemClick?.(item)}\n              className={cn(\n                'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-v-surface hover:z-10 focus-visible:z-10 focus-visible:outline-hidden focus-visible:ring-v-accent',\n                s.avatar,\n                !item.src && getFallbackColorClass(item.name),\n                onItemClick ? 'cursor-pointer' : 'cursor-default',\n              )}\n            >\n              {item.src ? (\n                <img\n                  src={item.src}\n                  alt={item.name}\n                  className=\"size-full object-cover\"\n                />\n              ) : (\n                <span className={cn('font-semibold select-none', s.text)}>\n                  {getInitials(item.name)}\n                </span>\n              )}\n              {item.status ? (\n                <span\n                  aria-hidden=\"true\"\n                  className={cn(\n                    'absolute right-0 bottom-0 size-2 rounded-full ring-1 ring-v-surface',\n                    STATUS_DOT[item.status],\n                  )}\n                />\n              ) : null}\n            </motion.button>\n\n            <AnimatePresence>\n              {isHovered ? (\n                <motion.div\n                  role=\"tooltip\"\n                  data-slot=\"avatar-stack-tooltip\"\n                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}\n                  animate={{ opacity: 1, y: 0, scale: 1 }}\n                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}\n                  transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                  className=\"pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg bg-v-fg px-2.5 py-1 text-[11px] font-medium text-v-inverse-fg shadow-v-overlay\"\n                >\n                  <span>{item.name}</span>\n                  {item.role ? (\n                    <span className=\"ml-1.5 opacity-75\">· {item.role}</span>\n                  ) : null}\n                </motion.div>\n              ) : null}\n            </AnimatePresence>\n          </div>\n        )\n      })}\n\n      {overflowItems.length > 0 ? (\n        <div\n          className=\"relative inline-flex\"\n          onMouseEnter={() => setOverflowOpen(true)}\n          onMouseLeave={() => setOverflowOpen(false)}\n        >\n          <button\n            type=\"button\"\n            data-slot=\"avatar-stack-overflow\"\n            aria-label={select(\n              `其余 ${overflowItems.length} 位成员`,\n              `${overflowItems.length} more members`,\n            )}\n            aria-expanded={overflowOpen}\n            onFocus={() => setOverflowOpen(true)}\n            onBlur={() => setOverflowOpen(false)}\n            onClick={() => {\n              setOverflowOpen((prev) => !prev)\n              onOverflowClick?.(overflowItems)\n            }}\n            className={cn(\n              'relative z-0 inline-flex cursor-pointer items-center justify-center rounded-full bg-v-muted font-mono font-semibold text-v-fg ring-2 ring-v-surface tabular-nums transition-colors duration-150 hover:z-10 hover:bg-v-track focus-visible:z-10 focus-visible:outline-hidden focus-visible:ring-v-accent',\n              s.pill,\n            )}\n          >\n            +{overflowItems.length}\n          </button>\n\n          <AnimatePresence>\n            {overflowOpen ? (\n              <motion.div\n                role=\"tooltip\"\n                data-slot=\"avatar-stack-overflow-list\"\n                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.97 }}\n                animate={{ opacity: 1, y: 0, scale: 1 }}\n                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.97 }}\n                transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n                className=\"absolute top-full left-1/2 z-30 mt-2 min-w-36 -translate-x-1/2 rounded-xl border border-v-border-card bg-v-raised p-2 shadow-v-overlay backdrop-blur-[var(--v-glass-blur,0px)]\"\n              >\n                <div className=\"mb-1 px-1.5 text-[10px] font-semibold text-v-fg-subtle\">\n                  {select(\n                    `其他成员（${overflowItems.length}）`,\n                    `Other members (${overflowItems.length})`,\n                  )}\n                </div>\n                <ul className=\"space-y-1\">\n                  {overflowItems.map((m) => (\n                    <li\n                      key={m.id}\n                      className=\"flex items-center justify-between gap-2 rounded-md px-1.5 py-0.5 text-xs text-v-fg\"\n                    >\n                      <span className=\"truncate font-medium\">{m.name}</span>\n                      {m.role ? (\n                        <span className=\"shrink-0 text-[10px] text-v-fg-muted\">{m.role}</span>\n                      ) : null}\n                    </li>\n                  ))}\n                </ul>\n              </motion.div>\n            ) : null}\n          </AnimatePresence>\n        </div>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "avatar-stack",
+    "legacySlug": "vela-avatar-stack",
+    "aliases": [
+      "vela-avatar-stack"
+    ],
+    "version": "2.0.2",
+    "sha256": "e75a90b9623fa8e4",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/avatar-stack.tsx",
+    "importPath": "@/components/vela/ui/avatar-stack",
+    "exports": [
+      "AvatarStack",
+      "AvatarStackItem",
+      "AvatarStackProps",
+      "AvatarStackSize"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "follow-up-suggestions",
+  "type": "registry:component",
+  "title": "Follow Up Suggestions",
+  "description": "Standalone @vela/ai module (ai/src/chat/follow-up-suggestions.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/follow-up-suggestions",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-hover-tint": "color-mix(in srgb, var(--vela-fg) 4%, var(--vela-surface))",
+      "vela-shadow-card-hover": "0 0 0 1px rgb(0 0 0 / 0.16), 0 2px 4px rgb(0 0 0 / 0.06), 0 8px 20px rgb(0 0 0 / 0.07), 0 16px 32px rgb(0 0 0 / 0.06)",
+      "vela-subtle": "#f4f4f5",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-hover-tint": "color-mix(in srgb, var(--vela-fg) 6%, var(--vela-surface))",
+      "vela-shadow-card-hover": "0 0 0 1px rgb(255 255 255 / 0.2), 0 8px 24px rgb(0 0 0 / 0.5)",
+      "vela-subtle": "#1c1c1c",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/follow-up-suggestions.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/follow-up-suggestions.tsx",
+      "content": "// @vela-source: follow-up-suggestions @2.0.2 sha256:5ffb1fe4ac7fa440\n'use client';\n\nimport { useEffect, useState, type ReactNode } from 'react'\nimport { motion } from 'motion/react'\nimport { ArrowRight, ArrowUpRight } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface FollowUpSuggestionsLabels {\n  suggestionsTitle: string\n  suggestionsAriaLabel: string\n  suggestionsEmpty: string\n}\n\nexport const DEFAULT_FOLLOW_UP_SUGGESTIONS_LABELS: FollowUpSuggestionsLabels = {\n  suggestionsTitle: \"Follow-ups\",\n  suggestionsAriaLabel: \"Follow-up suggestions\",\n  suggestionsEmpty: \"No follow-up suggestions\",\n}\nfunction _useStandaloneLocale(labels?: Partial<FollowUpSuggestionsLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    ai: {\n      suggestionsTitle: labels?.suggestionsTitle ?? \"Follow-ups\",\n      suggestionsAriaLabel: labels?.suggestionsAriaLabel ?? \"Follow-up suggestions\",\n      suggestionsEmpty: labels?.suggestionsEmpty ?? \"No follow-up suggestions\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\n\nexport type SuggestionsVariant = 'chips' | 'cards' | 'list'\n\nexport interface FollowUpSuggestionItem {\n  id?: string\n  /** 芯片/卡片展示文案 */\n  label: string\n  /** 点击触发提交的实际提示词（默认同 `label`） */\n  prompt?: string\n  /** 可选副说明（在 `cards` 变体中展示为第二行摘要） */\n  description?: string\n  /** 可选前置图标 */\n  icon?: ReactNode\n  /** 可选分类短标签 */\n  tag?: string\n}\n\nexport type SuggestionItem = FollowUpSuggestionItem\n\nexport interface FollowUpSuggestionsProps {\n  /** 追问建议列表（支持字符串或结构化对象） */\n  suggestions: readonly (string | FollowUpSuggestionItem)[]\n  /** 点击某条建议回调 */\n  onSelect?: (prompt: string, item: FollowUpSuggestionItem) => void\n  /** 分组标题（传 `null` 可隐藏） */\n  title?: ReactNode\n  /** 视觉变体：`'chips'` 胶囊芯片 / `'cards'` 容器查询卡片网格 / `'list'` 极简行列表 */\n  variant?: SuggestionsVariant\n  /** 兼容旧版排列方式：`'wrap'` -> `'chips'`，`'stack'` -> `'list'`（未显式传 `variant` 时生效） */\n  layout?: 'wrap' | 'stack'\n  /** 禁用交互 */\n  disabled?: boolean\n  /** 容器可访问标签（默认随语言自动切换） */\n  ariaLabel?: string\n  /** 空态提示文案（配合 `showEmpty` 或显式传入时展示） */\n  emptyText?: ReactNode\n  /** 建议为空时是否展示空态提示（默认 false，保持零破坏不渲染） */\n  showEmpty?: boolean\n  /** 画廊悬停微剧本开关：触发交错波浪轻抬演示 */\n  playing?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<FollowUpSuggestionsLabels>\n}\n\nexport type SuggestionsProps = FollowUpSuggestionsProps\n\n/** 标志性四芒紫罗兰 AI 星标（#8C59FF / dark:#B4A0FF） */\nfunction FourPointSparkle({ className }: { className?: string }) {\n  return (\n    <svg\n      viewBox=\"0 0 16 16\"\n      fill=\"currentColor\"\n      aria-hidden=\"true\"\n      data-slot=\"suggestion-sparkle\"\n      className={cn('size-3.5 shrink-0 text-v-accent-text ', className)}\n    >\n      <path d=\"M8 1C8.35 4.85 11.15 7.65 15 8C11.15 8.35 8.35 11.15 8 15C7.65 11.15 4.85 8.35 1 8C4.85 7.65 7.65 4.85 8 1Z\" />\n    </svg>\n  )\n}\n\nexport function FollowUpSuggestions({\n  suggestions,\n  onSelect,\n  title,\n  variant,\n  layout = 'wrap',\n  disabled = false,\n  ariaLabel,\n  emptyText,\n  showEmpty = false,\n  playing = false,\n  className,\n labels, }: FollowUpSuggestionsProps) {\n  const { locale, messages } = _useStandaloneLocale(labels)\n  const resolvedTitle = title === undefined ? messages.ai.suggestionsTitle : title\n  const resolvedAriaLabel = ariaLabel ?? messages.ai.suggestionsAriaLabel\n  const resolvedEmptyText = emptyText ?? messages.ai.suggestionsEmpty\n  const reducedMotion = useReducedMotionSafe()\n  const [waveIndex, setWaveIndex] = useState<number>(-1)\n\n  const resolvedVariant: SuggestionsVariant = variant ?? (layout === 'stack' ? 'list' : 'chips')\n  const count = suggestions.length\n\n  // 画廊悬停微剧本：逐个交错波浪轻抬\n  useEffect(() => {\n    if (!playing || disabled || reducedMotion || count === 0 || typeof window === 'undefined') {\n      setWaveIndex(-1)\n      return\n    }\n\n    let step = 0\n    setWaveIndex(0)\n    const timer = window.setInterval(() => {\n      step = (step + 1) % count\n      setWaveIndex(step)\n    }, 420)\n\n    return () => {\n      window.clearInterval(timer)\n    }\n  }, [playing, disabled, reducedMotion, count])\n\n  if (count === 0) {\n    if (!showEmpty && emptyText === undefined) return null\n    return (\n      <div\n        role=\"region\"\n        aria-label={resolvedAriaLabel}\n        data-slot=\"follow-up-suggestions\"\n        data-empty=\"true\"\n        data-locale={locale}\n        className={cn(\n          'rounded-xl border border-dashed border-v-border-hairline px-3.5 py-2.5 text-xs text-v-fg-muted',\n          className,\n        )}\n      >\n        {resolvedEmptyText}\n      </div>\n    )\n  }\n\n  const normalized: FollowUpSuggestionItem[] = suggestions.map((entry, idx) =>\n    typeof entry === 'string'\n      ? { id: `suggestion-${idx}`, label: entry, prompt: entry }\n      : { id: entry.id ?? `suggestion-${idx}`, ...entry, prompt: entry.prompt ?? entry.label },\n  )\n\n  return (\n    <div\n      role=\"region\"\n      aria-label={resolvedAriaLabel}\n      data-slot=\"follow-up-suggestions\"\n      data-layout={layout}\n      data-variant={resolvedVariant}\n      data-locale={locale}\n      data-playing={playing ? 'true' : 'false'}\n      className={cn('@container space-y-2.5', className)}\n    >\n      {resolvedTitle !== null ? (\n        <div className=\"flex items-center gap-1.5 text-xs font-medium text-v-fg-muted\">\n          <FourPointSparkle className=\"size-3.5\" />\n          <span>{resolvedTitle}</span>\n        </div>\n      ) : null}\n\n      {resolvedVariant === 'chips' ? (\n        <div className=\"flex flex-wrap items-center gap-2\">\n          {normalized.map((item, idx) => {\n            const isWaveLifted = playing && waveIndex === idx && !reducedMotion\n            return (\n              <motion.button\n                key={item.id}\n                type=\"button\"\n                disabled={disabled}\n                data-slot=\"suggestion-item\"\n                data-wave-active={isWaveLifted ? 'true' : 'false'}\n                onClick={() => onSelect?.(item.prompt ?? item.label, item)}\n                initial={reducedMotion ? false : { opacity: 0, y: 8 }}\n                animate={\n                  isWaveLifted\n                    ? { opacity: 1, y: -3 }\n                    : { opacity: 1, y: 0 }\n                }\n                transition={\n                  reducedMotion\n                    ? { duration: 0 }\n                    : {\n                        ...VELA_SPRING.snappy,\n                        delay: playing ? 0 : 0.05 * idx,\n                      }\n                }\n                whileHover={disabled || reducedMotion ? undefined : { y: -2 }}\n                whileTap={disabled || reducedMotion ? undefined : { scale: 0.97 }}\n                className={cn(\n                  'group inline-flex max-w-full items-center gap-2 rounded-full bg-v-surface px-3.5 py-1.5 text-left text-xs font-medium text-v-fg shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--vela-fg)_14%,transparent)] transition-colors hover:bg-v-hover-tint focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-v-accent-ring disabled:pointer-events-none disabled:opacity-50',\n                  isWaveLifted && 'bg-[var(--vela-hover-tint,#f4f4f5)]',\n                )}\n              >\n                <span className=\"shrink-0\">\n                  {item.icon ?? <FourPointSparkle className=\"size-3\" />}\n                </span>\n                <span className=\"truncate\">{item.label}</span>\n                {item.tag ? (\n                  <span className=\"shrink-0 rounded-full bg-[var(--vela-subtle,#f4f4f5)] px-1.5 py-0.5 text-[10px] text-v-fg-muted\">\n                    {item.tag}\n                  </span>\n                ) : null}\n              </motion.button>\n            )\n          })}\n        </div>\n      ) : null}\n\n      {resolvedVariant === 'cards' ? (\n        <div className=\"grid grid-cols-1 gap-2.5 @[480px]:grid-cols-2\">\n          {normalized.map((item, idx) => {\n            const isWaveLifted = playing && waveIndex === idx && !reducedMotion\n            return (\n              <motion.button\n                key={item.id}\n                type=\"button\"\n                disabled={disabled}\n                data-slot=\"suggestion-item\"\n                data-wave-active={isWaveLifted ? 'true' : 'false'}\n                onClick={() => onSelect?.(item.prompt ?? item.label, item)}\n                initial={reducedMotion ? false : { opacity: 0, y: 8 }}\n                animate={\n                  isWaveLifted\n                    ? { opacity: 1, y: -3 }\n                    : { opacity: 1, y: 0 }\n                }\n                transition={\n                  reducedMotion\n                    ? { duration: 0 }\n                    : {\n                        ...VELA_SPRING.snappy,\n                        delay: playing ? 0 : 0.05 * idx,\n                      }\n                }\n                whileHover={disabled || reducedMotion ? undefined : { y: -2 }}\n                whileTap={disabled || reducedMotion ? undefined : { scale: 0.97 }}\n                className={cn(\n                  'group flex flex-col justify-between gap-2 rounded-[20px] bg-v-surface p-3.5 text-left text-v-fg shadow-v-card transition-all hover:bg-v-hover-tint hover:shadow-[var(--vela-shadow-card-hover)] focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-v-accent-ring disabled:pointer-events-none disabled:opacity-50 backdrop-blur-[var(--v-glass-blur,0px)]',\n                  isWaveLifted && 'shadow-[var(--vela-shadow-card-hover)]',\n                )}\n              >\n                <div className=\"flex w-full items-center justify-between gap-2\">\n                  <span className=\"flex size-7 items-center justify-center rounded-xl bg-v-accent-soft text-v-accent-text \">\n                    {item.icon ?? <FourPointSparkle className=\"size-3.5\" />}\n                  </span>\n                  <div className=\"flex items-center gap-1.5\">\n                    {item.tag ? (\n                      <span className=\"rounded-full bg-[var(--vela-subtle,#f4f4f5)] px-2 py-0.5 text-[10px] font-medium text-v-fg-muted\">\n                        {item.tag}\n                      </span>\n                    ) : null}\n                    <ArrowUpRight\n                      className=\"size-3.5 text-v-fg-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-v-accent-text motion-reduce:transition-none \"\n                      aria-hidden=\"true\"\n                    />\n                  </div>\n                </div>\n                <div className=\"min-w-0\">\n                  <span className=\"block text-[13px] font-semibold leading-5 text-v-fg\">\n                    {item.label}\n                  </span>\n                  {item.description ? (\n                    <span className=\"mt-0.5 block line-clamp-2 text-xs leading-4 text-v-fg-muted\">\n                      {item.description}\n                    </span>\n                  ) : null}\n                </div>\n              </motion.button>\n            )\n          })}\n        </div>\n      ) : null}\n\n      {resolvedVariant === 'list' ? (\n        <div className=\"overflow-hidden rounded-2xl bg-v-surface shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]\">\n          <div className=\"divide-y divide-[var(--vela-border,rgb(0_0_0/0.08))]\">\n            {normalized.map((item, idx) => {\n              const isWaveLifted = playing && waveIndex === idx && !reducedMotion\n              return (\n                <motion.button\n                  key={item.id}\n                  type=\"button\"\n                  disabled={disabled}\n                  data-slot=\"suggestion-item\"\n                  data-wave-active={isWaveLifted ? 'true' : 'false'}\n                  onClick={() => onSelect?.(item.prompt ?? item.label, item)}\n                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}\n                  animate={{ opacity: 1, y: 0 }}\n                  transition={\n                    reducedMotion\n                      ? { duration: 0 }\n                      : {\n                          ...VELA_SPRING.snappy,\n                          delay: playing ? 0 : 0.05 * idx,\n                        }\n                  }\n                  whileTap={disabled || reducedMotion ? undefined : { scale: 0.99 }}\n                  className={cn(\n                    'group flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-xs font-medium text-v-fg transition-colors hover:bg-v-hover-tint focus-visible:bg-[var(--vela-hover-tint,#f4f4f5)] focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50',\n                    isWaveLifted && 'bg-[var(--vela-hover-tint,#f4f4f5)]',\n                  )}\n                >\n                  <span className=\"flex min-w-0 items-center gap-2.5\">\n                    <span className=\"shrink-0\">\n                      {item.icon ?? <FourPointSparkle className=\"size-3.5\" />}\n                    </span>\n                    <span className=\"truncate\">{item.label}</span>\n                    {item.tag ? (\n                      <span className=\"shrink-0 rounded-full bg-[var(--vela-subtle,#f4f4f5)] px-1.5 py-0.5 text-[10px] text-v-fg-muted\">\n                        {item.tag}\n                      </span>\n                    ) : null}\n                  </span>\n                  <ArrowRight\n                    className={cn(\n                      'size-3.5 shrink-0 text-v-accent-text transition-all duration-200 motion-reduce:transition-none ',\n                      isWaveLifted\n                        ? 'translate-x-0 opacity-100'\n                        : '-translate-x-1.5 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100',\n                    )}\n                    aria-hidden=\"true\"\n                  />\n                </motion.button>\n              )\n            })}\n          </div>\n        </div>\n      ) : null}\n    </div>\n  )\n}\n\nexport const Suggestions = FollowUpSuggestions\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "follow-up-suggestions",
+    "legacySlug": "vela-follow-up-suggestions",
+    "aliases": [
+      "vela-follow-up-suggestions"
+    ],
+    "version": "2.0.2",
+    "sha256": "5ffb1fe4ac7fa440",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/follow-up-suggestions.tsx",
+    "importPath": "@/components/vela/ai/follow-up-suggestions",
+    "exports": [
+      "FollowUpSuggestionItem",
+      "FollowUpSuggestions",
+      "FollowUpSuggestionsLabels",
+      "FollowUpSuggestionsProps",
+      "SuggestionItem",
+      "Suggestions",
+      "SuggestionsProps",
+      "SuggestionsVariant"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "FollowUpSuggestionsLabels"
+  }
+}

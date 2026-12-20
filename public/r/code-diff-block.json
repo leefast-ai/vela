@@ -1,0 +1,125 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-diff-block",
+  "type": "registry:component",
+  "title": "Code Diff Block",
+  "description": "Standalone @vela/ai module (ai/src/agents/code-diff-block.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/code-diff-block",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/motion-primitives.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/code-diff-block.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/code-diff-block.tsx",
+      "content": "// @vela-source: code-diff-block @2.0.2 sha256:ba558c46dc447a35\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { FileCode2 } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { CopyMorph, SlidingIndicator } from '@/lib/vela/motion-primitives'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport type CodeDiffBlockMode = 'unified' | 'split'\n\nexport interface CodeDiffBlockLine {\n  type: 'context' | 'added' | 'removed'\n  content: string\n  oldLine?: number\n  newLine?: number\n}\n\nexport interface CodeDiffBlockLabels {\n  unified: string\n  split: string\n  copy: string\n  copied: string\n}\n\nconst DEFAULT_DIFF_LABELS: CodeDiffBlockLabels = {\n  unified: 'Unified',\n  split: 'Split',\n  copy: 'Copy',\n  copied: 'Copied',\n}\n\nexport interface CodeDiffBlockProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** File path header */\n  filename?: string\n  /** Optional language badge */\n  language?: string\n  /** Pre-computed diff lines (takes precedence over oldCode/newCode) */\n  lines?: readonly CodeDiffBlockLine[]\n  /** Original code text when computing diff automatically */\n  oldCode?: string\n  /** Updated code text when computing diff automatically */\n  newCode?: string\n  /** Controlled view mode */\n  mode?: CodeDiffBlockMode\n  /** Uncontrolled initial view mode */\n  defaultMode?: CodeDiffBlockMode\n  /** Mode change callback */\n  onModeChange?: (mode: CodeDiffBlockMode) => void\n  /** Show copy button for resulting code (default true) */\n  copyable?: boolean\n  /** Override UI labels (zero mandatory locale dependency) */\n  labels?: Partial<CodeDiffBlockLabels>\n}\n\nfunction computeSimpleDiff(oldCode: string, newCode: string): CodeDiffBlockLine[] {\n  const a = oldCode.split('\\n')\n  const b = newCode.split('\\n')\n  const m = a.length\n  const n = b.length\n  const dp: number[][] = Array.from({ length: m + 1 }, () => Array<number>(n + 1).fill(0))\n\n  for (let i = m - 1; i >= 0; i--) {\n    for (let j = n - 1; j >= 0; j--) {\n      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1])\n    }\n  }\n\n  const out: CodeDiffBlockLine[] = []\n  let i = 0\n  let j = 0\n  let oldLn = 1\n  let newLn = 1\n  while (i < m && j < n) {\n    if (a[i] === b[j]) {\n      out.push({ type: 'context', content: a[i], oldLine: oldLn++, newLine: newLn++ })\n      i++\n      j++\n    } else if (dp[i + 1][j] >= dp[i][j + 1]) {\n      out.push({ type: 'removed', content: a[i], oldLine: oldLn++ })\n      i++\n    } else {\n      out.push({ type: 'added', content: b[j], newLine: newLn++ })\n      j++\n    }\n  }\n  while (i < m) {\n    out.push({ type: 'removed', content: a[i++], oldLine: oldLn++ })\n  }\n  while (j < n) {\n    out.push({ type: 'added', content: b[j++], newLine: newLn++ })\n  }\n  return out\n}\n\ninterface SplitRow {\n  left?: CodeDiffBlockLine\n  right?: CodeDiffBlockLine\n}\n\nfunction buildSplitRows(lines: readonly CodeDiffBlockLine[]): SplitRow[] {\n  const rows: SplitRow[] = []\n  let i = 0\n  while (i < lines.length) {\n    const cur = lines[i]\n    if (cur.type === 'context') {\n      rows.push({ left: cur, right: cur })\n      i++\n      continue\n    }\n    const removed: CodeDiffBlockLine[] = []\n    const added: CodeDiffBlockLine[] = []\n    while (i < lines.length && lines[i].type === 'removed') removed.push(lines[i++])\n    while (i < lines.length && lines[i].type === 'added') added.push(lines[i++])\n    const maxLen = Math.max(removed.length, added.length)\n    for (let k = 0; k < maxLen; k++) {\n      rows.push({ left: removed[k], right: added[k] })\n    }\n  }\n  return rows\n}\n\n/**\n * CodeDiffBlock — MIT lightweight Unified/Split code diff viewer with line numbers,\n * OKLCH add/remove highlights, sliding mode switcher, and `<CopyMorph />` copy button.\n */\nexport const CodeDiffBlock = React.forwardRef<HTMLDivElement, CodeDiffBlockProps>(\n  (\n    {\n      filename = 'changes.ts',\n      language,\n      lines,\n      oldCode = '',\n      newCode = '',\n      mode: controlledMode,\n      defaultMode = 'unified',\n      onModeChange,\n      copyable = true,\n      labels,\n      className,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const sliderId = React.useId()\n    const resolvedLabels = { ...DEFAULT_DIFF_LABELS, ...labels }\n    const [uncontrolledMode, setUncontrolledMode] = React.useState<CodeDiffBlockMode>(defaultMode)\n    const [copied, setCopied] = React.useState(false)\n    const isMountedRef = React.useRef(true)\n    const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)\n    const activeMode = controlledMode ?? uncontrolledMode\n\n    React.useEffect(() => {\n      isMountedRef.current = true\n      return () => {\n        isMountedRef.current = false\n        if (copyTimerRef.current !== null) {\n          clearTimeout(copyTimerRef.current)\n          copyTimerRef.current = null\n        }\n      }\n    }, [])\n\n    const diffLines = React.useMemo<readonly CodeDiffBlockLine[]>(\n      () => (lines ? lines : computeSimpleDiff(oldCode, newCode)),\n      [lines, oldCode, newCode],\n    )\n\n    const stats = React.useMemo(() => {\n      let added = 0\n      let removed = 0\n      for (const l of diffLines) {\n        if (l.type === 'added') added++\n        else if (l.type === 'removed') removed++\n      }\n      return { added, removed }\n    }, [diffLines])\n\n    const splitRows = React.useMemo(\n      () => (activeMode === 'split' ? buildSplitRows(diffLines) : []),\n      [activeMode, diffLines],\n    )\n\n    const setMode = (next: CodeDiffBlockMode) => {\n      if (controlledMode === undefined) setUncontrolledMode(next)\n      onModeChange?.(next)\n    }\n\n    const handleCopy = async () => {\n      const resultText =\n        newCode ||\n        diffLines\n          .filter((l) => l.type !== 'removed')\n          .map((l) => l.content)\n          .join('\\n')\n      try {\n        if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {\n          await navigator.clipboard.writeText(resultText)\n        }\n        if (!isMountedRef.current) return\n        if (copyTimerRef.current !== null) {\n          clearTimeout(copyTimerRef.current)\n        }\n        setCopied(true)\n        copyTimerRef.current = setTimeout(() => {\n          copyTimerRef.current = null\n          if (isMountedRef.current) setCopied(false)\n        }, 1600)\n      } catch {\n        // Ignore blocked clipboard permissions\n      }\n    }\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"code-diff-block\"\n        data-mode={activeMode}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn(\n          'overflow-hidden rounded-2xl border border-v-border-card bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          className,\n        )}\n        {...props}\n      >\n        {/* Header bar */}\n        <div className=\"flex flex-wrap items-center justify-between gap-2 border-b border-v-border-hairline bg-v-subtle px-3.5 py-2.5\">\n          <div className=\"flex min-w-0 items-center gap-2\">\n            <FileCode2 className=\"size-4 shrink-0 text-v-fg-subtle\" aria-hidden=\"true\" />\n            <span className=\"truncate font-mono text-xs font-semibold text-v-fg\">{filename}</span>\n            {language ? (\n              <span className=\"rounded bg-v-muted px-1.5 py-0.5 font-mono text-[10px] text-v-fg-muted\">\n                {language}\n              </span>\n            ) : null}\n            <span className=\"inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tabular-nums\">\n              <span className=\"text-v-success-text\">+{stats.added}</span>\n              <span className=\"text-v-danger-text\">-{stats.removed}</span>\n            </span>\n          </div>\n\n          <div className=\"flex items-center gap-2\">\n            <div\n              role=\"group\"\n              aria-label=\"Diff view mode\"\n              className=\"inline-flex items-center rounded-lg border border-v-border-hairline bg-v-surface p-0.5 text-[11px]\"\n            >\n              {(['unified', 'split'] as const).map((m) => {\n                const selected = activeMode === m\n                return (\n                  <button\n                    key={m}\n                    type=\"button\"\n                    aria-pressed={selected}\n                    onClick={() => setMode(m)}\n                    className={cn(\n                      'relative cursor-pointer rounded-md px-2 py-1 font-medium transition-colors',\n                      selected ? 'text-v-accent-text' : 'text-v-fg-muted hover:text-v-fg',\n                    )}\n                  >\n                    {selected ? (\n                      <SlidingIndicator\n                        layoutId={`diff-mode-${sliderId}`}\n                        className=\"rounded-md bg-v-accent-soft\"\n                      />\n                    ) : null}\n                    <span className=\"relative z-10\">{resolvedLabels[m]}</span>\n                  </button>\n                )\n              })}\n            </div>\n\n            {copyable ? (\n              <button\n                type=\"button\"\n                onClick={handleCopy}\n                aria-label={copied ? resolvedLabels.copied : resolvedLabels.copy}\n                data-slot=\"code-diff-copy\"\n                className=\"inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-v-border-hairline bg-v-surface px-2 text-[11px] font-medium text-v-fg-muted transition-colors hover:bg-v-hover-tint hover:text-v-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\"\n              >\n                <CopyMorph copied={copied} size={13} />\n                <span>{copied ? resolvedLabels.copied : resolvedLabels.copy}</span>\n              </button>\n            ) : null}\n          </div>\n        </div>\n\n        {/* Code body */}\n        <motion.div\n          key={activeMode}\n          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}\n          animate={{ opacity: 1, y: 0 }}\n          transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n          className=\"overflow-x-auto font-mono text-xs leading-5\"\n        >\n          {activeMode === 'unified' ? (\n            <table className=\"w-full border-collapse\">\n              <tbody>\n                {diffLines.map((line, idx) => (\n                  <tr\n                    key={idx}\n                    data-diff-type={line.type}\n                    className={cn(\n                      line.type === 'added' && 'bg-v-success-soft',\n                      line.type === 'removed' && 'bg-v-danger-soft',\n                    )}\n                  >\n                    <td className=\"w-10 select-none border-r border-v-border-hairline px-2 py-0.5 text-right text-[11px] tabular-nums text-v-fg-subtle\">\n                      {line.oldLine ?? ''}\n                    </td>\n                    <td className=\"w-10 select-none border-r border-v-border-hairline px-2 py-0.5 text-right text-[11px] tabular-nums text-v-fg-subtle\">\n                      {line.newLine ?? ''}\n                    </td>\n                    <td\n                      className={cn(\n                        'w-5 select-none px-1.5 py-0.5 text-center font-semibold',\n                        line.type === 'added'\n                          ? 'text-v-success-text'\n                          : line.type === 'removed'\n                            ? 'text-v-danger-text'\n                            : 'text-v-fg-subtle',\n                      )}\n                    >\n                      {line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '}\n                    </td>\n                    <td className=\"whitespace-pre px-2 py-0.5 text-v-fg\">{line.content}</td>\n                  </tr>\n                ))}\n              </tbody>\n            </table>\n          ) : (\n            <table className=\"w-full table-fixed border-collapse\">\n              <colgroup>\n                <col className=\"w-10\" />\n                <col className=\"w-[calc(50%-2.5rem)]\" />\n                <col className=\"w-10\" />\n                <col className=\"w-[calc(50%-2.5rem)]\" />\n              </colgroup>\n              <tbody>\n                {splitRows.map((row, idx) => (\n                  <tr key={idx}>\n                    <td className=\"select-none border-r border-v-border-hairline px-2 py-0.5 text-right text-[11px] tabular-nums text-v-fg-subtle\">\n                      {row.left?.oldLine ?? ''}\n                    </td>\n                    <td\n                      className={cn(\n                        'whitespace-pre-wrap break-all border-r border-v-border-hairline px-2.5 py-0.5',\n                        row.left?.type === 'removed'\n                          ? 'bg-v-danger-soft text-v-danger-text'\n                          : 'text-v-fg',\n                      )}\n                    >\n                      {row.left ? `${row.left.type === 'removed' ? '- ' : '  '}${row.left.content}` : ''}\n                    </td>\n                    <td className=\"select-none border-r border-v-border-hairline px-2 py-0.5 text-right text-[11px] tabular-nums text-v-fg-subtle\">\n                      {row.right?.newLine ?? ''}\n                    </td>\n                    <td\n                      className={cn(\n                        'whitespace-pre-wrap break-all px-2.5 py-0.5',\n                        row.right?.type === 'added'\n                          ? 'bg-v-success-soft text-v-success-text'\n                          : 'text-v-fg',\n                      )}\n                    >\n                      {row.right ? `${row.right.type === 'added' ? '+ ' : '  '}${row.right.content}` : ''}\n                    </td>\n                  </tr>\n                ))}\n              </tbody>\n            </table>\n          )}\n        </motion.div>\n      </div>\n    )\n  },\n)\nCodeDiffBlock.displayName = 'CodeDiffBlock'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "code-diff-block",
+    "legacySlug": "vela-code-diff-block",
+    "aliases": [
+      "vela-code-diff-block"
+    ],
+    "version": "2.0.2",
+    "sha256": "ba558c46dc447a35",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/agents/code-diff-block.tsx",
+    "importPath": "@/components/vela/ai/code-diff-block",
+    "exports": [
+      "CodeDiffBlock",
+      "CodeDiffBlockLabels",
+      "CodeDiffBlockLine",
+      "CodeDiffBlockMode",
+      "CodeDiffBlockProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

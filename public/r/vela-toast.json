@@ -1,0 +1,56 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast",
+  "type": "registry:lib",
+  "title": "Toast",
+  "description": "Standalone @vela/ui module (ui/src/lib/toast.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/lib/vela/toast.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/toast.ts",
+      "content": "// @vela-source: toast @2.0.2 sha256:9df45d744dc2f883\nexport type ToastVariant = 'success' | 'error' | 'warning' | 'info' | 'loading'\n\nexport type ToastOptions = {\n  /** 可选自定义唯一标识，相同 id 会原地更新而不重复堆叠 */\n  id?: string\n  /** 可选补充说明文案 */\n  description?: string\n  /** 自动关闭时长（毫秒）；传 `0` 或 `Infinity` 表示不自动关闭 */\n  duration?: number\n}\n\nexport type ToastMessage = {\n  id: string\n  message: string\n  description?: string\n  variant: ToastVariant\n  duration: number\n}\n\nconst DEFAULT_DURATION: Record<ToastVariant, number> = {\n  success: 4000,\n  info: 4000,\n  warning: 4500,\n  error: 5000,\n  loading: Number.POSITIVE_INFINITY,\n}\n\nconst MAX_TOAST_QUEUE = 8\n\nconst listeners = new Set<(items: ToastMessage[]) => void>()\nconst timers = new Map<string, ReturnType<typeof setTimeout>>()\nlet queue: ToastMessage[] = []\nlet nextId = 0\n\nfunction notify() {\n  const snapshot = [...queue]\n  for (const listener of listeners) {\n    listener(snapshot)\n  }\n}\n\nfunction clearTimer(id: string) {\n  const timer = timers.get(id)\n  if (timer !== undefined) {\n    clearTimeout(timer)\n    timers.delete(id)\n  }\n}\n\nexport function dismissToast(id: string) {\n  clearTimer(id)\n  const next = queue.filter((item) => item.id !== id)\n  if (next.length !== queue.length) {\n    queue = next\n    notify()\n  }\n}\n\nexport function clearToasts() {\n  for (const id of timers.keys()) {\n    clearTimer(id)\n  }\n  if (queue.length > 0) {\n    queue = []\n    notify()\n  }\n}\n\nfunction normalizeOptions(options?: ToastOptions | string): ToastOptions {\n  if (typeof options === 'string') return { description: options }\n  return options ?? {}\n}\n\nfunction push(variant: ToastVariant, message: string, rawOptions?: ToastOptions | string): string {\n  const options = normalizeOptions(rawOptions)\n  const id = options.id ?? String(++nextId)\n  const duration = options.duration ?? DEFAULT_DURATION[variant]\n  const item: ToastMessage = {\n    id,\n    message,\n    description: options.description,\n    variant,\n    duration,\n  }\n\n  clearTimer(id)\n  const existingIndex = queue.findIndex((t) => t.id === id)\n  if (existingIndex >= 0) {\n    queue = [...queue.slice(0, existingIndex), item, ...queue.slice(existingIndex + 1)]\n  } else {\n    queue = [...queue, item].slice(-MAX_TOAST_QUEUE)\n  }\n  notify()\n\n  if (Number.isFinite(duration) && duration > 0 && typeof globalThis.setTimeout === 'function') {\n    const timer = globalThis.setTimeout(() => {\n      dismissToast(id)\n    }, duration)\n    timers.set(id, timer)\n  }\n\n  return id\n}\n\nexport function subscribeToasts(listener: (items: ToastMessage[]) => void) {\n  listeners.add(listener)\n  listener([...queue])\n  return () => {\n    listeners.delete(listener)\n  }\n}\n\n/* ============================================================================\n * Singleton Toaster Host Coordination (防止 AppShell/AuthLayout + 手动挂载重复双弹 Toast)\n * priority: 'root' > 'shell' (same priority resolves FIFO)\n * ========================================================================== */\nexport type ToastHostPriority = 'root' | 'shell'\n\ntype MountedHostEntry = {\n  token: symbol\n  priority: ToastHostPriority\n}\n\nconst mountedHosts: MountedHostEntry[] = []\nconst hostListeners = new Set<() => void>()\n\nfunction notifyHostListeners() {\n  for (const listener of hostListeners) {\n    listener()\n  }\n}\n\nfunction resolveLeaderToken(): symbol | null {\n  const rootHost = mountedHosts.find((h) => h.priority === 'root')\n  if (rootHost) return rootHost.token\n  return mountedHosts[0]?.token ?? null\n}\n\nexport function registerToastHost(token: symbol, priority: ToastHostPriority = 'root') {\n  const existing = mountedHosts.find((h) => h.token === token)\n  if (existing) {\n    if (existing.priority !== priority) {\n      existing.priority = priority\n      notifyHostListeners()\n    }\n  } else {\n    mountedHosts.push({ token, priority })\n    notifyHostListeners()\n  }\n  return () => {\n    const idx = mountedHosts.findIndex((h) => h.token === token)\n    if (idx >= 0) {\n      mountedHosts.splice(idx, 1)\n      notifyHostListeners()\n    }\n  }\n}\n\nexport function isPrimaryToastHost(token: symbol): boolean {\n  return resolveLeaderToken() === token\n}\n\nexport function subscribeToastHostLeader(listener: () => void) {\n  hostListeners.add(listener)\n  return () => {\n    hostListeners.delete(listener)\n  }\n}\n\nexport const toast = {\n  success(message: string, options?: ToastOptions | string): void {\n    push('success', message, options)\n  },\n  error(message: string, options?: ToastOptions | string): void {\n    push('error', message, options)\n  },\n  warning(message: string, options?: ToastOptions | string): void {\n    push('warning', message, options)\n  },\n  info(message: string, options?: ToastOptions | string): void {\n    push('info', message, options)\n  },\n  loading(message: string, options?: ToastOptions | string): string {\n    return push('loading', message, options)\n  },\n  message(message: string, options?: ToastOptions | string): void {\n    push('info', message, options)\n  },\n  dismiss(id?: string): void {\n    if (id !== undefined) {\n      dismissToast(id)\n    } else {\n      clearToasts()\n    }\n  },\n  clear(): void {\n    clearToasts()\n  },\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "toast",
+    "legacySlug": "vela-toast",
+    "aliases": [
+      "vela-toast"
+    ],
+    "version": "2.0.2",
+    "sha256": "9df45d744dc2f883",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/lib/toast.ts",
+    "importPath": "@/lib/vela/toast",
+    "exports": [
+      "ToastHostPriority",
+      "ToastMessage",
+      "ToastOptions",
+      "ToastVariant",
+      "clearToasts",
+      "dismissToast",
+      "isPrimaryToastHost",
+      "registerToastHost",
+      "subscribeToastHostLeader",
+      "subscribeToasts",
+      "toast"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-toast"
+  }
+}

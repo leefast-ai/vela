@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-chip",
+  "type": "registry:ui",
+  "title": "Copy Chip",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/copy-chip.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/copy-chip",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/toast.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8",
+      "color-success-200": "#a6f4c5",
+      "color-success-300": "#6ce9a6",
+      "color-success-400": "#32d583",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-600": "#039855",
+      "color-success-700": "#027a48"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/copy-chip.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/copy-chip.tsx",
+      "content": "// @vela-source: copy-chip @2.0.2 sha256:30569c2495c27556\n'use client';\n\nimport { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'\nimport { Check, Copy } from 'lucide-react'\nimport { toast } from '@/lib/vela/toast'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface CopyChipLabels {\n  copiedToClipboard: string\n  copied: string\n}\n\nexport const DEFAULT_COPY_CHIP_LABELS: CopyChipLabels = {\n  copiedToClipboard: \"Copied to clipboard\",\n  copied: \"Copied\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof CopyChipLabels>> = {\n  \"Copied to clipboard\": \"copiedToClipboard\",\n  \"Copied\": \"copied\",\n}\nfunction _useStandaloneLocale(labels?: Partial<CopyChipLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface CopyChipProps\n  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'onCopy'> {\n  /** 待复制的原始文本 */\n  value: string\n  /** 可选自定义展示内容，默认展示 value */\n  label?: ReactNode\n  /** 是否超长截断显示 */\n  truncate?: boolean\n  /** 文本最大宽度类名 */\n  maxWidthClassName?: string\n  size?: 'xs' | 'sm' | 'md'\n  /** 复制成功状态保持时长（毫秒） */\n  copiedDurationMs?: number\n  /** 复制成功后是否弹出 Toast（传 string 可自定义文案） */\n  toastMessage?: string | boolean\n  onCopied?: (value: string) => void\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<CopyChipLabels>\n}\n\nasync function copyTextToClipboard(text: string): Promise<boolean> {\n  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {\n    try {\n      await navigator.clipboard.writeText(text)\n      return true\n    } catch {\n      // fall through to legacy textarea fallback\n    }\n  }\n  if (typeof document !== 'undefined') {\n    const textarea = document.createElement('textarea')\n    textarea.value = text\n    textarea.setAttribute('readonly', '')\n    textarea.style.position = 'fixed'\n    textarea.style.opacity = '0'\n    document.body.appendChild(textarea)\n    textarea.select()\n    let ok = false\n    try {\n      ok = document.execCommand('copy')\n    } catch {\n      ok = false\n    }\n    textarea.remove()\n    return ok\n  }\n  return false\n}\n\nexport function CopyChip({\n  value,\n  label,\n  truncate = true,\n  maxWidthClassName = 'max-w-48',\n  size = 'sm',\n  copiedDurationMs = 1600,\n  toastMessage = false,\n  onCopied,\n  className,\n  onClick,\n  disabled,\n  'aria-label': ariaLabel,\n  labels, ...props\n}: CopyChipProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const [copied, setCopied] = useState(false)\n  const timerRef = useRef<number | null>(null)\n\n  useEffect(() => {\n    return () => {\n      if (timerRef.current !== null) {\n        window.clearTimeout(timerRef.current)\n      }\n    }\n  }, [])\n\n  const handleCopy: React.MouseEventHandler<HTMLButtonElement> = async (event) => {\n    onClick?.(event)\n    if (event.defaultPrevented || disabled) return\n    const ok = await copyTextToClipboard(value)\n    if (!ok) return\n\n    setCopied(true)\n    if (timerRef.current !== null) {\n      window.clearTimeout(timerRef.current)\n    }\n    timerRef.current = window.setTimeout(() => {\n      setCopied(false)\n      timerRef.current = null\n    }, copiedDurationMs)\n\n    if (toastMessage) {\n      toast.success(\n        typeof toastMessage === 'string'\n          ? toastMessage\n          : select('已复制到剪贴板', 'Copied to clipboard'),\n      )\n    }\n    onCopied?.(value)\n  }\n\n  return (\n    <button\n      type=\"button\"\n      disabled={disabled}\n      data-slot=\"copy-chip\"\n      data-copied={copied || undefined}\n      aria-label={\n        ariaLabel ?? (copied ? select('已复制', 'Copied') : select(`复制 ${value}`, `Copy ${value}`))\n      }\n      title={typeof label === 'string' ? label : value}\n      onClick={handleCopy}\n      className={cn(\n        'inline-flex max-w-full items-center gap-1.5 rounded-full border font-mono transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/25 disabled:pointer-events-none disabled:opacity-50',\n        copied\n          ? 'border-success-200 bg-success-50 text-success-700 dark:border-success-500/30 dark:bg-success-500/15 dark:text-success-300'\n          : 'border-gray-200 bg-gray-50 text-gray-700 hover:border-brand-300 hover:bg-brand-50/60 hover:text-brand-700 dark:border-gray-700 dark:bg-white/5 dark:text-gray-200 dark:hover:border-brand-500/40 dark:hover:bg-brand-500/10 dark:hover:text-brand-300',\n        size === 'xs' && 'h-6 px-2 text-[11px]',\n        size === 'sm' && 'h-7 px-2.5 text-xs',\n        size === 'md' && 'h-8 px-3 text-xs',\n        className,\n      )}\n      {...props}\n    >\n      <span className={cn(truncate && 'truncate', truncate && maxWidthClassName)}>\n        {label ?? value}\n      </span>\n      {copied ? (\n        <Check className=\"size-3.5 shrink-0 text-success-600 dark:text-success-400\" aria-hidden=\"true\" />\n      ) : (\n        <Copy className=\"size-3 shrink-0 opacity-65\" aria-hidden=\"true\" />\n      )}\n    </button>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "copy-chip",
+    "legacySlug": "vela-copy-chip",
+    "aliases": [
+      "vela-copy-chip"
+    ],
+    "version": "2.0.2",
+    "sha256": "30569c2495c27556",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/copy-chip.tsx",
+    "importPath": "@/components/vela/ui/copy-chip",
+    "exports": [
+      "CopyChip",
+      "CopyChipLabels",
+      "CopyChipProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "CopyChipLabels",
+    "aliasedFrom": "vela-copy-chip"
+  }
+}

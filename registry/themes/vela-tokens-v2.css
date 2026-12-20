@@ -1,0 +1,870 @@
+/* ============================================================================
+ * Vela v2 — OKLCH Multi-Surface Design Token Foundation
+ * ----------------------------------------------------------------------------
+ * Three orthogonal visual axes + accessibility hard guard:
+ *   Mode:     Light (:root) | Dark (.dark)
+ *   Look:     data-vela-look="standard" | "glass" | "studio"
+ *   Accent:   data-vela-accent="indigo" | "violet" | "teal" | "amber" | "rose" | "graphite"
+ *   Contrast: data-vela-contrast="normal" | "high"
+ *
+ * All surface, foreground, accent, and status tokens are calibrated in OKLCH
+ * for perceptual uniformity and verified by scripts/verify-token-contrast.mjs
+ * across all 3 × 2 × 6 × 2 = 72 combinations.
+ * ============================================================================ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * 1. Light Mode Base (Default: Standard Look + Indigo Accent + Normal Contrast)
+ * ============================================================================ */
+:root {
+  color-scheme: light;
+
+  /* 1.0 Micro-cool OKLCH Neutral Ladder (shared by legacy --color-gray-* bridge) */
+  --v-neutral-25:  oklch(0.992 0.002 260);
+  --v-neutral-50:  oklch(0.985 0.002 260);
+  --v-neutral-100: oklch(0.966 0.004 260);
+  --v-neutral-200: oklch(0.925 0.006 260);
+  --v-neutral-300: oklch(0.868 0.008 260);
+  --v-neutral-400: oklch(0.710 0.011 262);
+  --v-neutral-500: oklch(0.540 0.013 264);
+  --v-neutral-600: oklch(0.450 0.014 265);
+  --v-neutral-700: oklch(0.365 0.013 265);
+  --v-neutral-800: oklch(0.258 0.012 265);
+  --v-neutral-900: oklch(0.195 0.012 265);
+  --v-neutral-950: oklch(0.165 0.008 265);
+  --v-neutral-dark: oklch(0.218 0.010 265);
+
+  /* 1.1 Neutral Surface Ladder (Light · micro-cool optical gray) */
+  --v-bg:         oklch(0.992 0.002 260);
+  --v-subtle:     oklch(0.966 0.004 260);
+  --v-surface:    oklch(1.000 0.000 0);
+  --v-raised:     oklch(1.000 0.000 0);
+  --v-muted:      oklch(0.942 0.005 260);
+  --v-track:      oklch(0.905 0.007 260);
+  --v-hover-tint: color-mix(in oklch, var(--v-fg) 4%, var(--v-surface));
+
+  /* 1.1b Semantic Dark Code / Terminal Surface */
+  --v-code-bg:      oklch(0.175 0.010 265);
+  --v-code-surface: oklch(0.218 0.012 265);
+  --v-code-fg:      oklch(0.945 0.006 260);
+  --v-code-muted:   oklch(0.710 0.011 262);
+  --v-code-border:  oklch(1.000 0.000 0 / 0.12);
+
+  /* 1.2 Foreground Typography (WCAG AA >= 4.5:1 across all 3 Looks) */
+  --v-fg:         oklch(0.195 0.012 265);
+  --v-fg-muted:   oklch(0.450 0.014 265);
+  --v-fg-subtle:  oklch(0.525 0.012 265);
+  --v-inverse-fg: oklch(0.992 0.002 260);
+
+  /* 1.3 Hairlines, Borders & Optical Specular */
+  --v-border-hairline: oklch(0.195 0.012 265 / 0.085);
+  --v-border-card:     var(--v-border-hairline);
+  --v-border-strong:   oklch(0.195 0.012 265 / 0.17);
+  --v-specular:        oklch(1.000 0.000 0 / 0.68);
+
+  /* 1.4 Default Accent (Indigo · overridable via data-vela-accent) */
+  --v-accent:       oklch(0.538 0.210 264);
+  --v-accent-hover: oklch(0.488 0.210 264);
+  --v-accent-soft:  oklch(0.538 0.210 264 / 0.10);
+  --v-accent-text:  oklch(0.455 0.195 264);
+  --v-accent-fg:    oklch(0.992 0.002 260);
+  --v-accent-solid: oklch(0.538 0.210 264);
+  --v-accent-ring:  oklch(0.538 0.210 264 / 0.35);
+
+  /* 1.5 Status Semantics (base / soft / text / fg) */
+  --v-success:      oklch(0.530 0.145 152);
+  --v-success-soft: oklch(0.530 0.145 152 / 0.11);
+  --v-success-text: oklch(0.420 0.125 152);
+  --v-success-fg:   oklch(0.992 0.002 260);
+
+  --v-warning:      oklch(0.715 0.155 72);
+  --v-warning-soft: oklch(0.715 0.155 72 / 0.14);
+  --v-warning-text: oklch(0.450 0.120 62);
+  --v-warning-fg:   oklch(0.195 0.020 62);
+
+  --v-danger:       oklch(0.555 0.205 24);
+  --v-danger-soft:  oklch(0.555 0.205 24 / 0.11);
+  --v-danger-text:  oklch(0.455 0.185 24);
+  --v-danger-fg:    oklch(0.992 0.002 260);
+
+  --v-info:         oklch(0.540 0.155 240);
+  --v-info-soft:    oklch(0.540 0.155 240 / 0.11);
+  --v-info-text:    oklch(0.440 0.140 240);
+  --v-info-fg:      oklch(0.992 0.002 260);
+
+  /* 1.6 Optical Multi-Layer Micro-Shadows & Button Specular (Standard Look) */
+  --v-shadow-card:
+    0 0 0 1px var(--v-border-card),
+    0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05),
+    0 4px 10px -2px oklch(0.15 0.01 260 / 0.045),
+    0 12px 24px -6px oklch(0.15 0.01 260 / 0.04);
+  --v-shadow-card-hover:
+    0 0 0 1px var(--v-border-strong),
+    0 2px 4px -0.5px oklch(0.15 0.01 260 / 0.06),
+    0 8px 18px -4px oklch(0.15 0.01 260 / 0.07),
+    0 16px 32px -8px oklch(0.15 0.01 260 / 0.06);
+  --v-shadow-overlay:
+    0 0 0 1px var(--v-border-strong),
+    0 8px 20px -4px oklch(0.15 0.01 260 / 0.12),
+    0 20px 44px -8px oklch(0.15 0.01 260 / 0.14);
+  --v-shadow-btn-primary:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.24),
+    inset 0 -1px 1px 0 oklch(0 0 0 / 0.14),
+    0 1px 2px 0 oklch(0.15 0.02 264 / 0.16),
+    0 4px 10px -2px oklch(0.15 0.02 264 / 0.12);
+  --v-shadow-btn-secondary:
+    0 0 0 1px var(--v-border-hairline),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.80),
+    0 1px 2px 0 oklch(0.15 0.01 260 / 0.06),
+    0 4px 8px -2px oklch(0.15 0.01 260 / 0.04);
+  --v-grad-primary: linear-gradient(180deg, oklch(1 0 0 / 0.10) 0%, oklch(0 0 0 / 0.06) 100%);
+  --v-glass-blur: 0px;
+  --v-glass-saturate: 100%;
+}
+
+/* ============================================================================
+ * 2. Dark Mode Base (Deep Charcoal Optical Ladder + Indigo Accent)
+ * ============================================================================ */
+.dark {
+  color-scheme: dark;
+
+  /* 2.1 Deep Charcoal Optical Surface Ladder */
+  --v-bg:         oklch(0.165 0.008 265);
+  --v-subtle:     oklch(0.195 0.009 265);
+  --v-surface:    oklch(0.218 0.010 265);
+  --v-raised:     oklch(0.258 0.012 265);
+  --v-muted:      oklch(0.245 0.010 265);
+  --v-track:      oklch(0.305 0.012 265);
+  --v-hover-tint: color-mix(in oklch, var(--v-fg) 6%, var(--v-surface));
+
+  /* 2.1b Semantic Dark Code / Terminal Surface */
+  --v-code-bg:      oklch(0.145 0.008 265);
+  --v-code-surface: oklch(0.188 0.010 265);
+  --v-code-fg:      oklch(0.955 0.005 260);
+  --v-code-muted:   oklch(0.720 0.010 262);
+  --v-code-border:  oklch(1.000 0.000 0 / 0.12);
+
+  /* 2.2 Dark Mode Foreground Typography */
+  --v-fg:         oklch(0.955 0.004 260);
+  --v-fg-muted:   oklch(0.760 0.010 260);
+  --v-fg-subtle:  oklch(0.660 0.010 260);
+  --v-inverse-fg: oklch(0.165 0.008 265);
+
+  /* 2.3 Dark Mode Borders & Optical Specular */
+  --v-border-hairline: oklch(1.000 0.000 0 / 0.095);
+  --v-border-card:     var(--v-border-hairline);
+  --v-border-strong:   oklch(1.000 0.000 0 / 0.18);
+  --v-specular:        oklch(1.000 0.000 0 / 0.14);
+
+  /* 2.4 Dark Mode Default Accent (Indigo) */
+  --v-accent:       oklch(0.715 0.148 264);
+  --v-accent-hover: oklch(0.765 0.132 264);
+  --v-accent-soft:  oklch(0.715 0.148 264 / 0.16);
+  --v-accent-text:  oklch(0.815 0.118 264);
+  --v-accent-fg:    oklch(0.145 0.015 264);
+  --v-accent-solid: oklch(0.538 0.210 264);
+  --v-accent-ring:  oklch(0.715 0.148 264 / 0.42);
+
+  /* 2.5 Dark Mode Status Semantics */
+  --v-success:      oklch(0.730 0.150 152);
+  --v-success-soft: oklch(0.730 0.150 152 / 0.16);
+  --v-success-text: oklch(0.820 0.125 152);
+  --v-success-fg:   oklch(0.145 0.015 152);
+
+  --v-warning:      oklch(0.785 0.145 72);
+  --v-warning-soft: oklch(0.785 0.145 72 / 0.16);
+  --v-warning-text: oklch(0.855 0.125 74);
+  --v-warning-fg:   oklch(0.155 0.020 65);
+
+  --v-danger:       oklch(0.700 0.175 24);
+  --v-danger-soft:  oklch(0.700 0.175 24 / 0.17);
+  --v-danger-text:  oklch(0.815 0.135 24);
+  --v-danger-fg:    oklch(0.145 0.015 24);
+
+  --v-info:         oklch(0.735 0.135 240);
+  --v-info-soft:    oklch(0.735 0.135 240 / 0.16);
+  --v-info-text:    oklch(0.830 0.110 240);
+  --v-info-fg:      oklch(0.145 0.015 240);
+
+  /* 2.6 Dark Mode Optical Shadows & Button Specular */
+  --v-shadow-card:
+    0 0 0 1px var(--v-border-card),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.05),
+    0 2px 6px -1px oklch(0 0 0 / 0.30),
+    0 8px 24px -6px oklch(0 0 0 / 0.45);
+  --v-shadow-card-hover:
+    0 0 0 1px var(--v-border-strong),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.08),
+    0 4px 12px -2px oklch(0 0 0 / 0.38),
+    0 12px 28px -6px oklch(0 0 0 / 0.52);
+  --v-shadow-overlay:
+    0 0 0 1px var(--v-border-strong),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.08),
+    0 12px 28px -4px oklch(0 0 0 / 0.55),
+    0 24px 48px -8px oklch(0 0 0 / 0.65);
+  --v-shadow-btn-primary:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.32),
+    inset 0 -1px 1px 0 oklch(0 0 0 / 0.20),
+    0 1px 2px 0 oklch(0 0 0 / 0.35),
+    0 4px 12px -2px oklch(0 0 0 / 0.40);
+  --v-shadow-btn-secondary:
+    0 0 0 1px var(--v-border-hairline),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.09),
+    0 2px 6px 0 oklch(0 0 0 / 0.30);
+  --v-grad-primary: linear-gradient(180deg, oklch(1 0 0 / 0.14) 0%, oklch(0 0 0 / 0.05) 100%);
+  --v-glass-blur: 0px;
+  --v-glass-saturate: 100%;
+}
+
+/* ============================================================================
+ * 3. Look Axis: Standard | Glass | Studio
+ * ============================================================================ */
+
+/* 3.1 Standard Look (explicit reset for nested look scopes) */
+[data-vela-look="standard"] {
+  --v-bg:              oklch(0.992 0.002 260);
+  --v-subtle:          oklch(0.966 0.004 260);
+  --v-surface:         oklch(1.000 0.000 0);
+  --v-raised:          oklch(1.000 0.000 0);
+  --v-border-hairline: oklch(0.195 0.012 265 / 0.085);
+  --v-border-card:     var(--v-border-hairline);
+  --v-shadow-card:
+    0 0 0 1px var(--v-border-card),
+    0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05),
+    0 4px 10px -2px oklch(0.15 0.01 260 / 0.045),
+    0 12px 24px -6px oklch(0.15 0.01 260 / 0.04);
+  --v-glass-blur: 0px;
+  --v-glass-saturate: 100%;
+}
+
+.dark[data-vela-look="standard"],
+.dark [data-vela-look="standard"] {
+  --v-bg:              oklch(0.165 0.008 265);
+  --v-subtle:          oklch(0.195 0.009 265);
+  --v-surface:         oklch(0.218 0.010 265);
+  --v-raised:          oklch(0.258 0.012 265);
+  --v-border-hairline: oklch(1.000 0.000 0 / 0.095);
+  --v-border-card:     var(--v-border-hairline);
+  --v-shadow-card:
+    0 0 0 1px var(--v-border-card),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.05),
+    0 2px 6px -1px oklch(0 0 0 / 0.30),
+    0 8px 24px -6px oklch(0 0 0 / 0.45);
+  --v-glass-blur: 0px;
+  --v-glass-saturate: 100%;
+}
+
+/* 3.2 Glass Look (Vibrant Frosted Acrylic Surface + Ambient Refraction + Specular Edge) */
+[data-vela-look="glass"] {
+  --v-bg:              oklch(0.962 0.012 268);
+  --v-subtle:          color-mix(in oklch, oklch(0.985 0.008 265) 56%, transparent);
+  --v-surface:         color-mix(in oklch, oklch(1.000 0.000 0) 64%, transparent);
+  --v-raised:          color-mix(in oklch, oklch(1.000 0.000 0) 78%, transparent);
+  --v-border-hairline: oklch(1.000 0.000 0 / 0.58);
+  --v-border-card:     oklch(0.220 0.030 268 / 0.14);
+  --v-specular:        oklch(1.000 0.000 0 / 0.92);
+  --v-shadow-card:
+    0 0 0 1px oklch(1 0 0 / 0.65),
+    inset 0 1.5px 0 0 oklch(1 0 0 / 0.92),
+    inset 0 -1px 0 0 oklch(0.55 0.08 265 / 0.08),
+    0 12px 36px -8px oklch(0.45 0.12 268 / 0.18),
+    0 4px 12px -2px oklch(0.18 0.03 265 / 0.08);
+  --v-shadow-card-hover:
+    0 0 0 1px oklch(1 0 0 / 0.85),
+    inset 0 1.5px 0 0 oklch(1 0 0 / 0.98),
+    0 18px 46px -8px oklch(0.48 0.14 268 / 0.24),
+    0 6px 16px -3px oklch(0.18 0.03 265 / 0.10);
+  --v-glass-blur: 24px;
+  --v-glass-saturate: 185%;
+}
+
+.dark[data-vela-look="glass"],
+.dark [data-vela-look="glass"] {
+  --v-bg:              oklch(0.140 0.020 272);
+  --v-subtle:          color-mix(in oklch, oklch(0.225 0.024 270) 48%, transparent);
+  --v-surface:         color-mix(in oklch, oklch(0.255 0.026 270) 54%, transparent);
+  --v-raised:          color-mix(in oklch, oklch(0.310 0.028 270) 68%, transparent);
+  --v-border-hairline: oklch(1.000 0.000 0 / 0.20);
+  --v-border-card:     oklch(1.000 0.000 0 / 0.18);
+  --v-specular:        oklch(1.000 0.000 0 / 0.34);
+  --v-shadow-card:
+    0 0 0 1px oklch(1 0 0 / 0.18),
+    inset 0 1.5px 0 0 oklch(1 0 0 / 0.32),
+    inset 0 -1px 0 0 oklch(0 0 0 / 0.32),
+    0 16px 44px -8px oklch(0.05 0.04 275 / 0.65),
+    0 0 0 1px color-mix(in oklch, var(--v-accent) 18%, transparent);
+  --v-shadow-card-hover:
+    0 0 0 1px oklch(1 0 0 / 0.28),
+    inset 0 1.5px 0 0 oklch(1 0 0 / 0.42),
+    0 22px 54px -8px oklch(0.05 0.05 275 / 0.72),
+    0 0 28px -6px color-mix(in oklch, var(--v-accent) 30%, transparent);
+  --v-glass-blur: 24px;
+  --v-glass-saturate: 185%;
+}
+
+/* 3.3 Studio Look (Warm Industrial Matte Console · Borderless Etched Elevation & Machined Deck) */
+[data-vela-look="studio"] {
+  --v-bg:              oklch(0.916 0.012 78);
+  --v-subtle:          oklch(0.946 0.009 78);
+  --v-surface:         oklch(0.980 0.005 78);
+  --v-raised:          oklch(0.996 0.003 78);
+  --v-muted:           oklch(0.888 0.014 78);
+  --v-fg-subtle:       oklch(0.450 0.014 68);
+  --v-border-hairline: transparent;
+  --v-border-card:     transparent;
+  --v-shadow-card:
+    inset 0 2px 0 0 oklch(1 0 0 / 0.85),
+    inset 0 -2px 5px -1px oklch(0.22 0.02 65 / 0.14),
+    0 2px 0 0 oklch(0.22 0.02 65 / 0.14),
+    0 8px 18px -4px oklch(0.22 0.02 65 / 0.12);
+  --v-shadow-card-hover:
+    inset 0 2px 0 0 oklch(1 0 0 / 0.94),
+    inset 0 -2px 5px -1px oklch(0.22 0.02 65 / 0.16),
+    0 3px 0 0 oklch(0.22 0.02 65 / 0.18),
+    0 12px 24px -6px oklch(0.22 0.02 65 / 0.16);
+  --v-shadow-btn-secondary:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.85),
+    inset 0 -1px 1px 0 oklch(0.22 0.02 65 / 0.12),
+    0 1px 2px 0 oklch(0.22 0.02 65 / 0.10);
+  --v-glass-blur: 0px;
+  --v-glass-saturate: 100%;
+}
+
+.dark[data-vela-look="studio"],
+.dark [data-vela-look="studio"] {
+  --v-bg:              oklch(0.130 0.011 58);
+  --v-subtle:          oklch(0.172 0.012 58);
+  --v-surface:         oklch(0.218 0.013 58);
+  --v-raised:          oklch(0.268 0.014 58);
+  --v-muted:           oklch(0.240 0.012 58);
+  --v-fg-subtle:       oklch(0.680 0.012 68);
+  --v-border-hairline: transparent;
+  --v-border-card:     transparent;
+  --v-shadow-card:
+    inset 0 1.5px 0 0 oklch(1 0 0 / 0.12),
+    inset 0 -2px 6px 0 oklch(0 0 0 / 0.50),
+    0 3px 0 0 oklch(0 0 0 / 0.58),
+    0 12px 26px -6px oklch(0 0 0 / 0.62);
+  --v-shadow-card-hover:
+    inset 0 1.5px 0 0 oklch(1 0 0 / 0.16),
+    inset 0 -2px 6px 0 oklch(0 0 0 / 0.54),
+    0 4px 0 0 oklch(0 0 0 / 0.62),
+    0 16px 32px -6px oklch(0 0 0 / 0.68);
+  --v-shadow-btn-secondary:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.12),
+    inset 0 -1px 1px 0 oklch(0 0 0 / 0.38),
+    0 2px 4px 0 oklch(0 0 0 / 0.44);
+  --v-glass-blur: 0px;
+  --v-glass-saturate: 100%;
+}
+
+/* Automatic visual texture enhancement utilities for Glass / Studio scopes */
+[data-vela-look="glass"] .vela-surface-card,
+[data-vela-look="glass"] [data-slot="card"],
+[data-vela-look="glass"] [class*="bg-[var(--v-surface)]"] {
+  backdrop-filter: blur(var(--v-glass-blur)) saturate(var(--v-glass-saturate));
+  -webkit-backdrop-filter: blur(var(--v-glass-blur)) saturate(var(--v-glass-saturate));
+}
+
+[data-vela-look="studio"] {
+  font-feature-settings: "tnum" 1, "ss01" 1;
+}
+
+/* ============================================================================
+ * 4. Accent Axis: 6 Presets (Indigo | Violet | Teal | Amber | Rose | Graphite)
+ *    Independently calibrated for Light and Dark modes
+ * ============================================================================ */
+
+/* 4.1 Light Mode Accents */
+[data-vela-accent="indigo"] {
+  --v-accent:       oklch(0.538 0.210 264);
+  --v-accent-hover: oklch(0.488 0.210 264);
+  --v-accent-soft:  oklch(0.538 0.210 264 / 0.10);
+  --v-accent-text:  oklch(0.455 0.195 264);
+  --v-accent-fg:    oklch(0.992 0.002 260);
+  --v-accent-solid: oklch(0.538 0.210 264);
+  --v-accent-ring:  oklch(0.538 0.210 264 / 0.35);
+}
+
+[data-vela-accent="violet"] {
+  --v-accent:       oklch(0.540 0.218 292);
+  --v-accent-hover: oklch(0.490 0.218 292);
+  --v-accent-soft:  oklch(0.540 0.218 292 / 0.10);
+  --v-accent-text:  oklch(0.460 0.200 292);
+  --v-accent-fg:    oklch(0.992 0.002 260);
+  --v-accent-solid: oklch(0.540 0.218 292);
+  --v-accent-ring:  oklch(0.540 0.218 292 / 0.35);
+}
+
+[data-vela-accent="teal"] {
+  --v-accent:       oklch(0.515 0.098 186);
+  --v-accent-hover: oklch(0.465 0.095 186);
+  --v-accent-soft:  oklch(0.515 0.098 186 / 0.11);
+  --v-accent-text:  oklch(0.420 0.090 186);
+  --v-accent-fg:    oklch(0.992 0.002 260);
+  --v-accent-solid: oklch(0.515 0.098 186);
+  --v-accent-ring:  oklch(0.515 0.098 186 / 0.35);
+}
+
+[data-vela-accent="amber"] {
+  --v-accent:       oklch(0.545 0.145 52);
+  --v-accent-hover: oklch(0.495 0.140 52);
+  --v-accent-soft:  oklch(0.545 0.145 52 / 0.11);
+  --v-accent-text:  oklch(0.450 0.125 52);
+  --v-accent-fg:    oklch(0.992 0.002 260);
+  --v-accent-solid: oklch(0.545 0.145 52);
+  --v-accent-ring:  oklch(0.545 0.145 52 / 0.35);
+}
+
+[data-vela-accent="rose"] {
+  --v-accent:       oklch(0.555 0.200 12);
+  --v-accent-hover: oklch(0.505 0.195 12);
+  --v-accent-soft:  oklch(0.555 0.200 12 / 0.10);
+  --v-accent-text:  oklch(0.460 0.180 12);
+  --v-accent-fg:    oklch(0.992 0.002 260);
+  --v-accent-solid: oklch(0.555 0.200 12);
+  --v-accent-ring:  oklch(0.555 0.200 12 / 0.35);
+}
+
+[data-vela-accent="graphite"] {
+  --v-accent:       oklch(0.240 0.008 265);
+  --v-accent-hover: oklch(0.190 0.008 265);
+  --v-accent-soft:  oklch(0.240 0.008 265 / 0.09);
+  --v-accent-text:  oklch(0.240 0.008 265);
+  --v-accent-fg:    oklch(0.992 0.002 260);
+  --v-accent-solid: oklch(0.240 0.008 265);
+  --v-accent-ring:  oklch(0.240 0.008 265 / 0.28);
+}
+
+/* 4.2 Dark Mode Accents */
+.dark[data-vela-accent="indigo"],
+.dark [data-vela-accent="indigo"] {
+  --v-accent:       oklch(0.715 0.148 264);
+  --v-accent-hover: oklch(0.765 0.132 264);
+  --v-accent-soft:  oklch(0.715 0.148 264 / 0.16);
+  --v-accent-text:  oklch(0.815 0.118 264);
+  --v-accent-fg:    oklch(0.145 0.015 264);
+  --v-accent-solid: oklch(0.538 0.210 264);
+  --v-accent-ring:  oklch(0.715 0.148 264 / 0.42);
+}
+
+.dark[data-vela-accent="violet"],
+.dark [data-vela-accent="violet"] {
+  --v-accent:       oklch(0.720 0.155 292);
+  --v-accent-hover: oklch(0.770 0.140 292);
+  --v-accent-soft:  oklch(0.720 0.155 292 / 0.16);
+  --v-accent-text:  oklch(0.820 0.125 292);
+  --v-accent-fg:    oklch(0.145 0.015 292);
+  --v-accent-solid: oklch(0.540 0.218 292);
+  --v-accent-ring:  oklch(0.720 0.155 292 / 0.42);
+}
+
+.dark[data-vela-accent="teal"],
+.dark [data-vela-accent="teal"] {
+  --v-accent:       oklch(0.735 0.120 186);
+  --v-accent-hover: oklch(0.785 0.115 186);
+  --v-accent-soft:  oklch(0.735 0.120 186 / 0.16);
+  --v-accent-text:  oklch(0.825 0.110 186);
+  --v-accent-fg:    oklch(0.145 0.015 186);
+  --v-accent-solid: oklch(0.515 0.098 186);
+  --v-accent-ring:  oklch(0.735 0.120 186 / 0.42);
+}
+
+.dark[data-vela-accent="amber"],
+.dark [data-vela-accent="amber"] {
+  --v-accent:       oklch(0.775 0.145 68);
+  --v-accent-hover: oklch(0.820 0.135 68);
+  --v-accent-soft:  oklch(0.775 0.145 68 / 0.16);
+  --v-accent-text:  oklch(0.845 0.125 70);
+  --v-accent-fg:    oklch(0.155 0.020 58);
+  --v-accent-solid: oklch(0.545 0.145 52);
+  --v-accent-ring:  oklch(0.775 0.145 68 / 0.42);
+}
+
+.dark[data-vela-accent="rose"],
+.dark [data-vela-accent="rose"] {
+  --v-accent:       oklch(0.715 0.160 12);
+  --v-accent-hover: oklch(0.765 0.145 12);
+  --v-accent-soft:  oklch(0.715 0.160 12 / 0.16);
+  --v-accent-text:  oklch(0.815 0.130 12);
+  --v-accent-fg:    oklch(0.145 0.015 12);
+  --v-accent-solid: oklch(0.555 0.200 12);
+  --v-accent-ring:  oklch(0.715 0.160 12 / 0.42);
+}
+
+.dark[data-vela-accent="graphite"],
+.dark [data-vela-accent="graphite"] {
+  --v-accent:       oklch(0.915 0.004 265);
+  --v-accent-hover: oklch(0.960 0.003 265);
+  --v-accent-soft:  oklch(0.915 0.004 265 / 0.14);
+  --v-accent-text:  oklch(0.925 0.004 265);
+  --v-accent-fg:    oklch(0.155 0.008 265);
+  --v-accent-solid: oklch(0.365 0.012 265);
+  --v-accent-ring:  oklch(0.915 0.004 265 / 0.42);
+}
+
+/* ============================================================================
+ * 5. High Contrast Hard Guard (data-vela-contrast="high")
+ *    - Text reaches WCAG AAA (>= 7.0:1) on bg, surface, and soft tints
+ *    - Primary hairlines & borders reach WCAG 1.4.11 (>= 3.0:1) & strong (>= 4.5:1)
+ *    - Studio Look automatically restores crisp 1px high-contrast borders
+ *    - Glass Look raises opacity to >= 92% for unambiguous legibility
+ * ============================================================================ */
+
+/* 5.1 Light High Contrast Base (includes default Indigo accent boost) */
+[data-vela-contrast="high"] {
+  --v-fg:              oklch(0.120 0.008 265);
+  --v-fg-muted:        oklch(0.250 0.010 265);
+  --v-fg-subtle:       oklch(0.335 0.010 265);
+  --v-border-hairline: oklch(0.195 0.012 265 / 0.56);
+  --v-border-card:     var(--v-border-hairline);
+  --v-border-strong:   oklch(0.195 0.012 265 / 0.78);
+
+  /* Default Indigo boosted to AAA (>= 7.0:1) */
+  --v-accent:          oklch(0.415 0.195 264);
+  --v-accent-hover:    oklch(0.355 0.190 264);
+  --v-accent-soft:     oklch(0.415 0.195 264 / 0.09);
+  --v-accent-text:     oklch(0.365 0.185 264);
+  --v-accent-fg:       oklch(1.000 0.000 0);
+  --v-accent-solid:    oklch(0.415 0.195 264);
+
+  /* Status text boosted to AAA (>= 7.0:1) */
+  --v-success-text:    oklch(0.340 0.115 152);
+  --v-success-soft:    oklch(0.530 0.145 152 / 0.09);
+  --v-warning-text:    oklch(0.360 0.110 58);
+  --v-warning-soft:    oklch(0.715 0.155 72 / 0.11);
+  --v-danger-text:     oklch(0.380 0.170 24);
+  --v-danger-soft:     oklch(0.555 0.205 24 / 0.09);
+  --v-info-text:       oklch(0.360 0.130 240);
+  --v-info-soft:       oklch(0.540 0.155 240 / 0.09);
+}
+
+/* 5.2 Dark High Contrast Base (includes default Indigo accent boost) */
+.dark[data-vela-contrast="high"],
+.dark [data-vela-contrast="high"] {
+  --v-fg:              oklch(0.990 0.002 260);
+  --v-fg-muted:        oklch(0.905 0.006 260);
+  --v-fg-subtle:       oklch(0.840 0.008 260);
+  --v-border-hairline: oklch(1.000 0.000 0 / 0.52);
+  --v-border-card:     var(--v-border-hairline);
+  --v-border-strong:   oklch(1.000 0.000 0 / 0.76);
+
+  /* Default Indigo boosted to AAA (>= 7.0:1) */
+  --v-accent:          oklch(0.790 0.128 264);
+  --v-accent-hover:    oklch(0.845 0.110 264);
+  --v-accent-soft:     oklch(0.790 0.128 264 / 0.16);
+  --v-accent-text:     oklch(0.895 0.085 264);
+  --v-accent-fg:       oklch(0.110 0.010 264);
+  --v-accent-solid:    oklch(0.415 0.195 264);
+
+  /* Status text boosted to AAA (>= 7.0:1) */
+  --v-success-text:    oklch(0.895 0.105 152);
+  --v-success-soft:    oklch(0.730 0.150 152 / 0.14);
+  --v-warning-text:    oklch(0.915 0.105 74);
+  --v-warning-soft:    oklch(0.785 0.145 72 / 0.14);
+  --v-danger-text:     oklch(0.890 0.105 24);
+  --v-danger-soft:     oklch(0.700 0.175 24 / 0.14);
+  --v-info-text:       oklch(0.900 0.090 240);
+  --v-info-soft:       oklch(0.735 0.135 240 / 0.14);
+}
+
+/* 5.3 Look × High Contrast Guards: Studio restores crisp 1px border; Glass increases solidity */
+[data-vela-look="studio"][data-vela-contrast="high"],
+[data-vela-look="studio"] [data-vela-contrast="high"],
+[data-vela-contrast="high"] [data-vela-look="studio"] {
+  --v-border-hairline: oklch(0.195 0.012 265 / 0.56);
+  --v-border-card:     var(--v-border-hairline);
+  --v-border-strong:   oklch(0.195 0.012 265 / 0.78);
+  --v-shadow-card:
+    0 0 0 1px var(--v-border-card),
+    0 1px 2px oklch(0.15 0.01 260 / 0.06);
+  --v-shadow-btn-secondary:
+    0 0 0 1px var(--v-border-hairline),
+    0 1px 2px oklch(0.15 0.01 260 / 0.06);
+}
+
+.dark[data-vela-look="studio"][data-vela-contrast="high"],
+.dark [data-vela-look="studio"][data-vela-contrast="high"],
+.dark[data-vela-look="studio"] [data-vela-contrast="high"],
+.dark[data-vela-contrast="high"] [data-vela-look="studio"] {
+  --v-border-hairline: oklch(1.000 0.000 0 / 0.52);
+  --v-border-card:     var(--v-border-hairline);
+  --v-border-strong:   oklch(1.000 0.000 0 / 0.76);
+  --v-shadow-card:
+    0 0 0 1px var(--v-border-card),
+    0 2px 6px oklch(0 0 0 / 0.35);
+  --v-shadow-btn-secondary:
+    0 0 0 1px var(--v-border-hairline),
+    0 1px 3px oklch(0 0 0 / 0.30);
+}
+
+[data-vela-look="glass"][data-vela-contrast="high"],
+[data-vela-look="glass"] [data-vela-contrast="high"],
+[data-vela-contrast="high"] [data-vela-look="glass"] {
+  --v-surface:         color-mix(in oklch, oklch(1.000 0.000 0) 92%, transparent);
+  --v-raised:          color-mix(in oklch, oklch(1.000 0.000 0) 96%, transparent);
+  --v-border-hairline: oklch(0.195 0.012 265 / 0.56);
+  --v-border-card:     var(--v-border-hairline);
+  --v-border-strong:   oklch(0.195 0.012 265 / 0.78);
+}
+
+.dark[data-vela-look="glass"][data-vela-contrast="high"],
+.dark [data-vela-look="glass"][data-vela-contrast="high"],
+.dark[data-vela-look="glass"] [data-vela-contrast="high"],
+.dark[data-vela-contrast="high"] [data-vela-look="glass"] {
+  --v-surface:         color-mix(in oklch, oklch(0.220 0.010 265) 92%, transparent);
+  --v-raised:          color-mix(in oklch, oklch(0.268 0.012 265) 96%, transparent);
+  --v-border-hairline: oklch(1.000 0.000 0 / 0.52);
+  --v-border-card:     var(--v-border-hairline);
+  --v-border-strong:   oklch(1.000 0.000 0 / 0.76);
+}
+
+/* 5.4 Accent × High Contrast Overrides (Light · AAA >= 7.0:1) */
+[data-vela-contrast="high"][data-vela-accent="indigo"],
+[data-vela-contrast="high"] [data-vela-accent="indigo"],
+[data-vela-accent="indigo"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.415 0.195 264);
+  --v-accent-hover: oklch(0.355 0.190 264);
+  --v-accent-soft:  oklch(0.415 0.195 264 / 0.09);
+  --v-accent-text:  oklch(0.365 0.185 264);
+  --v-accent-fg:    oklch(1.000 0.000 0);
+  --v-accent-solid: oklch(0.415 0.195 264);
+}
+
+[data-vela-contrast="high"][data-vela-accent="violet"],
+[data-vela-contrast="high"] [data-vela-accent="violet"],
+[data-vela-accent="violet"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.420 0.200 292);
+  --v-accent-hover: oklch(0.365 0.195 292);
+  --v-accent-soft:  oklch(0.420 0.200 292 / 0.09);
+  --v-accent-text:  oklch(0.370 0.190 292);
+  --v-accent-fg:    oklch(1.000 0.000 0);
+  --v-accent-solid: oklch(0.420 0.200 292);
+}
+
+[data-vela-contrast="high"][data-vela-accent="teal"],
+[data-vela-contrast="high"] [data-vela-accent="teal"],
+[data-vela-accent="teal"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.395 0.088 186);
+  --v-accent-hover: oklch(0.340 0.082 186);
+  --v-accent-soft:  oklch(0.395 0.088 186 / 0.09);
+  --v-accent-text:  oklch(0.340 0.082 186);
+  --v-accent-fg:    oklch(1.000 0.000 0);
+  --v-accent-solid: oklch(0.395 0.088 186);
+}
+
+[data-vela-contrast="high"][data-vela-accent="amber"],
+[data-vela-contrast="high"] [data-vela-accent="amber"],
+[data-vela-accent="amber"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.425 0.125 52);
+  --v-accent-hover: oklch(0.370 0.118 52);
+  --v-accent-soft:  oklch(0.425 0.125 52 / 0.09);
+  --v-accent-text:  oklch(0.365 0.115 52);
+  --v-accent-fg:    oklch(1.000 0.000 0);
+  --v-accent-solid: oklch(0.425 0.125 52);
+}
+
+[data-vela-contrast="high"][data-vela-accent="rose"],
+[data-vela-contrast="high"] [data-vela-accent="rose"],
+[data-vela-accent="rose"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.430 0.175 12);
+  --v-accent-hover: oklch(0.375 0.168 12);
+  --v-accent-soft:  oklch(0.430 0.175 12 / 0.09);
+  --v-accent-text:  oklch(0.380 0.165 12);
+  --v-accent-fg:    oklch(1.000 0.000 0);
+  --v-accent-solid: oklch(0.430 0.175 12);
+}
+
+[data-vela-contrast="high"][data-vela-accent="graphite"],
+[data-vela-contrast="high"] [data-vela-accent="graphite"],
+[data-vela-accent="graphite"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.160 0.006 265);
+  --v-accent-hover: oklch(0.110 0.005 265);
+  --v-accent-soft:  oklch(0.160 0.006 265 / 0.09);
+  --v-accent-text:  oklch(0.160 0.006 265);
+  --v-accent-fg:    oklch(1.000 0.000 0);
+  --v-accent-solid: oklch(0.160 0.006 265);
+}
+
+/* 5.5 Accent × High Contrast Overrides (Dark · AAA >= 7.0:1) */
+.dark[data-vela-contrast="high"][data-vela-accent="indigo"],
+.dark [data-vela-contrast="high"][data-vela-accent="indigo"],
+.dark[data-vela-contrast="high"] [data-vela-accent="indigo"],
+.dark[data-vela-accent="indigo"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.790 0.128 264);
+  --v-accent-hover: oklch(0.845 0.110 264);
+  --v-accent-soft:  oklch(0.790 0.128 264 / 0.16);
+  --v-accent-text:  oklch(0.895 0.085 264);
+  --v-accent-fg:    oklch(0.110 0.010 264);
+  --v-accent-solid: oklch(0.415 0.195 264);
+}
+
+.dark[data-vela-contrast="high"][data-vela-accent="violet"],
+.dark [data-vela-contrast="high"][data-vela-accent="violet"],
+.dark[data-vela-contrast="high"] [data-vela-accent="violet"],
+.dark[data-vela-accent="violet"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.795 0.130 292);
+  --v-accent-hover: oklch(0.850 0.112 292);
+  --v-accent-soft:  oklch(0.795 0.130 292 / 0.16);
+  --v-accent-text:  oklch(0.900 0.085 292);
+  --v-accent-fg:    oklch(0.110 0.010 292);
+  --v-accent-solid: oklch(0.420 0.200 292);
+}
+
+.dark[data-vela-contrast="high"][data-vela-accent="teal"],
+.dark [data-vela-contrast="high"][data-vela-accent="teal"],
+.dark[data-vela-contrast="high"] [data-vela-accent="teal"],
+.dark[data-vela-accent="teal"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.800 0.115 186);
+  --v-accent-hover: oklch(0.855 0.105 186);
+  --v-accent-soft:  oklch(0.800 0.115 186 / 0.16);
+  --v-accent-text:  oklch(0.905 0.085 186);
+  --v-accent-fg:    oklch(0.110 0.010 186);
+  --v-accent-solid: oklch(0.395 0.088 186);
+}
+
+.dark[data-vela-contrast="high"][data-vela-accent="amber"],
+.dark [data-vela-contrast="high"][data-vela-accent="amber"],
+.dark[data-vela-contrast="high"] [data-vela-accent="amber"],
+.dark[data-vela-accent="amber"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.830 0.135 70);
+  --v-accent-hover: oklch(0.880 0.120 72);
+  --v-accent-soft:  oklch(0.830 0.135 70 / 0.16);
+  --v-accent-text:  oklch(0.920 0.095 74);
+  --v-accent-fg:    oklch(0.120 0.015 58);
+  --v-accent-solid: oklch(0.425 0.125 52);
+}
+
+.dark[data-vela-contrast="high"][data-vela-accent="rose"],
+.dark [data-vela-contrast="high"][data-vela-accent="rose"],
+.dark[data-vela-contrast="high"] [data-vela-accent="rose"],
+.dark[data-vela-accent="rose"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.790 0.135 12);
+  --v-accent-hover: oklch(0.845 0.118 12);
+  --v-accent-soft:  oklch(0.790 0.135 12 / 0.16);
+  --v-accent-text:  oklch(0.895 0.090 12);
+  --v-accent-fg:    oklch(0.110 0.010 12);
+  --v-accent-solid: oklch(0.430 0.175 12);
+}
+
+.dark[data-vela-contrast="high"][data-vela-accent="graphite"],
+.dark [data-vela-contrast="high"][data-vela-accent="graphite"],
+.dark[data-vela-contrast="high"] [data-vela-accent="graphite"],
+.dark[data-vela-accent="graphite"] [data-vela-contrast="high"] {
+  --v-accent:       oklch(0.960 0.002 265);
+  --v-accent-hover: oklch(1.000 0.000 0);
+  --v-accent-soft:  oklch(0.960 0.002 265 / 0.14);
+  --v-accent-text:  oklch(0.985 0.002 265);
+  --v-accent-fg:    oklch(0.110 0.006 265);
+  --v-accent-solid: oklch(0.320 0.010 265);
+}
+
+/* ============================================================================
+ * 6. Reduced Transparency Hard Fallback for Glass Look (>= 95% opaque solid)
+ *    Placed after High Contrast guards so reduced-transparency always wins.
+ * ============================================================================ */
+@media (prefers-reduced-transparency: reduce) {
+  [data-vela-look="glass"],
+  [data-vela-look="glass"][data-vela-contrast="high"],
+  [data-vela-look="glass"] [data-vela-contrast="high"],
+  [data-vela-contrast="high"] [data-vela-look="glass"] {
+    --v-subtle:         color-mix(in oklch, oklch(0.966 0.004 260) 96%, transparent);
+    --v-surface:        color-mix(in oklch, oklch(1.000 0.000 0) 96%, transparent);
+    --v-raised:         color-mix(in oklch, oklch(1.000 0.000 0) 98%, transparent);
+    --v-glass-blur:     0px;
+    --v-glass-saturate: 100%;
+  }
+
+  .dark[data-vela-look="glass"],
+  .dark [data-vela-look="glass"],
+  .dark[data-vela-look="glass"][data-vela-contrast="high"],
+  .dark [data-vela-look="glass"][data-vela-contrast="high"],
+  .dark[data-vela-look="glass"] [data-vela-contrast="high"],
+  .dark[data-vela-contrast="high"] [data-vela-look="glass"] {
+    --v-subtle:         color-mix(in oklch, oklch(0.205 0.011 265) 95%, transparent);
+    --v-surface:        color-mix(in oklch, oklch(0.235 0.012 265) 95%, transparent);
+    --v-raised:         color-mix(in oklch, oklch(0.285 0.014 265) 97%, transparent);
+    --v-glass-blur:     0px;
+    --v-glass-saturate: 100%;
+  }
+}
+
+/* ============================================================================
+ * 7. Tailwind CSS v4 @theme inline Semantic Mappings
+ * ============================================================================ */
+@theme inline {
+  /* Surfaces */
+  --color-v-bg: var(--v-bg);
+  --color-v-subtle: var(--v-subtle);
+  --color-v-surface: var(--v-surface);
+  --color-v-raised: var(--v-raised);
+  --color-v-muted: var(--v-muted);
+  --color-v-track: var(--v-track);
+  --color-v-hover-tint: var(--v-hover-tint);
+  --color-v-code-bg: var(--v-code-bg);
+  --color-v-code-surface: var(--v-code-surface);
+  --color-v-code-fg: var(--v-code-fg);
+  --color-v-code-muted: var(--v-code-muted);
+  --color-v-code-border: var(--v-code-border);
+  --color-v-neutral-50: var(--v-neutral-50);
+  --color-v-neutral-100: var(--v-neutral-100);
+  --color-v-neutral-200: var(--v-neutral-200);
+  --color-v-neutral-300: var(--v-neutral-300);
+  --color-v-neutral-400: var(--v-neutral-400);
+  --color-v-neutral-500: var(--v-neutral-500);
+  --color-v-neutral-600: var(--v-neutral-600);
+  --color-v-neutral-700: var(--v-neutral-700);
+  --color-v-neutral-800: var(--v-neutral-800);
+  --color-v-neutral-900: var(--v-neutral-900);
+  --color-v-neutral-950: var(--v-neutral-950);
+
+  /* Typography */
+  --color-v-fg: var(--v-fg);
+  --color-v-fg-muted: var(--v-fg-muted);
+  --color-v-fg-subtle: var(--v-fg-subtle);
+  --color-v-inverse-fg: var(--v-inverse-fg);
+
+  /* Borders & Specular */
+  --color-v-border: var(--v-border-hairline);
+  --color-v-border-hairline: var(--v-border-hairline);
+  --color-v-border-card: var(--v-border-card);
+  --color-v-border-strong: var(--v-border-strong);
+  --color-v-specular: var(--v-specular);
+
+  /* Accent */
+  --color-v-accent: var(--v-accent);
+  --color-v-accent-hover: var(--v-accent-hover);
+  --color-v-accent-soft: var(--v-accent-soft);
+  --color-v-accent-text: var(--v-accent-text);
+  --color-v-accent-fg: var(--v-accent-fg);
+  --color-v-accent-ring: var(--v-accent-ring);
+
+  /* Status */
+  --color-v-success: var(--v-success);
+  --color-v-success-soft: var(--v-success-soft);
+  --color-v-success-text: var(--v-success-text);
+  --color-v-success-fg: var(--v-success-fg);
+
+  --color-v-warning: var(--v-warning);
+  --color-v-warning-soft: var(--v-warning-soft);
+  --color-v-warning-text: var(--v-warning-text);
+  --color-v-warning-fg: var(--v-warning-fg);
+
+  --color-v-danger: var(--v-danger);
+  --color-v-danger-soft: var(--v-danger-soft);
+  --color-v-danger-text: var(--v-danger-text);
+  --color-v-danger-fg: var(--v-danger-fg);
+
+  --color-v-info: var(--v-info);
+  --color-v-info-soft: var(--v-info-soft);
+  --color-v-info-text: var(--v-info-text);
+  --color-v-info-fg: var(--v-info-fg);
+
+  /* Optical Shadows */
+  --shadow-v-card: var(--v-shadow-card);
+  --shadow-v-card-hover: var(--v-shadow-card-hover);
+  --shadow-v-overlay: var(--v-shadow-overlay);
+  --shadow-v-btn-primary: var(--v-shadow-btn-primary);
+  --shadow-v-btn-secondary: var(--v-shadow-btn-secondary);
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "vertical-stepper",
+  "type": "registry:ui",
+  "title": "Vertical Stepper",
+  "description": "Standalone @vela/ui module (ui/src/ui/navigation/vertical-stepper.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/vertical-stepper",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/vertical-stepper.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/vertical-stepper.tsx",
+      "content": "// @vela-source: vertical-stepper @2.0.2 sha256:08b7e9c337049daf\n'use client';\n\nimport * as React from 'react'\nimport { AlertCircle, Check, ChevronDown } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface VerticalStepperLabels {\n  ariaLabel: string\n}\n\nexport const DEFAULT_VERTICAL_STEPPER_LABELS: VerticalStepperLabels = {\n  ariaLabel: \"Vertical steps\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof VerticalStepperLabels>> = {\n  \"Vertical steps\": \"ariaLabel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<VerticalStepperLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type VerticalStepStatus = 'pending' | 'active' | 'complete' | 'error'\n\nexport interface VerticalStepItem {\n  id: string\n  title: React.ReactNode\n  description?: React.ReactNode\n  badge?: React.ReactNode\n  /** 展开时展示的步骤内容区 */\n  content?: React.ReactNode\n  /** 可选显式状态覆盖（未指定时根据 activeStep 自动推导） */\n  status?: VerticalStepStatus\n  disabled?: boolean\n}\n\nexport interface VerticalStepperProps {\n  /** 步骤列表 */\n  steps: readonly VerticalStepItem[]\n  /** 受控当前步索引（从 0 开始） */\n  activeStep?: number\n  /** 非受控默认当前步索引（默认 0） */\n  defaultActiveStep?: number\n  /** 切换步骤回调 */\n  onStepChange?: (stepIndex: number, step: VerticalStepItem) => void\n  /** 是否允许点击步骤标题切换展开（默认 true） */\n  clickable?: boolean\n  /** 是否始终显示所有步骤的内容区（默认 false，仅展开当前步） */\n  expandAll?: boolean\n  'aria-label'?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<VerticalStepperLabels>\n}\n\n/**\n * 纵向分步流程器：带步骤编号/完成勾选、连接竖线、当前步描述与每步可展开内容区的纵向引导组件。\n */\nexport function VerticalStepper({\n  steps,\n  activeStep: controlledStep,\n  defaultActiveStep = 0,\n  onStepChange,\n  clickable = true,\n  expandAll = false,\n  'aria-label': ariaLabel,\n  className,\n labels, }: VerticalStepperProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedAriaLabel = ariaLabel ?? select('纵向流程步骤', 'Vertical steps')\n  const [internalStep, setInternalStep] = React.useState(defaultActiveStep)\n  const currentStep = controlledStep !== undefined ? controlledStep : internalStep\n\n  const selectStep = (index: number, item: VerticalStepItem) => {\n    if (!clickable || item.disabled) return\n    if (controlledStep === undefined) {\n      setInternalStep(index)\n    }\n    onStepChange?.(index, item)\n  }\n\n  return (\n    <ol\n      aria-label={resolvedAriaLabel}\n      data-slot=\"vertical-stepper\"\n      data-active-step={currentStep}\n      className={cn('flex flex-col', className)}\n    >\n      {steps.map((step, index) => {\n        const derivedStatus: VerticalStepStatus =\n          step.status ??\n          (index < currentStep ? 'complete' : index === currentStep ? 'active' : 'pending')\n        const isCurrent = index === currentStep\n        const isLast = index === steps.length - 1\n        const showContent = Boolean(step.content) && (expandAll || isCurrent)\n        const canClick = clickable && !step.disabled\n\n        return (\n          <li\n            key={step.id}\n            data-slot=\"vertical-step\"\n            data-status={derivedStatus}\n            aria-current={isCurrent ? 'step' : undefined}\n            className=\"relative flex gap-3.5\"\n          >\n            {/* 左侧序号节点与连接竖线 */}\n            <div className=\"flex flex-col items-center\">\n              <span\n                data-slot=\"vertical-step-indicator\"\n                className={cn(\n                  'relative z-10 inline-flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-all duration-200 motion-reduce:transition-none',\n                  derivedStatus === 'complete' &&\n                    'border-brand-500 bg-brand-500 text-white dark:border-brand-500 dark:bg-brand-500',\n                  derivedStatus === 'active' &&\n                    'border-brand-500 bg-brand-50 text-brand-700 ring-4 ring-brand-500/15 dark:border-brand-400 dark:bg-brand-500/20 dark:text-brand-300',\n                  derivedStatus === 'error' &&\n                    'border-error-500 bg-error-50 text-error-600 dark:border-error-500/80 dark:bg-error-500/15 dark:text-error-400',\n                  derivedStatus === 'pending' &&\n                    'border-gray-300 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400',\n                )}\n              >\n                {derivedStatus === 'complete' ? (\n                  <Check className=\"size-3.5\" aria-hidden=\"true\" />\n                ) : derivedStatus === 'error' ? (\n                  <AlertCircle className=\"size-3.5\" aria-hidden=\"true\" />\n                ) : (\n                  <span className=\"font-mono\">{index + 1}</span>\n                )}\n              </span>\n\n              {!isLast ? (\n                <span\n                  aria-hidden=\"true\"\n                  className={cn(\n                    'my-1 w-0.5 flex-1 rounded-full transition-colors duration-200',\n                    derivedStatus === 'complete'\n                      ? 'bg-brand-500 dark:bg-brand-400'\n                      : 'bg-gray-200 dark:bg-gray-800',\n                  )}\n                />\n              ) : null}\n            </div>\n\n            {/* 右侧标题、描述与可展开内容 */}\n            <div className={cn('min-w-0 flex-1', !isLast && 'pb-5')}>\n              <button\n                type=\"button\"\n                disabled={!canClick}\n                aria-expanded={step.content ? showContent : undefined}\n                onClick={() => selectStep(index, step)}\n                className={cn(\n                  'group flex w-full items-start justify-between gap-2 rounded-lg py-0.5 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30',\n                  canClick ? 'cursor-pointer' : 'cursor-default',\n                  step.disabled && 'opacity-50',\n                )}\n              >\n                <div className=\"min-w-0 flex-1\">\n                  <div className=\"flex flex-wrap items-center gap-2\">\n                    <span\n                      className={cn(\n                        'text-sm font-semibold leading-5 transition-colors',\n                        derivedStatus === 'active'\n                          ? 'text-brand-700 dark:text-brand-300'\n                          : derivedStatus === 'error'\n                            ? 'text-error-600 dark:text-error-400'\n                            : derivedStatus === 'complete'\n                              ? 'text-gray-900 dark:text-gray-100'\n                              : 'text-gray-600 dark:text-gray-400',\n                      )}\n                    >\n                      {step.title}\n                    </span>\n                    {step.badge}\n                  </div>\n                  {step.description ? (\n                    <p className=\"mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400\">\n                      {step.description}\n                    </p>\n                  ) : null}\n                </div>\n\n                {step.content && !expandAll ? (\n                  <ChevronDown\n                    aria-hidden=\"true\"\n                    className={cn(\n                      'mt-0.5 size-4 shrink-0 text-gray-400 transition-transform duration-200 motion-reduce:transition-none',\n                      showContent && 'rotate-180 text-brand-500',\n                    )}\n                  />\n                ) : null}\n              </button>\n\n              {showContent ? (\n                <div\n                  data-slot=\"vertical-step-content\"\n                  className=\"mt-3 rounded-xl border border-gray-200/90 bg-gray-50/70 p-3.5 text-sm text-gray-700 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-200\"\n                >\n                  {step.content}\n                </div>\n              ) : null}\n            </div>\n          </li>\n        )\n      })}\n    </ol>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "vertical-stepper",
+    "legacySlug": "vela-vertical-stepper",
+    "aliases": [
+      "vela-vertical-stepper"
+    ],
+    "version": "2.0.2",
+    "sha256": "08b7e9c337049daf",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/navigation/vertical-stepper.tsx",
+    "importPath": "@/components/vela/ui/vertical-stepper",
+    "exports": [
+      "VerticalStepItem",
+      "VerticalStepStatus",
+      "VerticalStepper",
+      "VerticalStepperLabels",
+      "VerticalStepperProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "VerticalStepperLabels"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "markdown-body",
+  "type": "registry:ui",
+  "title": "Markdown Body",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/markdown-body.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/markdown-body — Requires @tailwindcss/typography (@plugin \"@tailwindcss/typography\";).",
+  "dependencies": [
+    "clsx",
+    "react-markdown",
+    "rehype-sanitize",
+    "remark-gfm",
+    "tailwind-merge"
+  ],
+  "devDependencies": [
+    "@tailwindcss/typography"
+  ],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/markdown-body.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/markdown-body.tsx",
+      "content": "// @vela-source: markdown-body @2.0.2 sha256:778e1a3ba4b87748\n'use client';\n\nimport type { ReactNode } from 'react'\nimport type { Components } from 'react-markdown'\nimport ReactMarkdown from 'react-markdown'\nimport remarkGfm from 'remark-gfm'\nimport rehypeSanitize, { defaultSchema } from 'rehype-sanitize'\nimport { cn } from '@/lib/vela/utils'\n\nexport type MarkdownBodyProps = {\n  content: string\n  className?: string\n  /** default：通用预览；doc：站内帮助等长文阅读 */\n  variant?: 'default' | 'doc'\n}\n\nconst URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\nconst INLINE_CODE_CLASS = cn(\n  'rounded-md bg-gray-100 px-1.5 py-0.5 font-normal text-[0.9em] text-gray-800',\n  'dark:bg-white/[0.08] dark:text-gray-100',\n)\n\nconst DOC_PRE_CLASS = cn(\n  'my-4 overflow-x-auto rounded-xl border border-gray-200 bg-gray-50 p-4',\n  'font-mono text-sm leading-relaxed text-gray-800',\n  'dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-gray-200',\n)\n\nconst DOC_BLOCK_CODE_CLASS = 'block bg-transparent p-0 font-mono text-inherit'\n\n/**\n * Markdown 链接协议白名单：仅允许 `http(s)://`、站内相对路径与 `#fragment`；\n * 拒绝 `javascript:` / `data:` / `//host` 等。\n */\nexport function isSafeMarkdownHref(href: string | null | undefined): boolean {\n  if (!href) return true\n  const trimmed = href.trim()\n  if (!trimmed) return true\n  if (trimmed.startsWith('//') || /[\\\\\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  const schemeMatch = trimmed.match(URI_SCHEME_RE)\n  if (!schemeMatch) return true\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  return scheme === 'http' || scheme === 'https'\n}\n\n/**\n * Markdown 图片 src 白名单：仅允许相对路径、站内绝对路径，或同站 http(s)。\n */\nexport function isSafeMarkdownImgSrc(src: string | null | undefined): boolean {\n  if (!src) return true\n  const trimmed = src.trim()\n  if (!trimmed) return true\n  if (trimmed.startsWith('//') || /[\\\\\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  const schemeMatch = trimmed.match(URI_SCHEME_RE)\n  if (!schemeMatch) return true\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme !== 'http' && scheme !== 'https') return false\n  try {\n    const url = new URL(trimmed)\n    return typeof window !== 'undefined' && url.origin === window.location.origin\n  } catch {\n    return false\n  }\n}\n\nconst markdownSanitizeSchema = {\n  ...defaultSchema,\n  attributes: {\n    ...defaultSchema.attributes,\n    code: [...(defaultSchema.attributes?.code ?? []), ['className']],\n  },\n  protocols: {\n    ...defaultSchema.protocols,\n    href: ['http', 'https'],\n    src: ['http', 'https'],\n  },\n}\n\nconst VARIANT_CLASS: Record<NonNullable<MarkdownBodyProps['variant']>, string> = {\n  default: cn(\n    'prose prose-sm max-w-none text-gray-800 dark:prose-invert dark:text-gray-200',\n    '[&_code]:before:content-none [&_code]:after:content-none',\n    '[&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-gray-100 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-normal [&_:not(pre)>code]:text-[0.9em] [&_:not(pre)>code]:text-gray-800',\n    'dark:[&_:not(pre)>code]:bg-white/[0.08] dark:[&_:not(pre)>code]:text-gray-100',\n  ),\n  doc: cn(\n    'prose prose-sm max-w-none md:prose-base',\n    'text-gray-700 dark:prose-invert dark:text-gray-300',\n    'prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight',\n    'prose-headings:text-gray-900 dark:prose-headings:text-white/90',\n    'prose-h2:mt-8 prose-h2:mb-3 prose-h2:border-b prose-h2:border-gray-100 prose-h2:pb-2 dark:prose-h2:border-white/[0.06]',\n    'prose-h3:mt-6 prose-h3:mb-2',\n    'prose-p:leading-relaxed',\n    'prose-a:font-medium prose-a:text-brand-600 prose-a:no-underline hover:prose-a:underline dark:prose-a:text-brand-400',\n    'prose-strong:font-semibold prose-strong:text-gray-900 dark:prose-strong:text-white/90',\n    'prose-li:marker:text-brand-500 dark:prose-li:marker:text-brand-400',\n    'prose-ol:my-3 prose-ul:my-3',\n    'prose-blockquote:border-brand-500 prose-blockquote:bg-brand-50/50 prose-blockquote:py-1 prose-blockquote:not-italic',\n    'dark:prose-blockquote:bg-brand-500/10',\n    'prose-table:text-sm prose-th:bg-gray-50 dark:prose-th:bg-white/[0.04]',\n    'prose-hr:border-gray-200 dark:prose-hr:border-white/[0.08]',\n    '[&_code]:before:content-none [&_code]:after:content-none',\n  ),\n}\n\nfunction isBlockCode(className: string | undefined, children: ReactNode): boolean {\n  if (className?.startsWith('language-')) return true\n  return String(children).includes('\\n')\n}\n\nfunction markdownComponents(variant: NonNullable<MarkdownBodyProps['variant']>): Components {\n  const useDocCode = variant === 'doc'\n\n  return {\n    a: ({ href, children, node: _node, ...props }) => {\n      const safeHref = isSafeMarkdownHref(href) ? href : undefined\n      const external = !!safeHref?.match(/^https?:\\/\\//i)\n      return (\n        <a\n          href={safeHref}\n          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}\n          {...props}\n        >\n          {children}\n        </a>\n      )\n    },\n    img: ({ src, alt, node: _node, ...props }) => {\n      const safeSrc = isSafeMarkdownImgSrc(src) && src ? src : undefined\n      return <img src={safeSrc} alt={alt ?? ''} {...props} />\n    },\n    ...(useDocCode\n      ? {\n          pre: ({ children, className, ...props }) => (\n            <pre className={cn(DOC_PRE_CLASS, className)} {...props}>\n              {children}\n            </pre>\n          ),\n          code: ({ className, children, node: _node, ...props }) => {\n            if (isBlockCode(className, children)) {\n              return (\n                <code className={cn(DOC_BLOCK_CODE_CLASS, className)} {...props}>\n                  {children}\n                </code>\n              )\n            }\n            return (\n              <code className={cn(INLINE_CODE_CLASS, className)} {...props}>\n                {children}\n              </code>\n            )\n          },\n        }\n      : {}),\n  }\n}\n\n/** Markdown 渲染 — GFM + rehype-sanitize + TailAdmin prose */\nexport function MarkdownBody({ content, className, variant = 'default' }: MarkdownBodyProps) {\n  return (\n    <div className={cn(VARIANT_CLASS[variant], className)}>\n      <ReactMarkdown\n        remarkPlugins={[remarkGfm]}\n        rehypePlugins={[[rehypeSanitize, markdownSanitizeSchema]]}\n        components={markdownComponents(variant)}\n      >\n        {content}\n      </ReactMarkdown>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "markdown-body",
+    "legacySlug": "vela-markdown-body",
+    "aliases": [
+      "vela-markdown-body"
+    ],
+    "version": "2.0.2",
+    "sha256": "778e1a3ba4b87748",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/markdown-body.tsx",
+    "importPath": "@/components/vela/ui/markdown-body",
+    "exports": [
+      "MarkdownBody",
+      "MarkdownBodyProps",
+      "isSafeMarkdownHref",
+      "isSafeMarkdownImgSrc"
+    ],
+    "needsUseClient": true,
+    "usesProse": true,
+    "localeDecoupled": false
+  }
+}

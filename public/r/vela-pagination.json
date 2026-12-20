@@ -1,0 +1,128 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pagination",
+  "type": "registry:ui",
+  "title": "Pagination",
+  "description": "Standalone @vela/ui module (ui/src/ui/navigation/pagination.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/pagination",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/input.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/select.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)",
+      "color-brand-100": "#dde9ff",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8",
+      "text-theme-sm": "14px",
+      "text-theme-sm--line-height": "20px"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/pagination.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/pagination.tsx",
+      "content": "// @vela-source: pagination @2.0.2 sha256:d07de9274dd08fc7\n'use client';\n\nimport * as React from \"react\";\nimport { ChevronLeft, ChevronRight, MoreHorizontal } from \"lucide-react\";\nimport { cn } from '@/lib/vela/utils'\n\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { Input } from '@/components/vela/ui/input'\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from '@/components/vela/ui/select'\n\nexport interface PaginationLabels {\n  pagination: string\n  previous: string\n  next: string\n  morePages: string\n  rowsPerPage: string\n  page: string\n  label: string\n  goToPage: string\n}\n\nexport const DEFAULT_PAGINATION_LABELS: PaginationLabels = {\n  pagination: \"Pagination\",\n  previous: \"Previous\",\n  next: \"Next\",\n  morePages: \"More pages\",\n  rowsPerPage: \"Rows per page\",\n  page: \"/ page\",\n  label: \"Go to\",\n  goToPage: \"Go to page\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof PaginationLabels>> = {\n  \"Pagination\": \"pagination\",\n  \"Previous\": \"previous\",\n  \"Next\": \"next\",\n  \"More pages\": \"morePages\",\n  \"Rows per page\": \"rowsPerPage\",\n  \"/ page\": \"page\",\n  \"Go to\": \"label\",\n  \"Go to page\": \"goToPage\",\n}\nfunction _useStandaloneLocale(labels?: Partial<PaginationLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type PaginationPageItem = number | \"ellipsis-start\" | \"ellipsis-end\";\n\n/** Build 1-based page numbers with smart ellipsis for large page counts */\nexport function buildPaginationRange(\n  currentPage: number,\n  totalPages: number,\n): PaginationPageItem[] {\n  const total = Math.max(1, Math.floor(totalPages));\n  const current = Math.min(total, Math.max(1, Math.floor(currentPage)));\n\n  if (total <= 7) {\n    return Array.from({ length: total }, (_, i) => i + 1);\n  }\n\n  if (current <= 4) {\n    return [1, 2, 3, 4, 5, \"ellipsis-end\", total];\n  }\n\n  if (current >= total - 3) {\n    return [1, \"ellipsis-start\", total - 4, total - 3, total - 2, total - 1, total];\n  }\n\n  return [1, \"ellipsis-start\", current - 1, current, current + 1, \"ellipsis-end\", total];\n}\n\nconst Pagination = ({ className, \"aria-label\": ariaLabel, ...props }: React.ComponentProps<\"nav\">) => {\n  const { select } = _useStandaloneLocale();\n  const reducedMotion = useReducedMotionSafe();\n  return (\n    <nav\n      role=\"navigation\"\n      data-slot=\"pagination\"\n      data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n      aria-label={ariaLabel ?? select(\"分页\", \"Pagination\")}\n      className={cn(\"mx-auto flex w-full justify-center\", className)}\n      {...props}\n    />\n  );\n};\nPagination.displayName = \"Pagination\";\n\nconst PaginationContent = React.forwardRef<\n  HTMLUListElement,\n  React.ComponentProps<\"ul\">\n>(({ className, ...props }, ref) => (\n  <ul\n    ref={ref}\n    className={cn(\"flex flex-row items-center gap-1.5\", className)}\n    {...props}\n  />\n));\nPaginationContent.displayName = \"PaginationContent\";\n\nconst PaginationItem = React.forwardRef<\n  HTMLLIElement,\n  React.ComponentProps<\"li\">\n>(({ className, ...props }, ref) => (\n  <li ref={ref} className={cn(\"\", className)} {...props} />\n));\nPaginationItem.displayName = \"PaginationItem\";\n\ntype PaginationLinkProps = {\n  isActive?: boolean;\n} & React.ComponentProps<\"button\">;\n\nconst PaginationLink = ({\n  className,\n  isActive,\n  disabled,\n  ...props\n}: PaginationLinkProps) => (\n  <button\n    type=\"button\"\n    aria-current={isActive ? \"page\" : undefined}\n    disabled={disabled}\n    className={cn(\n      \"inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring disabled:pointer-events-none disabled:opacity-45\",\n      isActive\n        ? \"border border-v-accent/35 bg-v-accent-soft font-semibold text-v-accent-text shadow-v-btn-secondary\"\n        : \"text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg\",\n      className,\n    )}\n    {...props}\n  />\n);\nPaginationLink.displayName = \"PaginationLink\";\n\nexport type PaginationDirectionButtonProps = React.ComponentProps<typeof PaginationLink> & {\n  label?: React.ReactNode;\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<PaginationLabels>\n};\n\nconst PaginationPrevious = ({\n  className,\n  label,\n  \"aria-label\": ariaLabel,\n  labels, ...props\n}: PaginationDirectionButtonProps) => {\n  const { select } = _useStandaloneLocale(labels);\n  const fallback = select(\"上一页\", \"Previous\");\n  const resolvedLabel = label ?? fallback;\n  return (\n    <PaginationLink\n      aria-label={ariaLabel ?? (typeof resolvedLabel === \"string\" ? resolvedLabel : fallback)}\n      className={cn(\n        \"h-9 w-auto gap-1 rounded-lg border border-v-border-card bg-v-surface px-3 text-xs font-medium text-v-fg shadow-v-btn-secondary hover:bg-v-hover-tint whitespace-nowrap\",\n        className,\n      )}\n      {...props}\n    >\n      <ChevronLeft className=\"size-3.5\" />\n      <span className=\"sr-only sm:not-sr-only sm:inline\">{resolvedLabel}</span>\n    </PaginationLink>\n  );\n};\nPaginationPrevious.displayName = \"PaginationPrevious\";\n\nconst PaginationNext = ({\n  className,\n  label,\n  \"aria-label\": ariaLabel,\n  labels, ...props\n}: PaginationDirectionButtonProps) => {\n  const { select } = _useStandaloneLocale(labels);\n  const fallback = select(\"下一页\", \"Next\");\n  const resolvedLabel = label ?? fallback;\n  return (\n    <PaginationLink\n      aria-label={ariaLabel ?? (typeof resolvedLabel === \"string\" ? resolvedLabel : fallback)}\n      className={cn(\n        \"h-9 w-auto gap-1 rounded-lg border border-v-border-card bg-v-surface px-3 text-xs font-medium text-v-fg shadow-v-btn-secondary hover:bg-v-hover-tint whitespace-nowrap\",\n        className,\n      )}\n      {...props}\n    >\n      <span className=\"sr-only sm:not-sr-only sm:inline\">{resolvedLabel}</span>\n      <ChevronRight className=\"size-3.5\" />\n    </PaginationLink>\n  );\n};\nPaginationNext.displayName = \"PaginationNext\";\n\nconst PaginationEllipsis = ({\n  className,\n  ...props\n}: React.ComponentProps<\"span\">) => {\n  const { select } = _useStandaloneLocale();\n  return (\n    <span\n      aria-hidden\n      className={cn(\n        \"flex size-9 items-center justify-center text-v-fg-subtle\",\n        className,\n      )}\n      {...props}\n    >\n      <MoreHorizontal className=\"size-4\" />\n      <span className=\"sr-only\">{select(\"更多页\", \"More pages\")}</span>\n    </span>\n  );\n};\nPaginationEllipsis.displayName = \"PaginationEllipsis\";\n\nexport type PaginationFractionProps = {\n  currentPage: number;\n  totalPages: number;\n  className?: string;\n};\n\n/** Compact `1 / 5` fraction pill matching Ark console table footers */\nexport function PaginationFraction({\n  currentPage,\n  totalPages,\n  className,\n}: PaginationFractionProps) {\n  const total = Math.max(1, Math.floor(totalPages));\n  const current = Math.min(total, Math.max(1, Math.floor(currentPage)));\n  return (\n    <span\n      aria-live=\"polite\"\n      className={cn(\n        \"inline-flex h-9 min-w-13 items-center justify-center rounded-lg border border-brand-100 bg-brand-50/75 px-3 text-xs font-semibold tabular-nums text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300\",\n        className,\n      )}\n    >\n      {current} / {total}\n    </span>\n  );\n}\n\nexport type PaginationSizeChangerProps = {\n  pageSize: number;\n  pageSizeOptions?: number[];\n  onPageSizeChange: (size: number) => void;\n  className?: string;\n  triggerClassName?: string;\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<PaginationLabels>\n};\n\nexport function PaginationSizeChanger({\n  pageSize,\n  pageSizeOptions = [10, 20, 50, 100],\n  onPageSizeChange,\n  className,\n  triggerClassName,\n labels, }: PaginationSizeChangerProps) {\n  const { isEn, select } = _useStandaloneLocale(labels);\n  const options = React.useMemo(\n    () => Array.from(new Set([...pageSizeOptions, pageSize])).sort((a, b) => a - b),\n    [pageSize, pageSizeOptions],\n  );\n\n  return (\n    <div className={cn(\"flex items-center gap-2 text-theme-sm text-gray-500 dark:text-gray-400\", className)}>\n      {!isEn ? <span>每页</span> : null}\n      <Select value={String(pageSize)} onValueChange={(value) => onPageSizeChange(Number(value))}>\n        <SelectTrigger\n          className={cn(\"w-20 bg-white dark:bg-gray-900\", triggerClassName)}\n          aria-label={select(\"每页条数\", \"Rows per page\")}\n        >\n          <SelectValue />\n        </SelectTrigger>\n        <SelectContent align=\"end\">\n          {options.map((size) => (\n            <SelectItem key={size} value={String(size)}>\n              {size}\n            </SelectItem>\n          ))}\n        </SelectContent>\n      </Select>\n      <span>{select(\"条\", \"/ page\")}</span>\n    </div>\n  );\n}\n\nexport type PaginationQuickJumperProps = {\n  currentPage: number;\n  totalPages: number;\n  onPageChange: (page: number) => void;\n  label?: string;\n  className?: string;\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<PaginationLabels>\n};\n\n/** `跳到 [ 1 ] 页` quick jumper — validates integer bounds on Enter or blur */\nexport function PaginationQuickJumper({\n  currentPage,\n  totalPages,\n  onPageChange,\n  label,\n  className,\n labels, }: PaginationQuickJumperProps) {\n  const { isEn, select } = _useStandaloneLocale(labels);\n  const resolvedLabel = label ?? select(\"跳到\", \"Go to\");\n  const total = Math.max(1, Math.floor(totalPages));\n  const current = Math.min(total, Math.max(1, Math.floor(currentPage)));\n  const [draft, setDraft] = React.useState(() => String(current));\n\n  React.useEffect(() => {\n    setDraft(String(current));\n  }, [current]);\n\n  const commit = React.useCallback(\n    (raw: string) => {\n      const trimmed = raw.trim();\n      if (!trimmed) {\n        setDraft(String(current));\n        return;\n      }\n      const parsed = Number(trimmed);\n      if (Number.isInteger(parsed) && parsed >= 1 && parsed <= total) {\n        if (parsed !== current) {\n          onPageChange(parsed);\n        }\n        setDraft(String(parsed));\n      } else {\n        setDraft(String(current));\n      }\n    },\n    [current, total, onPageChange],\n  );\n\n  return (\n    <div\n      className={cn(\n        \"flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400\",\n        className,\n      )}\n    >\n      <span>{resolvedLabel}</span>\n      <Input\n        size=\"sm\"\n        inputMode=\"numeric\"\n        value={draft}\n        aria-label={select(\"跳转页码\", \"Go to page\")}\n        placeholder={String(current)}\n        onChange={(e) => setDraft(e.target.value)}\n        onBlur={(e) => commit(e.currentTarget.value)}\n        onKeyDown={(e) => {\n          if (e.key === \"Enter\") {\n            e.preventDefault();\n            commit(e.currentTarget.value);\n          } else if (e.key === \"Escape\") {\n            e.preventDefault();\n            setDraft(String(current));\n          }\n        }}\n        className=\"h-9 w-14 rounded-lg bg-white px-2 text-center text-xs font-medium tabular-nums dark:bg-gray-900\"\n      />\n      {!isEn ? <span>页</span> : null}\n    </div>\n  );\n}\n\nexport {\n  Pagination,\n  PaginationContent,\n  PaginationItem,\n  PaginationLink,\n  PaginationPrevious,\n  PaginationNext,\n  PaginationEllipsis,\n};\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "pagination",
+    "legacySlug": "vela-pagination",
+    "aliases": [
+      "vela-pagination"
+    ],
+    "version": "2.0.2",
+    "sha256": "d07de9274dd08fc7",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/navigation/pagination.tsx",
+    "importPath": "@/components/vela/ui/pagination",
+    "exports": [
+      "Pagination",
+      "PaginationContent",
+      "PaginationDirectionButtonProps",
+      "PaginationEllipsis",
+      "PaginationFraction",
+      "PaginationFractionProps",
+      "PaginationItem",
+      "PaginationLabels",
+      "PaginationLink",
+      "PaginationNext",
+      "PaginationPageItem",
+      "PaginationPrevious",
+      "PaginationQuickJumper",
+      "PaginationQuickJumperProps",
+      "PaginationSizeChanger",
+      "PaginationSizeChangerProps",
+      "buildPaginationRange"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "PaginationLabels",
+    "aliasedFrom": "vela-pagination"
+  }
+}

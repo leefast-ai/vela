@@ -1,0 +1,80 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "guided-empty-state",
+  "type": "registry:ui",
+  "title": "Guided Empty State",
+  "description": "Standalone @vela/ui module (ui/src/ui/feedback/guided-empty-state.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/guided-empty-state",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-blue-light-400": "#36bffa",
+      "color-blue-light-50": "#f0f9ff",
+      "color-blue-light-500": "#0ba5ec",
+      "color-blue-light-600": "#0086c9",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-orange-400": "#fd853a",
+      "color-success-400": "#32d583",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-600": "#039855",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803",
+      "shadow-theme-sm": "0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06)",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/guided-empty-state.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/guided-empty-state.tsx",
+      "content": "// @vela-source: guided-empty-state @2.0.2 sha256:eafc3e4bc0ff8647\n'use client';\n\nimport type { ReactNode } from 'react'\nimport { CheckCircle2, ClipboardList, Inbox, SlidersHorizontal } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nfunction _useStandaloneLocale() {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type GuidedStepTone = 'info' | 'brand' | 'violet' | 'success' | 'warning' | 'neutral'\n\nexport interface GuidedEmptyStep {\n  title: ReactNode\n  description: ReactNode\n  stepLabel?: ReactNode\n  icon?: ReactNode\n  tone?: GuidedStepTone\n  onClick?: () => void\n}\n\nexport interface GuidedEmptyStateProps {\n  title: ReactNode\n  description?: ReactNode\n  icon?: ReactNode\n  steps: readonly GuidedEmptyStep[]\n  action?: ReactNode\n  className?: string\n}\n\nconst DEFAULT_STEP_TONES: readonly GuidedStepTone[] = ['info', 'violet', 'success']\n\nconst STEP_ICON_TONES: Record<GuidedStepTone, string> = {\n  info: 'bg-blue-light-50 text-blue-light-600 dark:bg-blue-light-500/15 dark:text-blue-light-400',\n  brand: 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400',\n  violet: 'bg-[#f4f3ff] text-[#7a5af8] dark:bg-[#7a5af8]/15 dark:text-[#9b8afb]',\n  success: 'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-400',\n  warning: 'bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-orange-400',\n  neutral: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',\n}\n\nfunction defaultStepIcon(index: number): ReactNode {\n  if (index % 3 === 0) return <ClipboardList className=\"size-4\" aria-hidden=\"true\" />\n  if (index % 3 === 1) return <SlidersHorizontal className=\"size-4\" aria-hidden=\"true\" />\n  return <CheckCircle2 className=\"size-4\" aria-hidden=\"true\" />\n}\n\nexport function GuidedEmptyState({\n  title,\n  description,\n  icon,\n  steps,\n  action,\n  className,\n}: GuidedEmptyStateProps) {\n  const { select } = _useStandaloneLocale()\n  return (\n    <div\n      role=\"status\"\n      className={cn(\n        'flex flex-col items-center justify-center px-4 py-10 text-center sm:py-12',\n        className,\n      )}\n    >\n      <div className=\"flex size-12 items-center justify-center rounded-2xl border border-gray-200/90 bg-gray-50 text-gray-400 shadow-theme-xs dark:border-gray-800 dark:bg-white/[0.04] dark:text-gray-400 [&_svg]:size-5\">\n        {icon ?? <Inbox className=\"size-5\" aria-hidden=\"true\" />}\n      </div>\n\n      <h3 className=\"mt-4 text-base font-semibold text-gray-900 dark:text-white/95\">{title}</h3>\n      {description ? (\n        <p className=\"mt-1.5 max-w-lg text-sm text-gray-500 dark:text-gray-400\">{description}</p>\n      ) : null}\n\n      {action ? <div className=\"mt-4 flex flex-wrap justify-center gap-2\">{action}</div> : null}\n\n      {steps.length > 0 ? (\n        <div\n          className={cn(\n            'mt-7 grid w-full max-w-4xl grid-cols-1 gap-3.5',\n            steps.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3',\n          )}\n        >\n          {steps.map((step, idx) => {\n            const tone = step.tone ?? DEFAULT_STEP_TONES[idx % DEFAULT_STEP_TONES.length]\n            const cardContent = (\n              <>\n                <span\n                  className={cn(\n                    'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl [&_svg]:size-4',\n                    STEP_ICON_TONES[tone],\n                  )}\n                >\n                  {step.icon ?? defaultStepIcon(idx)}\n                </span>\n                <span className=\"min-w-0 flex-1\">\n                  <span className=\"block text-xs font-medium text-gray-500 dark:text-gray-400\">\n                    {step.stepLabel ?? select(`步骤 ${idx + 1}`, `Step ${idx + 1}`)}\n                  </span>\n                  <strong className=\"mt-0.5 block text-sm font-semibold text-gray-900 dark:text-white/95\">\n                    {step.title}\n                  </strong>\n                  <span className=\"mt-1 line-clamp-2 block text-xs leading-relaxed text-gray-500 dark:text-gray-400\">\n                    {step.description}\n                  </span>\n                </span>\n              </>\n            )\n\n            if (step.onClick) {\n              return (\n                <button\n                  key={idx}\n                  type=\"button\"\n                  onClick={step.onClick}\n                  className=\"flex w-full cursor-pointer items-start gap-3.5 rounded-2xl border border-gray-200/90 bg-white p-4 text-left transition-all hover:border-brand-300 hover:shadow-theme-sm focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/20 dark:border-gray-800 dark:bg-gray-900/80 dark:hover:border-brand-500/40\"\n                >\n                  {cardContent}\n                </button>\n              )\n            }\n\n            return (\n              <div\n                key={idx}\n                className=\"flex w-full items-start gap-3.5 rounded-2xl border border-gray-200/90 bg-white p-4 text-left dark:border-gray-800 dark:bg-gray-900/80\"\n              >\n                {cardContent}\n              </div>\n            )\n          })}\n        </div>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "guided-empty-state",
+    "legacySlug": "vela-guided-empty-state",
+    "aliases": [
+      "vela-guided-empty-state"
+    ],
+    "version": "2.0.2",
+    "sha256": "eafc3e4bc0ff8647",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/feedback/guided-empty-state.tsx",
+    "importPath": "@/components/vela/ui/guided-empty-state",
+    "exports": [
+      "GuidedEmptyState",
+      "GuidedEmptyStateProps",
+      "GuidedEmptyStep",
+      "GuidedStepTone"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true
+  }
+}

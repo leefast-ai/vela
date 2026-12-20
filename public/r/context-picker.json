@@ -1,0 +1,122 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-picker",
+  "type": "registry:component",
+  "title": "Context Picker",
+  "description": "Standalone @vela/ai module (ai/src/chat/context-picker.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/context-picker",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)",
+      "color-brand-100": "#dde9ff",
+      "color-brand-500": "#465fff",
+      "color-brand-800": "#252dae"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/context-picker.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/context-picker.tsx",
+      "content": "// @vela-source: context-picker @2.0.2 sha256:e46d4f34885d0e2c\n'use client';\n\nimport { useMemo, useState, type ReactNode } from 'react'\nimport { Check, Database, FileCode2, FileText, Plus, Search, Wrench, X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface ContextPickerLabels {\n  triggerLabel: string\n  searchPlaceholder: string\n  contextPicker: string\n  searchContext: string\n  clearSearch: string\n  contextCategories: string\n  noMatchingContextItems: string\n}\n\nexport const DEFAULT_CONTEXT_PICKER_LABELS: ContextPickerLabels = {\n  triggerLabel: \"Add context\",\n  searchPlaceholder: \"Search files, docs, data sources, or MCP tools…\",\n  contextPicker: \"Context picker\",\n  searchContext: \"Search context\",\n  clearSearch: \"Clear search\",\n  contextCategories: \"Context categories\",\n  noMatchingContextItems: \"No matching context items\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ContextPickerLabels>> = {\n  \"Add context\": \"triggerLabel\",\n  \"Search files, docs, data sources, or MCP tools…\": \"searchPlaceholder\",\n  \"Context picker\": \"contextPicker\",\n  \"Search context\": \"searchContext\",\n  \"Clear search\": \"clearSearch\",\n  \"Context categories\": \"contextCategories\",\n  \"No matching context items\": \"noMatchingContextItems\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ContextPickerLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type ContextCategory = 'file' | 'doc' | 'datasource' | 'mcp'\n\nexport interface ContextPickerItem {\n  id: string\n  /** 显示标题 */\n  label: string\n  /** 分类：文件 / 文档 / 数据源 / MCP 工具 */\n  category: ContextCategory\n  /** 路径、摘要或来源元信息 */\n  meta?: string\n  /** 预估 Token 数 */\n  tokens?: number\n  /** 自定义图标 */\n  icon?: ReactNode\n}\n\nexport interface ContextPickerProps {\n  /** 可选上下文条目 */\n  items: readonly ContextPickerItem[]\n  /** 受控已选 ID 列表 */\n  selectedIds?: readonly string[]\n  /** 非受控初始已选 ID 列表 */\n  defaultSelectedIds?: readonly string[]\n  /** 选区变更回调 */\n  onSelectionChange?: (ids: string[], selectedItems: ContextPickerItem[]) => void\n  /** 受控展开状态 */\n  open?: boolean\n  /** 非受控初始展开状态 */\n  defaultOpen?: boolean\n  /** 展开态变化回调 */\n  onOpenChange?: (open: boolean) => void\n  /** 触发按钮文案 */\n  triggerLabel?: string\n  /** 搜索占位提示 */\n  searchPlaceholder?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ContextPickerLabels>\n}\n\nconst CATEGORY_META: Record<\n  'all' | ContextCategory,\n  { zh: string; en: string; icon?: ReactNode }\n> = {\n  all: { zh: '全部', en: 'All' },\n  file: { zh: '文件', en: 'Files', icon: <FileCode2 className=\"size-3.5\" aria-hidden=\"true\" /> },\n  doc: { zh: '文档', en: 'Docs', icon: <FileText className=\"size-3.5\" aria-hidden=\"true\" /> },\n  datasource: { zh: '数据源', en: 'Data', icon: <Database className=\"size-3.5\" aria-hidden=\"true\" /> },\n  mcp: { zh: 'MCP 工具', en: 'MCP Tools', icon: <Wrench className=\"size-3.5\" aria-hidden=\"true\" /> },\n}\n\nconst CATEGORIES: readonly ('all' | ContextCategory)[] = ['all', 'file', 'doc', 'datasource', 'mcp']\n\nexport function ContextPicker({\n  items,\n  selectedIds,\n  defaultSelectedIds = [],\n  onSelectionChange,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  triggerLabel,\n  searchPlaceholder,\n  className,\n labels, }: ContextPickerProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { isEn, text } = _useStandaloneLocale(labels)\n  const resolvedTriggerLabel = triggerLabel ?? text('添加上下文', 'Add context')\n  const resolvedSearchPlaceholder =\n    searchPlaceholder ??\n    text('搜索文件、文档、数据源或 MCP 工具…', 'Search files, docs, data sources, or MCP tools…')\n  const isSelControlled = selectedIds !== undefined\n  const [innerSelectedIds, setInnerSelectedIds] = useState<string[]>([...defaultSelectedIds])\n  const currentSelectedIds = isSelControlled ? selectedIds : innerSelectedIds\n\n  const isOpenControlled = open !== undefined\n  const [innerOpen, setInnerOpen] = useState(defaultOpen)\n  const isOpen = isOpenControlled ? open : innerOpen\n\n  const [category, setCategory] = useState<'all' | ContextCategory>('all')\n  const [query, setQuery] = useState('')\n\n  const setOpen = (next: boolean) => {\n    if (!isOpenControlled) setInnerOpen(next)\n    onOpenChange?.(next)\n  }\n\n  const selectedSet = useMemo(() => new Set(currentSelectedIds), [currentSelectedIds])\n  const selectedItems = useMemo(\n    () => items.filter((item) => selectedSet.has(item.id)),\n    [items, selectedSet],\n  )\n\n  const filteredItems = useMemo(() => {\n    const q = query.trim().toLowerCase()\n    return items.filter((item) => {\n      if (category !== 'all' && item.category !== category) return false\n      if (!q) return true\n      return (\n        item.label.toLowerCase().includes(q) ||\n        (item.meta?.toLowerCase().includes(q) ?? false) ||\n        CATEGORY_META[item.category].zh.toLowerCase().includes(q) ||\n        CATEGORY_META[item.category].en.toLowerCase().includes(q)\n      )\n    })\n  }, [items, category, query])\n\n  const updateSelection = (nextIds: string[]) => {\n    if (!isSelControlled) setInnerSelectedIds(nextIds)\n    const idSet = new Set(nextIds)\n    onSelectionChange?.(\n      nextIds,\n      items.filter((item) => idSet.has(item.id)),\n    )\n  }\n\n  const toggleItem = (id: string) => {\n    const nextIds = selectedSet.has(id)\n      ? currentSelectedIds.filter((itemId) => itemId !== id)\n      : [...currentSelectedIds, id]\n    updateSelection(nextIds)\n  }\n\n  return (\n    <motion.div data-slot=\"context-picker\" className={cn('relative w-full text-[var(--v-fg)]', className)}\n      initial={reducedMotion ? false : { opacity: 0.96, y: 4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n    >\n      {/* 顶部操作与已选回显徽章 */}\n      <div className=\"flex flex-wrap items-center gap-1.5\">\n        <Button\n          type=\"button\"\n          size=\"xs\"\n          variant={isOpen ? 'subtle' : 'outline'}\n          aria-expanded={isOpen}\n          onClick={() => setOpen(!isOpen)}\n          className=\"h-7 gap-1 rounded-lg px-2.5\"\n        >\n          <Plus\n            className={cn(\n              'size-3.5 transition-transform duration-200 motion-reduce:transition-none',\n              isOpen && 'rotate-45',\n            )}\n            aria-hidden=\"true\"\n          />\n          <span>{resolvedTriggerLabel}</span>\n          {selectedItems.length > 0 ? (\n            <Badge size=\"xs\" variant=\"solid\" color=\"primary\" className=\"ml-0.5 px-1.5\">\n              {selectedItems.length}\n            </Badge>\n          ) : null}\n        </Button>\n\n        {selectedItems.map((item) => (\n          <span\n            key={item.id}\n            data-slot=\"context-picker-chip\"\n            className=\"inline-flex max-w-full items-center gap-1.5 rounded-lg border bg-v-accent-soft py-1 pr-1.5 pl-2 text-xs text-v-accent-text transition-all duration-200 motion-reduce:transition-none border-v-accent/30\"\n          >\n            <span className=\"shrink-0\">{item.icon ?? CATEGORY_META[item.category].icon}</span>\n            <span className=\"truncate font-medium\">{item.label}</span>\n            <button\n              type=\"button\"\n              aria-label={isEn ? `Remove context ${item.label}` : `移除上下文 ${item.label}`}\n              onClick={() => toggleItem(item.id)}\n              className=\"rounded p-0.5 transition-colors hover:bg-brand-100 hover:text-brand-800 text-v-accent-text dark:hover:bg-brand-500/25\"\n            >\n              <X className=\"size-3\" aria-hidden=\"true\" />\n            </button>\n          </span>\n        ))}\n      </div>\n\n      {/* 弹出选择面板 */}\n      {isOpen ? (\n        <div\n          role=\"dialog\"\n          aria-label={text('上下文选择器', 'Context picker')}\n          data-slot=\"context-picker-popover\"\n          className=\"mt-2 overflow-hidden rounded-2xl border border-v-border-hairline bg-v-surface shadow-v-overlay transition-all duration-200 motion-reduce:transition-none\"\n        >\n          {/* 搜索栏 */}\n          <div className=\"flex items-center gap-2 border-b border-v-border-hairline px-3 py-2.5\">\n            <Search className=\"size-4 shrink-0 text-v-fg-subtle\" aria-hidden=\"true\" />\n            <input\n              type=\"search\"\n              value={query}\n              onChange={(e) => setQuery(e.target.value)}\n              placeholder={resolvedSearchPlaceholder}\n              aria-label={text('搜索上下文', 'Search context')}\n              className=\"w-full bg-transparent text-xs text-v-fg placeholder:text-v-fg-subtle focus:outline-hidden\"\n            />\n            {query ? (\n              <button\n                type=\"button\"\n                aria-label={text('清空搜索', 'Clear search')}\n                onClick={() => setQuery('')}\n                className=\"rounded p-0.5 text-v-fg-subtle hover:bg-v-hover-tint hover:text-v-fg-muted\"\n              >\n                <X className=\"size-3.5\" aria-hidden=\"true\" />\n              </button>\n            ) : null}\n          </div>\n\n          {/* 分类筛选标签 */}\n          <div\n            role=\"tablist\"\n            aria-label={text('上下文分类', 'Context categories')}\n            className=\"flex flex-wrap items-center gap-1 border-b border-v-border-hairline bg-v-subtle px-3 py-2\"\n          >\n            {CATEGORIES.map((cat) => {\n              const meta = CATEGORY_META[cat]\n              const isActive = category === cat\n              return (\n                <button\n                  key={cat}\n                  type=\"button\"\n                  role=\"tab\"\n                  aria-selected={isActive}\n                  onClick={() => setCategory(cat)}\n                  className={cn(\n                    'inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors duration-200 motion-reduce:transition-none',\n                    isActive\n                      ? 'bg-v-accent text-v-accent-fg shadow-v-card'\n                      : 'text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg',\n                  )}\n                >\n                  {meta.icon}\n                  <span>{isEn ? meta.en : meta.zh}</span>\n                </button>\n              )\n            })}\n          </div>\n\n          {/* 候选项列表 */}\n          <ul className=\"max-h-60 divide-y divide-v-border-hairline overflow-y-auto p-1.5\">\n            {filteredItems.length === 0 ? (\n              <li className=\"px-3 py-6 text-center text-xs text-v-fg-subtle\">\n                {text('未找到匹配的上下文项', 'No matching context items')}\n              </li>\n            ) : (\n              filteredItems.map((item) => {\n                const isSelected = selectedSet.has(item.id)\n                return (\n                  <li key={item.id}>\n                    <button\n                      type=\"button\"\n                      onClick={() => toggleItem(item.id)}\n                      aria-pressed={isSelected}\n                      data-slot=\"context-picker-item\"\n                      data-selected={isSelected ? 'true' : 'false'}\n                      className={cn(\n                        'flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors duration-150 motion-reduce:transition-none',\n                        isSelected\n                          ? 'bg-v-accent-soft text-v-accent-text'\n                          : 'hover:bg-v-hover-tint text-v-fg',\n                      )}\n                    >\n                      <span className=\"flex min-w-0 items-center gap-2.5\">\n                        <span\n                          className={cn(\n                            'flex size-4 shrink-0 items-center justify-center rounded border transition-colors',\n                            isSelected\n                              ? 'border-v-accent bg-v-accent text-v-accent-fg'\n                              : 'border-v-border-strong bg-v-surface',\n                          )}\n                        >\n                          {isSelected ? <Check className=\"size-3\" aria-hidden=\"true\" /> : null}\n                        </span>\n                        <span className=\"shrink-0 text-v-fg-muted\">\n                          {item.icon ?? CATEGORY_META[item.category].icon}\n                        </span>\n                        <span className=\"min-w-0\">\n                          <span className=\"block truncate font-medium\">{item.label}</span>\n                          {item.meta ? (\n                            <span className=\"block truncate text-[11px] text-v-fg-subtle\">\n                              {item.meta}\n                            </span>\n                          ) : null}\n                        </span>\n                      </span>\n\n                      <span className=\"flex shrink-0 items-center gap-1.5\">\n                        <Badge size=\"xs\" variant=\"subtle\" color=\"light\">\n                          {isEn ? CATEGORY_META[item.category].en : CATEGORY_META[item.category].zh}\n                        </Badge>\n                        {item.tokens !== undefined ? (\n                          <span className=\"font-mono text-[10px] text-v-fg-subtle\">\n                            {item.tokens.toLocaleString()} tok\n                          </span>\n                        ) : null}\n                      </span>\n                    </button>\n                  </li>\n                )\n              })\n            )}\n          </ul>\n        </div>\n      ) : null}\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "context-picker",
+    "legacySlug": "vela-context-picker",
+    "aliases": [
+      "vela-context-picker"
+    ],
+    "version": "2.0.2",
+    "sha256": "e46d4f34885d0e2c",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/context-picker.tsx",
+    "importPath": "@/components/vela/ai/context-picker",
+    "exports": [
+      "ContextCategory",
+      "ContextPicker",
+      "ContextPickerItem",
+      "ContextPickerLabels",
+      "ContextPickerProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ContextPickerLabels"
+  }
+}

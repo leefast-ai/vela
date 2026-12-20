@@ -1,0 +1,94 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "heatmap-chart-card",
+  "type": "registry:component",
+  "title": "Heatmap Chart Card",
+  "description": "Standalone @vela/charts module (charts/src/heatmap-chart-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/heatmap-chart-card",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/apex-chart.json",
+    "https://vela.leefast.com/r/chart-card.json",
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/series.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/heatmap-chart-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/heatmap-chart-card.tsx",
+      "content": "// @vela-source: heatmap-chart-card @2.0.2 sha256:c34e071cabdc3d77\n'use client';\n\nimport { useMemo, type ReactNode } from 'react'\nimport type { ApexOptions } from '@/components/vela/charts/chart-theme'\nimport { cn } from '@/lib/vela/utils'\n\nimport { ApexChart } from '@/components/vela/charts/apex-chart'\nimport { ChartCard, type ChartTrendBadge } from '@/components/vela/charts/chart-card'\nimport {\n  getChartThemeTokens,\n  useIsDarkTheme,\n  type ChartPaletteName,\n} from '@/components/vela/charts/chart-theme'\nimport { formatChartValue } from '@/components/vela/charts/series'\nimport { motion } from 'motion/react'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface HeatmapChartCardLabels {\n  low: string\n  steady: string\n  active: string\n  peak: string\n}\n\nexport const DEFAULT_HEATMAP_CHART_CARD_LABELS: HeatmapChartCardLabels = {\n  low: \"Low\",\n  steady: \"Steady\",\n  active: \"Active\",\n  peak: \"Peak\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof HeatmapChartCardLabels>> = {\n  \"Low\": \"low\",\n  \"Steady\": \"steady\",\n  \"Active\": \"active\",\n  \"Peak\": \"peak\",\n}\nfunction _useStandaloneLocale(labels?: Partial<HeatmapChartCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface HeatmapCell {\n  x: string\n  value: number\n}\n\nexport interface HeatmapRow {\n  label: string\n  cells: readonly HeatmapCell[]\n}\n\nexport interface HeatmapColorRange {\n  from: number\n  to: number\n  color: string\n  name?: string\n}\n\nexport interface HeatmapChartCardProps {\n  title: string\n  description?: string\n  rows: readonly HeatmapRow[]\n  colorRanges?: readonly HeatmapColorRange[]\n  showValues?: boolean\n  unit?: string\n  palette?: ChartPaletteName\n  height?: number\n  trend?: ChartTrendBadge\n  status?: ReactNode\n  actions?: ReactNode\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  expandable?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<HeatmapChartCardLabels>\n}\n\nexport function HeatmapChartCard({\n  title,\n  description,\n  rows,\n  colorRanges,\n  showValues = false,\n  unit = '',\n  palette = 'brand',\n  height = 260,\n  trend,\n  status,\n  actions,\n  loading = false,\n  error,\n  onRetry,\n  expandable = false,\n  className,\n labels, }: HeatmapChartCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const isDark = useIsDarkTheme()\n  const tokens = useMemo(() => getChartThemeTokens(isDark, palette), [isDark, palette])\n\n  const hasData = useMemo(\n    () => rows.some((r) => r.cells.length > 0),\n    [rows],\n  )\n\n  const autoRanges = useMemo<HeatmapColorRange[]>(() => {\n    if (colorRanges && colorRanges.length > 0) return [...colorRanges]\n    const allVals = rows.flatMap((r) => r.cells.map((c) => c.value)).filter(Number.isFinite)\n    const min = allVals.length ? Math.min(...allVals) : 0\n    const max = allVals.length ? Math.max(...allVals, min + 4) : 100\n    const q1 = min + (max - min) * 0.25\n    const q2 = min + (max - min) * 0.5\n    const q3 = min + (max - min) * 0.75\n\n    const low = text('低负载', 'Low')\n    const steady = text('平稳', 'Steady')\n    const active = text('活跃', 'Active')\n    const peak = text('峰值', 'Peak')\n\n    return isDark\n      ? [\n          { from: min - 1, to: q1, color: '#162044', name: low },\n          { from: q1, to: q2, color: '#25388d', name: steady },\n          { from: q2, to: q3, color: '#465fff', name: active },\n          { from: q3, to: max + 1, color: '#36bffa', name: peak },\n        ]\n      : [\n          { from: min - 1, to: q1, color: '#ecf3ff', name: low },\n          { from: q1, to: q2, color: '#9cb9ff', name: steady },\n          { from: q2, to: q3, color: '#465fff', name: active },\n          { from: q3, to: max + 1, color: '#252dae', name: peak },\n        ]\n  }, [colorRanges, isDark, rows, text])\n\n  const options = useMemo<ApexOptions>(\n    () => ({\n      chart: {\n        type: 'heatmap',\n        background: 'transparent',\n        fontFamily: tokens.fontFamily,\n        height,\n        parentHeightOffset: 0,\n        toolbar: { show: false },\n      },\n      dataLabels: {\n        enabled: showValues,\n        style: { fontSize: '10px', colors: [tokens.ink] },\n      },\n      stroke: {\n        width: 2,\n        colors: [tokens.surface],\n      },\n      plotOptions: {\n        heatmap: {\n          radius: 4,\n          enableShades: false,\n          colorScale: {\n            ranges: autoRanges,\n          },\n        },\n      },\n      legend: {\n        show: true,\n        position: 'top',\n        horizontalAlign: 'right',\n        labels: { colors: tokens.muted },\n      },\n      xaxis: {\n        axisBorder: { show: false },\n        axisTicks: { show: false },\n        labels: { style: { colors: tokens.muted, fontSize: '11px' } },\n      },\n      yaxis: {\n        labels: { style: { colors: tokens.muted, fontSize: '11px' } },\n      },\n      tooltip: {\n        enabled: true,\n        theme: isDark ? 'dark' : 'light',\n        y: {\n          formatter: (val: number | null | undefined) =>\n            typeof val === 'number' && Number.isFinite(val)\n              ? `${formatChartValue(val)}${unit ? ' ' + unit : ''}`\n              : '—',\n        },\n      },\n    }),\n    [autoRanges, height, isDark, showValues, tokens, unit],\n  )\n\n  const apexSeries = useMemo(\n    () =>\n      rows.map((r) => ({\n        name: r.label,\n        data: r.cells.map((c) => ({ x: c.x, y: c.value })),\n      })),\n    [rows],\n  )\n\n  return (\n    <motion.div\n      data-slot=\"chart-motion-shell\"\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      className=\"min-w-0 rounded-2xl text-[var(--v-fg)] backdrop-blur-[var(--v-glass-blur,0px)]\"\n    >\n      <ChartCard\n        title={title}\n        description={description}\n        unit={unit}\n        trend={trend}\n        status={status}\n        actions={actions}\n        loading={loading}\n        error={error}\n        onRetry={onRetry}\n        empty={!hasData}\n        expandable={expandable}\n        className={cn(\n          'border-[var(--v-border-hairline)] bg-[var(--v-surface)] text-[var(--v-fg)] shadow-[var(--v-shadow-card)]',\n          className,\n        )}\n      >\n        <ApexChart type=\"heatmap\" height={height} series={apexSeries} options={options} />\n      </ChartCard>\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "heatmap-chart-card",
+    "legacySlug": "vela-heatmap-chart-card",
+    "aliases": [
+      "vela-heatmap-chart-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "c34e071cabdc3d77",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/heatmap-chart-card.tsx",
+    "importPath": "@/components/vela/charts/heatmap-chart-card",
+    "exports": [
+      "HeatmapCell",
+      "HeatmapChartCard",
+      "HeatmapChartCardLabels",
+      "HeatmapChartCardProps",
+      "HeatmapColorRange",
+      "HeatmapRow"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "HeatmapChartCardLabels"
+  }
+}

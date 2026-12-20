@@ -1,0 +1,56 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "commerce-orders-workspace",
+  "type": "registry:block",
+  "title": "订单履约工作台 · Orders workspace",
+  "description": "OrderTracker 五步履约物流轨迹、TransactionList 订单收款流水与 ActionBar 批量发货/打单操作条。",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "block",
+    "commerce-finance",
+    "commerce"
+  ],
+  "docs": "https://vela.leefast.com/blocks/commerce-orders-workspace",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/action-bar.json",
+    "https://vela.leefast.com/r/order-tracker.json",
+    "https://vela.leefast.com/r/transaction-list.json"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/vela/commerce-finance/commerce-orders-workspace.tsx",
+      "type": "registry:block",
+      "target": "src/blocks/vela/commerce-finance/commerce-orders-workspace.tsx",
+      "content": "// @vela-source: commerce-orders-workspace @2.0.2 sha256:b7a088e76394069b\nimport { ActionBar } from '@/components/vela/ui/action-bar'\nimport { OrderTracker } from '@/components/vela/ui/order-tracker'\nimport { TransactionList } from '@/components/vela/ui/transaction-list'\n\nexport function CommerceOrdersWorkspaceBlock() {\n  return (\n    <div className=\"space-y-4\">\n      <div className=\"grid gap-4 lg:grid-cols-2\">\n        <OrderTracker currentStep={2} defaultExpanded />\n        <TransactionList title=\"最新订单收款流水\" />\n      </div>\n      <ActionBar selectedCount={5} totalCount={24} />\n    </div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "commerce-orders-workspace",
+    "version": "2.0.2",
+    "sha256": "b7a088e76394069b",
+    "layer": "block",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/blocks",
+    "sourcePath": "blocks/src/domains/commerce-finance/commerce-orders-workspace/commerce-orders-workspace.tsx",
+    "importPath": "@/blocks/vela/commerce-finance/commerce-orders-workspace",
+    "exports": [
+      "CommerceOrdersWorkspaceBlock"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "domain": "commerce-finance",
+    "domainLabel": "Commerce & Finance 商业与财务",
+    "enTitle": "Orders workspace",
+    "tags": [
+      "Commerce",
+      "Orders",
+      "OrderTracker",
+      "Fulfillment",
+      "Transactions"
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "budget-bars",
+  "type": "registry:ui",
+  "title": "Budget Bars",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/budget-bars.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/budget-bars",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-error-300": "#fda29b",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-error-700": "#b42318",
+      "color-warning-400": "#fdb022",
+      "color-warning-500": "#f79009",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/budget-bars.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/budget-bars.tsx",
+      "content": "// @vela-source: budget-bars @2.0.2 sha256:caa89598f413610d\n'use client';\n\nimport * as React from 'react'\nimport { AlertTriangle } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface BudgetBarsLabels {\n  budgetOverview: string\n}\n\nexport const DEFAULT_BUDGET_BARS_LABELS: BudgetBarsLabels = {\n  budgetOverview: \"Budget overview\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof BudgetBarsLabels>> = {\n  \"Budget overview\": \"budgetOverview\",\n}\nfunction _useStandaloneLocale(labels?: Partial<BudgetBarsLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface BudgetBarItem {\n  id: string\n  /** 项目或部门名称 */\n  label: string\n  /** 可选子说明（如负责人或成本中心） */\n  subtitle?: string\n  /** 已用金额/配额 */\n  used: number\n  /** 预算上限 */\n  limit: number\n  /** 可选单独货币符号或单位覆盖 */\n  currencySymbol?: string\n  /** 可选后缀单位（如 `'GiB'`、`'万'`） */\n  unit?: string\n}\n\nexport interface BudgetBarsProps {\n  /** 预算条目列表 */\n  items: readonly BudgetBarItem[]\n  /** 面板标题（可选） */\n  title?: React.ReactNode\n  /** 默认货币前缀符号（默认 `'¥'`） */\n  currencySymbol?: string\n  /** 默认后缀单位 */\n  unit?: string\n  /** 预警水位阈值比例（0–1，默认 0.85） */\n  warningThreshold?: number\n  /** 是否显示顶部汇总栏（默认 true） */\n  showSummary?: boolean\n  /** 自定义金额格式化函数 */\n  formatAmount?: (amount: number, item?: BudgetBarItem) => string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<BudgetBarsLabels>\n}\n\nfunction defaultFormatAmount(\n  amount: number,\n  symbol: string,\n  unit: string,\n  locale: string,\n): string {\n  const formatted = new Intl.NumberFormat(locale, {\n    maximumFractionDigits: 2,\n  }).format(amount)\n  return `${symbol}${formatted}${unit}`\n}\n\n/**\n * 多维度预算水位条组：紧凑横向对比展示各项目/部门的已用与预算上限、\n * 预警与超支红标及剩余额度。\n */\nexport function BudgetBars({\n  items,\n  title,\n  currencySymbol = '¥',\n  unit = '',\n  warningThreshold = 0.85,\n  showSummary = true,\n  formatAmount,\n  className,\n labels, }: BudgetBarsProps) {\n  const { locale, select } = _useStandaloneLocale(labels)\n  const fmt = (val: number, item?: BudgetBarItem) => {\n    if (formatAmount) return formatAmount(val, item)\n    const sym = item?.currencySymbol ?? currencySymbol\n    const u = item?.unit ?? unit\n    return defaultFormatAmount(val, sym, u, locale)\n  }\n\n  const totals = React.useMemo(() => {\n    let used = 0\n    let limit = 0\n    let overCount = 0\n    for (const item of items) {\n      used += item.used\n      limit += item.limit\n      if (item.used > item.limit) overCount++\n    }\n    const ratio = limit > 0 ? used / limit : 0\n    return { used, limit, ratio, overCount }\n  }, [items])\n\n  return (\n    <div\n      data-slot=\"budget-bars\"\n      className={cn(\n        'rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-xs dark:border-gray-800 dark:bg-gray-900',\n        className,\n      )}\n    >\n      {title || showSummary ? (\n        <div className=\"mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 dark:border-gray-800\">\n          <div className=\"flex items-center gap-2\">\n            {title ? (\n              <h3 className=\"text-sm font-semibold text-gray-900 dark:text-gray-100\">{title}</h3>\n            ) : (\n              <span className=\"text-sm font-semibold text-gray-900 dark:text-gray-100\">\n                {select('预算使用总览', 'Budget overview')}\n              </span>\n            )}\n            {totals.overCount > 0 ? (\n              <span\n                data-slot=\"budget-over-summary\"\n                className=\"inline-flex items-center gap-1 rounded-full bg-error-50 px-2 py-0.5 text-[11px] font-semibold text-error-700 dark:bg-error-500/15 dark:text-error-300\"\n              >\n                <AlertTriangle className=\"size-3\" aria-hidden=\"true\" />\n                {select(`${totals.overCount} 项超支`, `${totals.overCount} over budget`)}\n              </span>\n            ) : null}\n          </div>\n\n          {showSummary ? (\n            <div className=\"font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400\">\n              <span className=\"font-semibold text-gray-900 dark:text-gray-100\">\n                {fmt(totals.used)}\n              </span>\n              <span className=\"mx-1\">/</span>\n              <span>{fmt(totals.limit)}</span>\n              <span className=\"ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-semibold text-gray-700 dark:bg-white/10 dark:text-gray-200\">\n                {Math.round(totals.ratio * 100)}%\n              </span>\n            </div>\n          ) : null}\n        </div>\n      ) : null}\n\n      <div className=\"space-y-3.5\">\n        {items.map((item) => {\n          const safeLimit = Math.max(0, item.limit)\n          const ratio = safeLimit > 0 ? item.used / safeLimit : item.used > 0 ? 1 : 0\n          const percent = Math.round(ratio * 100)\n          const fillPercent = Math.min(100, Math.max(0, ratio * 100))\n          const isOver = item.used > safeLimit\n          const isWarning = !isOver && ratio >= warningThreshold\n          const remaining = safeLimit - item.used\n\n          const barColorClass = isOver\n            ? 'bg-error-500 dark:bg-error-500'\n            : isWarning\n              ? 'bg-warning-500 dark:bg-warning-400'\n              : 'bg-brand-500 dark:bg-brand-400'\n\n          return (\n            <div\n              key={item.id}\n              data-budget-id={item.id}\n              data-status={isOver ? 'over' : isWarning ? 'warning' : 'normal'}\n              className=\"space-y-1.5\"\n            >\n              <div className=\"flex flex-wrap items-baseline justify-between gap-2\">\n                <div className=\"flex min-w-0 items-center gap-2\">\n                  <span className=\"truncate text-xs font-semibold text-gray-900 dark:text-gray-100\">\n                    {item.label}\n                  </span>\n                  {item.subtitle ? (\n                    <span className=\"truncate text-[11px] text-gray-400 dark:text-gray-500\">\n                      {item.subtitle}\n                    </span>\n                  ) : null}\n                  {isOver ? (\n                    <span\n                      data-slot=\"budget-over-badge\"\n                      className=\"inline-flex shrink-0 items-center gap-0.5 rounded-full bg-error-50 px-1.5 py-0.5 text-[10px] font-semibold text-error-700 dark:bg-error-500/15 dark:text-error-300\"\n                    >\n                      {select(\n                        `超支 ${fmt(Math.abs(remaining), item)}`,\n                        `Over by ${fmt(Math.abs(remaining), item)}`,\n                      )}\n                    </span>\n                  ) : null}\n                </div>\n\n                <div className=\"flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums\">\n                  <span\n                    className={cn(\n                      'font-semibold',\n                      isOver\n                        ? 'text-error-600 dark:text-error-400'\n                        : 'text-gray-900 dark:text-gray-100',\n                    )}\n                  >\n                    {fmt(item.used, item)}\n                  </span>\n                  <span className=\"text-gray-400\">/ {fmt(safeLimit, item)}</span>\n                </div>\n              </div>\n\n              <div\n                role=\"progressbar\"\n                aria-label={select(`${item.label} 预算使用率`, `${item.label} budget utilization`)}\n                aria-valuemin={0}\n                aria-valuemax={100}\n                aria-valuenow={Math.min(100, percent)}\n                aria-valuetext={`${percent}%`}\n                className=\"h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800\"\n              >\n                <div\n                  style={{ width: `${fillPercent}%` }}\n                  className={cn(\n                    'h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none',\n                    barColorClass,\n                  )}\n                />\n              </div>\n\n              <div className=\"flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400\">\n                <span className=\"font-mono tabular-nums\">{percent}%</span>\n                <span\n                  data-slot=\"budget-remaining\"\n                  className={cn(\n                    'font-mono tabular-nums',\n                    isOver && 'font-medium text-error-600 dark:text-error-400',\n                  )}\n                >\n                  {isOver\n                    ? select(\n                        `超出上限 ${fmt(Math.abs(remaining), item)}`,\n                        `Exceeded by ${fmt(Math.abs(remaining), item)}`,\n                      )\n                    : select(\n                        `剩余 ${fmt(remaining, item)}`,\n                        `${fmt(remaining, item)} remaining`,\n                      )}\n                </span>\n              </div>\n            </div>\n          )\n        })}\n      </div>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "budget-bars",
+    "legacySlug": "vela-budget-bars",
+    "aliases": [
+      "vela-budget-bars"
+    ],
+    "version": "2.0.2",
+    "sha256": "caa89598f413610d",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/budget-bars.tsx",
+    "importPath": "@/components/vela/ui/budget-bars",
+    "exports": [
+      "BudgetBarItem",
+      "BudgetBars",
+      "BudgetBarsLabels",
+      "BudgetBarsProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "BudgetBarsLabels",
+    "aliasedFrom": "vela-budget-bars"
+  }
+}

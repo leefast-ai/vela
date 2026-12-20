@@ -1,0 +1,88 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "metric-strip",
+  "type": "registry:ui",
+  "title": "Metric Strip",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/metric-strip.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/metric-strip",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/metric-strip.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/metric-strip.tsx",
+      "content": "// @vela-source: metric-strip @2.0.2 sha256:4b797ca75af0cc16\n'use client';\n\nimport * as React from 'react'\nimport { cn } from '@/lib/vela/utils'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nfunction _useStandaloneLocale() {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface MetricStripItem {\n  id: string\n  label: string\n  value: number\n  prefix?: string\n  suffix?: string\n  decimals?: number\n}\n\nexport interface MetricStripProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 4 组关键指标 */\n  metrics?: readonly MetricStripItem[]\n  /** 画廊悬停微剧本演示：重新触发数字递增动画 */\n  playing?: boolean\n}\n\nexport const MetricStrip = React.forwardRef<HTMLDivElement, MetricStripProps>(\n  ({ metrics, playing = false, className, ...props }, ref) => {\n    const { locale, isEn } = _useStandaloneLocale()\n    const reducedMotion = useReducedMotionSafe()\n    const stripRef = React.useRef<HTMLDivElement>(null)\n\n    const defaultMetrics = React.useMemo<readonly MetricStripItem[]>(\n      () =>\n        isEn\n          ? [\n              { id: 'uptime', label: 'Global Uptime', value: 99.98, suffix: '%', decimals: 2 },\n              { id: 'latency', label: 'P99 Latency', value: 14, suffix: 'ms' },\n              { id: 'requests', label: 'Daily Requests', value: 4.8, suffix: 'B', decimals: 1 },\n              { id: 'teams', label: 'Active Teams', value: 1240, suffix: '+' },\n            ]\n          : [\n              { id: 'uptime', label: '全年可用性', value: 99.98, suffix: '%', decimals: 2 },\n              { id: 'latency', label: 'P99 响应延迟', value: 14, suffix: 'ms' },\n              { id: 'requests', label: '日均请求量', value: 4.8, suffix: 'B', decimals: 1 },\n              { id: 'teams', label: '服务团队数', value: 1240, suffix: '+' },\n            ],\n      [isEn],\n    )\n\n    const resolvedMetrics = metrics ?? defaultMetrics\n    // Start at full values so SSR renders crisp real numbers without 0-flash!\n    const [progress, setProgress] = React.useState(1)\n    const [replayEpoch, setReplayEpoch] = React.useState(0)\n\n    const setMergedRef = React.useCallback(\n      (node: HTMLDivElement | null) => {\n        stripRef.current = node\n        if (typeof ref === 'function') ref(node)\n        else if (ref) ref.current = node\n      },\n      [ref],\n    )\n\n    React.useEffect(() => {\n      if (playing && !reducedMotion) {\n        setReplayEpoch((n) => n + 1)\n      }\n    }, [playing, reducedMotion])\n\n    React.useEffect(() => {\n      if (reducedMotion || typeof IntersectionObserver === 'undefined' || !stripRef.current) return\n      const observer = new IntersectionObserver(\n        (entries) => {\n          if (entries.some((entry) => entry.isIntersecting)) {\n            setReplayEpoch((n) => n + 1)\n            observer.disconnect()\n          }\n        },\n        { threshold: 0.2 },\n      )\n      observer.observe(stripRef.current)\n      return () => observer.disconnect()\n    }, [reducedMotion])\n\n    React.useEffect(() => {\n      if (replayEpoch === 0 || reducedMotion) {\n        setProgress(1)\n        return\n      }\n      setProgress(0.25)\n      let step = 0\n      const totalSteps = 8\n      const timer = window.setInterval(() => {\n        step += 1\n        if (step >= totalSteps) {\n          setProgress(1)\n          window.clearInterval(timer)\n        } else {\n          const eased = 1 - Math.pow(1 - step / totalSteps, 3)\n          setProgress(0.25 + eased * 0.75)\n        }\n      }, 55)\n      return () => {\n        window.clearInterval(timer)\n        setProgress(1)\n      }\n    }, [replayEpoch, reducedMotion])\n\n    return (\n      <div\n        ref={setMergedRef}\n        data-slot=\"metric-strip\"\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        className={cn(\n          'grid grid-cols-2 divide-y divide-v-border-hairline overflow-hidden rounded-2xl border border-v-border-card bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] sm:grid-cols-4 sm:divide-x sm:divide-y-0',\n          className,\n        )}\n        {...props}\n      >\n        {resolvedMetrics.map((item) => {\n          const currentVal = item.value * progress\n          const formatted =\n            item.decimals !== undefined\n              ? currentVal.toFixed(item.decimals)\n              : Math.round(currentVal).toLocaleString('en-US')\n\n          return (\n            <div key={item.id} data-slot=\"metric-strip-item\" className=\"flex flex-col gap-1 px-4 py-3.5\">\n              <div className=\"font-mono text-xl font-bold tracking-tight tabular-nums\">\n                <RollingNumber\n                  value={formatted}\n                  prefix={item.prefix}\n                  suffix={item.suffix}\n                />\n              </div>\n              <div className=\"text-[11px] font-medium text-v-fg-muted\">\n                {item.label}\n              </div>\n            </div>\n          )\n        })}\n      </div>\n    )\n  },\n)\n\nMetricStrip.displayName = 'MetricStrip'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "metric-strip",
+    "legacySlug": "vela-metric-strip",
+    "aliases": [
+      "vela-metric-strip"
+    ],
+    "version": "2.0.2",
+    "sha256": "4b797ca75af0cc16",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/metric-strip.tsx",
+    "importPath": "@/components/vela/ui/metric-strip",
+    "exports": [
+      "MetricStrip",
+      "MetricStripItem",
+      "MetricStripProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "aliasedFrom": "vela-metric-strip"
+  }
+}

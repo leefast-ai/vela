@@ -1,0 +1,128 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "Standalone @vela/ui module (ui/src/ui/panels/card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/card",
+  "dependencies": [
+    "@radix-ui/react-slot",
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/motion-primitives.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "shadow-v-card-hover": "var(--v-shadow-card-hover)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), 0 2px 4px -0.5px oklch(0.15 0.01 260 / 0.06), 0 8px 18px -4px oklch(0.15 0.01 260 / 0.07), 0 16px 32px -8px oklch(0.15 0.01 260 / 0.06)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 4px 12px -2px oklch(0 0 0 / 0.38), 0 12px 28px -6px oklch(0 0 0 / 0.52)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/card.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/card.tsx",
+      "content": "// @vela-source: card @2.0.2 sha256:ed8134060b90d1d9\n'use client';\n\nimport * as React from \"react\";\nimport { Slot } from \"@radix-ui/react-slot\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { SlidingIndicator } from '@/lib/vela/motion-primitives'\n\nconst cardVariants = cva(\n  \"rounded-2xl bg-v-surface text-v-fg backdrop-blur-[var(--v-glass-blur,0px)] transition-[background-color,border-color,box-shadow] duration-200\",\n  {\n    variants: {\n      variant: {\n        elevated: \"border border-transparent shadow-v-card\",\n        outlined: \"border border-v-border-card shadow-v-card\",\n      },\n      elevation: {\n        0: \"\",\n        1: \"shadow-v-card\",\n        2: \"shadow-v-card\",\n        4: \"shadow-v-card-hover\",\n        8: \"shadow-v-overlay\",\n      },\n      square: {\n        true: \"rounded-none\",\n        false: \"\",\n      },\n    },\n    defaultVariants: {\n      variant: \"outlined\",\n      elevation: 0,\n      square: false,\n    },\n  },\n);\n\nexport interface CardProps\n  extends React.HTMLAttributes<HTMLDivElement>,\n    VariantProps<typeof cardVariants> {}\n\nconst Card = React.forwardRef<HTMLDivElement, CardProps>(\n  ({ className, variant, elevation, square, ...props }, ref) => {\n    const reducedMotion = useReducedMotionSafe();\n    return (\n      <div\n        ref={ref}\n        data-slot=\"card\"\n        data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n        className={cn(\n          cardVariants({ variant, elevation, square }),\n          reducedMotion && \"transition-none\",\n          className,\n        )}\n        {...props}\n      />\n    );\n  },\n);\nCard.displayName = \"Card\";\n\nconst CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(\n  ({ className, ...props }, ref) => (\n    <div\n      ref={ref}\n      className={cn(\n        \"flex flex-col gap-1 px-6 py-5 sm:flex-row sm:items-center sm:justify-between\",\n        className,\n      )}\n      {...props}\n    />\n  ),\n);\nCardHeader.displayName = \"CardHeader\";\n\nconst CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(\n  ({ className, ...props }, ref) => (\n    <h3\n      ref={ref}\n      className={cn(\n        \"text-sm font-semibold leading-5 text-v-fg\",\n        className,\n      )}\n      {...props}\n    />\n  ),\n);\nCardTitle.displayName = \"CardTitle\";\n\nconst CardDescription = React.forwardRef<\n  HTMLParagraphElement,\n  React.HTMLAttributes<HTMLParagraphElement>\n>(({ className, ...props }, ref) => (\n  <p\n    ref={ref}\n    className={cn(\"text-xs leading-5 text-v-fg-muted\", className)}\n    {...props}\n  />\n));\nCardDescription.displayName = \"CardDescription\";\n\nconst CardAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(\n  ({ className, ...props }, ref) => (\n    <div ref={ref} className={cn(\"flex shrink-0 items-center gap-2\", className)} {...props} />\n  ),\n);\nCardAction.displayName = \"CardAction\";\n\nconst CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(\n  ({ className, ...props }, ref) => (\n    <div ref={ref} className={cn(\"p-6 pt-0\", className)} {...props} />\n  ),\n);\nCardContent.displayName = \"CardContent\";\n\nconst CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(\n  ({ className, ...props }, ref) => (\n    <div\n      ref={ref}\n      className={cn(\n        \"flex items-center border-t border-v-border-hairline px-6 py-4\",\n        className,\n      )}\n      {...props}\n    />\n  ),\n);\nCardFooter.displayName = \"CardFooter\";\n\nexport interface CardActionAreaProps extends React.HTMLAttributes<HTMLElement> {\n  asChild?: boolean;\n}\n\nconst CardActionArea = React.forwardRef<HTMLElement, CardActionAreaProps>(\n  ({ className, asChild = false, ...props }, ref) => {\n    const Comp = asChild ? Slot : \"button\";\n    return (\n      <Comp\n        ref={ref as React.Ref<HTMLButtonElement>}\n        type={asChild ? undefined : \"button\"}\n        className={cn(\n          \"block w-full cursor-pointer text-left transition-colors hover:bg-v-hover-tint focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\",\n          className,\n        )}\n        {...props}\n      />\n    );\n  },\n);\nCardActionArea.displayName = \"CardActionArea\";\n\nconst CardActions = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(\n  ({ className, ...props }, ref) => (\n    <div\n      ref={ref}\n      className={cn(\n        \"flex items-center justify-end gap-2 border-t border-v-border-hairline px-6 py-4\",\n        className,\n      )}\n      {...props}\n    />\n  ),\n);\nCardActions.displayName = \"CardActions\";\n\nexport interface SectionCardProps extends Omit<CardProps, \"title\"> {\n  title?: React.ReactNode;\n  description?: React.ReactNode;\n  icon?: React.ReactNode;\n  badge?: React.ReactNode;\n  actions?: React.ReactNode;\n  footer?: React.ReactNode;\n  headerClassName?: string;\n  contentClassName?: string;\n}\n\n/**\n * 标准分区卡片容器（v0.5.0）：严格锁定卡片标题 `text-sm font-semibold leading-5` 与副标题 `text-xs leading-5`。\n */\nexport function SectionCard({\n  title,\n  description,\n  icon,\n  badge,\n  actions,\n  footer,\n  headerClassName,\n  contentClassName,\n  className,\n  children,\n  ...props\n}: SectionCardProps) {\n  const hasHeader = Boolean(title || description || icon || badge || actions);\n  return (\n    <Card data-slot=\"section-card\" className={cn(\"overflow-hidden\", className)} {...props}>\n      {hasHeader ? (\n        <CardHeader\n          className={cn(\n            \"border-b border-v-border-hairline px-5 py-4\",\n            headerClassName,\n          )}\n        >\n          <div className=\"flex min-w-0 items-center gap-2.5\">\n            {icon ? (\n              <span className=\"inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-v-accent-soft text-v-accent-text [&_svg]:size-4\">\n                {icon}\n              </span>\n            ) : null}\n            <div className=\"min-w-0 space-y-0.5\">\n              {title || badge ? (\n                <div className=\"flex flex-wrap items-center gap-2\">\n                  {title ? <CardTitle>{title}</CardTitle> : null}\n                  {badge}\n                </div>\n              ) : null}\n              {description ? <CardDescription>{description}</CardDescription> : null}\n            </div>\n          </div>\n          {actions ? <CardAction>{actions}</CardAction> : null}\n        </CardHeader>\n      ) : null}\n      <CardContent className={cn(\"p-5\", contentClassName)}>{children}</CardContent>\n      {footer ? <CardFooter className=\"px-5 py-3.5\">{footer}</CardFooter> : null}\n    </Card>\n  );\n}\n\nexport type CardTabItem = {\n  key: string;\n  tab: React.ReactNode;\n  content: React.ReactNode;\n};\n\nexport type TabbedCardProps = CardProps & {\n  tabList: CardTabItem[];\n  activeKey?: string;\n  defaultActiveKey?: string;\n  onTabChange?: (key: string) => void;\n  title?: React.ReactNode;\n  description?: React.ReactNode;\n};\n\nexport function TabbedCard({\n  tabList,\n  activeKey: activeKeyProp,\n  defaultActiveKey,\n  onTabChange,\n  title,\n  description,\n  className,\n  variant,\n  elevation,\n  square,\n}: TabbedCardProps) {\n  const layoutId = React.useId();\n  const [internalKey, setInternalKey] = React.useState(\n    defaultActiveKey ?? tabList[0]?.key ?? \"\",\n  );\n  const activeKey = activeKeyProp ?? internalKey;\n  const setActiveKey = (key: string) => {\n    if (activeKeyProp == null) setInternalKey(key);\n    onTabChange?.(key);\n  };\n  const activeTab = tabList.find((t) => t.key === activeKey) ?? tabList[0];\n\n  return (\n    <Card\n      className={cn(\"overflow-hidden\", className)}\n      variant={variant}\n      elevation={elevation}\n      square={square}\n    >\n      {title || description ? (\n        <CardHeader className=\"px-5 pb-3 pt-4\">\n          <div className=\"space-y-0.5\">\n            {title ? <CardTitle>{title}</CardTitle> : null}\n            {description ? <CardDescription>{description}</CardDescription> : null}\n          </div>\n        </CardHeader>\n      ) : null}\n      <div className=\"flex gap-6 border-b border-v-border-hairline px-5\">\n        {tabList.map((item) => {\n          const isActive = item.key === activeKey;\n          return (\n            <button\n              key={item.key}\n              type=\"button\"\n              role=\"tab\"\n              aria-selected={isActive}\n              className={cn(\n                \"relative cursor-pointer px-1 pb-2.5 pt-2 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\",\n                isActive\n                  ? \"font-semibold text-v-accent-text\"\n                  : \"text-v-fg-muted hover:text-v-fg\",\n              )}\n              onClick={() => setActiveKey(item.key)}\n            >\n              {item.tab}\n              {isActive ? (\n                <SlidingIndicator\n                  layoutId={`tabbed-card-${layoutId}`}\n                  className=\"top-auto bottom-0 h-0.5 rounded-full bg-v-accent\"\n                />\n              ) : null}\n            </button>\n          );\n        })}\n      </div>\n      <CardContent className=\"p-5\">{activeTab?.content}</CardContent>\n    </Card>\n  );\n}\n\nexport {\n  Card,\n  CardHeader,\n  CardFooter,\n  CardTitle,\n  CardDescription,\n  CardContent,\n  CardAction,\n  CardActionArea,\n  CardActions,\n  cardVariants,\n};\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "card",
+    "legacySlug": "vela-card",
+    "aliases": [
+      "vela-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "ed8134060b90d1d9",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/panels/card.tsx",
+    "importPath": "@/components/vela/ui/card",
+    "exports": [
+      "Card",
+      "CardAction",
+      "CardActionArea",
+      "CardActionAreaProps",
+      "CardActions",
+      "CardContent",
+      "CardDescription",
+      "CardFooter",
+      "CardHeader",
+      "CardProps",
+      "CardTabItem",
+      "CardTitle",
+      "SectionCard",
+      "SectionCardProps",
+      "TabbedCard",
+      "TabbedCardProps",
+      "cardVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-card"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confirm-popover",
+  "type": "registry:ui",
+  "title": "Confirm Popover",
+  "description": "Standalone @vela/ui module (ui/src/ui/overlays/confirm-popover.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/confirm-popover",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/popover.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-warning-400": "#fdb022",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/confirm-popover.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/confirm-popover.tsx",
+      "content": "// @vela-source: confirm-popover @2.0.2 sha256:f819056c124db186\n'use client';\n\nimport { useState, type ReactNode } from 'react'\nimport { AlertTriangle, CircleHelp } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Button } from '@/components/vela/ui/button'\nimport { Popover, PopoverContent, PopoverTrigger } from '@/components/vela/ui/popover'\n\nexport interface ConfirmPopoverLabels {\n  confirm: string\n  cancel: string\n}\n\nexport const DEFAULT_CONFIRM_POPOVER_LABELS: ConfirmPopoverLabels = {\n  confirm: \"Confirm\",\n  cancel: \"Cancel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ConfirmPopoverLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    common: {\n      confirm: labels?.confirm ?? \"Confirm\",\n      cancel: labels?.cancel ?? \"Cancel\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\nfunction resolveFallbackLocaleMessages(ctx: ReturnType<typeof _useStandaloneLocale>) {\n  return ctx.messages\n}\n\nexport interface ConfirmPopoverProps {\n  title: ReactNode\n  description?: ReactNode\n  confirmLabel?: string\n  cancelLabel?: string\n  destructive?: boolean\n  tone?: 'danger' | 'warning' | 'brand'\n  open?: boolean\n  onOpenChange?: (open: boolean) => void\n  onConfirm: () => void | Promise<void>\n  onCancel?: () => void\n  side?: 'top' | 'right' | 'bottom' | 'left'\n  align?: 'start' | 'center' | 'end'\n  disabled?: boolean\n  className?: string\n  children: ReactNode\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ConfirmPopoverLabels>\n}\n\nexport function ConfirmPopover({\n  title,\n  description,\n  confirmLabel,\n  cancelLabel,\n  destructive = false,\n  tone,\n  open: controlledOpen,\n  onOpenChange,\n  onConfirm,\n  onCancel,\n  side = 'top',\n  align = 'center',\n  disabled,\n  className,\n  children,\n labels, }: ConfirmPopoverProps) {\n  const localeCtx = _useStandaloneLocale(labels)\n  const { select } = localeCtx\n  const fallbackMessages = resolveFallbackLocaleMessages(localeCtx)\n  const resolvedConfirmLabel = confirmLabel ?? fallbackMessages.common.confirm\n  const resolvedCancelLabel = cancelLabel ?? fallbackMessages.common.cancel\n  const [internalOpen, setInternalOpen] = useState(false)\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState('')\n  const open = controlledOpen ?? internalOpen\n\n  const setOpen = (next: boolean) => {\n    if (disabled && next) return\n    if (!next) setError('')\n    if (controlledOpen === undefined) setInternalOpen(next)\n    onOpenChange?.(next)\n  }\n\n  const resolvedTone = tone ?? (destructive ? 'danger' : 'warning')\n  const isDanger = resolvedTone === 'danger' || destructive\n\n  const handleConfirm = async () => {\n    if (pending) return\n    setPending(true)\n    setError('')\n    try {\n      await onConfirm()\n      setOpen(false)\n    } catch (err) {\n      setError(err instanceof Error ? err.message : select('操作失败', 'Action failed'))\n    } finally {\n      setPending(false)\n    }\n  }\n\n  return (\n    <Popover open={open} onOpenChange={setOpen}>\n      <PopoverTrigger asChild disabled={disabled}>\n        {children}\n      </PopoverTrigger>\n      <PopoverContent\n        side={side}\n        align={align}\n        role=\"alertdialog\"\n        aria-label={typeof title === 'string' ? title : select('确认操作', 'Confirm action')}\n        className={cn('w-72 p-3.5', className)}\n      >\n        <div className=\"flex items-start gap-2.5\">\n          <span\n            className={cn(\n              'mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full',\n              resolvedTone === 'danger' &&\n                'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-400',\n              resolvedTone === 'warning' &&\n                'bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-warning-400',\n              resolvedTone === 'brand' &&\n                'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400',\n            )}\n          >\n            {resolvedTone === 'brand' ? (\n              <CircleHelp className=\"size-3.5\" />\n            ) : (\n              <AlertTriangle className=\"size-3.5\" />\n            )}\n          </span>\n          <div className=\"min-w-0 flex-1 space-y-1\">\n            <strong className=\"block text-sm font-semibold text-gray-900 dark:text-white/95\">\n              {title}\n            </strong>\n            {description ? (\n              <p className=\"text-xs leading-relaxed text-gray-600 dark:text-gray-400\">\n                {description}\n              </p>\n            ) : null}\n            {error ? (\n              <p role=\"alert\" className=\"text-xs font-medium text-error-600 dark:text-error-400\">\n                {error}\n              </p>\n            ) : null}\n          </div>\n        </div>\n\n        <div className=\"mt-3.5 flex items-center justify-end gap-2\">\n          <Button\n            type=\"button\"\n            variant=\"outline\"\n            size=\"xs\"\n            disabled={pending}\n            onClick={() => {\n              onCancel?.()\n              setOpen(false)\n            }}\n          >\n            {resolvedCancelLabel}\n          </Button>\n          <Button\n            type=\"button\"\n            variant={isDanger ? 'danger' : 'primary'}\n            size=\"xs\"\n            loading={pending}\n            onClick={handleConfirm}\n          >\n            {resolvedConfirmLabel}\n          </Button>\n        </div>\n      </PopoverContent>\n    </Popover>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "confirm-popover",
+    "legacySlug": "vela-confirm-popover",
+    "aliases": [
+      "vela-confirm-popover"
+    ],
+    "version": "2.0.2",
+    "sha256": "f819056c124db186",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/overlays/confirm-popover.tsx",
+    "importPath": "@/components/vela/ui/confirm-popover",
+    "exports": [
+      "ConfirmPopover",
+      "ConfirmPopoverLabels",
+      "ConfirmPopoverProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ConfirmPopoverLabels",
+    "aliasedFrom": "vela-confirm-popover"
+  }
+}

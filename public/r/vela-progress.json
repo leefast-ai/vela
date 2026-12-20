@@ -1,0 +1,81 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress",
+  "type": "registry:ui",
+  "title": "Progress",
+  "description": "Standalone @vela/ui module (ui/src/ui/feedback/progress.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/progress",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-success": "var(--v-success)",
+      "color-v-track": "var(--v-track)",
+      "color-v-warning": "var(--v-warning)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-track": "oklch(0.905 0.007 260)",
+      "v-warning": "oklch(0.715 0.155 72)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-track": "oklch(0.305 0.012 265)",
+      "v-warning": "oklch(0.785 0.145 72)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/progress.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/progress.tsx",
+      "content": "// @vela-source: progress @2.0.2 sha256:2a4157e2d5e187ab\n'use client';\n\nimport { motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nconst PROGRESS_COLORS = {\n  brand: 'bg-v-accent',\n  success: 'bg-v-success',\n  warning: 'bg-v-warning',\n  error: 'bg-v-danger',\n} as const\n\nexport interface ProgressProps {\n  value?: number\n  indeterminate?: boolean\n  size?: 'sm' | 'md'\n  color?: keyof typeof PROGRESS_COLORS\n  className?: string\n  'aria-label'?: string\n}\n\nexport function Progress({\n  value = 0,\n  indeterminate = false,\n  size = 'md',\n  color = 'brand',\n  className,\n  ...props\n}: ProgressProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const percent = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0\n\n  return (\n    <div\n      role=\"progressbar\"\n      data-slot=\"progress\"\n      data-indeterminate={indeterminate ? 'true' : undefined}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      aria-valuemin={0}\n      aria-valuemax={100}\n      aria-valuenow={indeterminate ? undefined : percent}\n      {...props}\n      className={cn(\n        'relative w-full overflow-hidden rounded-full bg-v-track',\n        size === 'sm' ? 'h-1.5' : 'h-2',\n        className,\n      )}\n    >\n      {indeterminate ? (\n        <motion.div\n          initial={false}\n          animate={reducedMotion ? { x: '0%' } : { x: ['-100%', '220%'] }}\n          transition={\n            reducedMotion\n              ? VELA_REDUCED_TRANSITION\n              : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }\n          }\n          className={cn('h-full w-2/5 rounded-full', PROGRESS_COLORS[color])}\n        />\n      ) : (\n        <motion.div\n          initial={false}\n          animate={{ scaleX: percent / 100 }}\n          transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n          style={{ transformOrigin: 'left center', width: '100%' }}\n          className={cn('h-full rounded-full', PROGRESS_COLORS[color])}\n        />\n      )}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "progress",
+    "legacySlug": "vela-progress",
+    "aliases": [
+      "vela-progress"
+    ],
+    "version": "2.0.2",
+    "sha256": "2a4157e2d5e187ab",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/feedback/progress.tsx",
+    "importPath": "@/components/vela/ui/progress",
+    "exports": [
+      "Progress",
+      "ProgressProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-progress"
+  }
+}

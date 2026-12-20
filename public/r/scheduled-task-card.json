@@ -1,0 +1,94 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scheduled-task-card",
+  "type": "registry:component",
+  "title": "Scheduled Task Card",
+  "description": "Standalone @vela/ai module (ai/src/chat/scheduled-task-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/scheduled-task-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/chat-shared.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/scheduled-task-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/scheduled-task-card.tsx",
+      "content": "// @vela-source: scheduled-task-card @2.0.2 sha256:e676dacb95dfd92e\n'use client';\n\nimport { useEffect, useMemo, useState } from 'react'\nimport { motion } from 'motion/react'\nimport { CalendarClock, Clock } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { SURFACE_CARD, SUBTLE_PANEL } from '@/components/vela/ai/chat-shared'\n\nexport interface ScheduledTaskCardLabels {\n  nextRun: string\n  toggleScheduledTask: string\n}\n\nexport const DEFAULT_SCHEDULED_TASK_CARD_LABELS: ScheduledTaskCardLabels = {\n  nextRun: \"Next run: \",\n  toggleScheduledTask: \"Toggle scheduled task\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ScheduledTaskCardLabels>> = {\n  \"Next run: \": \"nextRun\",\n  \"Toggle scheduled task\": \"toggleScheduledTask\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ScheduledTaskCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ScheduledTaskParsed {\n  promptBefore: string\n  timePhrase: string\n  promptAfter: string\n  scheduleLabel: string\n  nextRun: string\n  channel?: string\n}\n\nexport interface ScheduledTaskCardProps {\n  task?: ScheduledTaskParsed\n  defaultEnabled?: boolean\n  onEnabledChange?: (enabled: boolean) => void\n  playing?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ScheduledTaskCardLabels>\n}\n\nexport function ScheduledTaskCard({\n  task,\n  defaultEnabled = true,\n  onEnabledChange,\n  playing = false,\n  className,\n labels, }: ScheduledTaskCardProps) {\n  const { isEn, select } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const [enabled, setEnabled] = useState(defaultEnabled)\n  const [presetIdx, setPresetIdx] = useState(0)\n\n  const presets: readonly ScheduledTaskParsed[] = useMemo(\n    () =>\n      isEn\n        ? [\n            {\n              promptBefore: 'Send me a p99 latency digest ',\n              timePhrase: 'every Monday at 9:00 AM',\n              promptAfter: ' with top slow endpoints.',\n              scheduleLabel: 'Every Monday · 9:00 AM',\n              nextRun: 'Mon, 09:00 UTC+8',\n              channel: 'Slack #ops',\n            },\n            {\n              promptBefore: 'Summarize open PRs and failing CI ',\n              timePhrase: 'every weekday at 6:30 PM',\n              promptAfter: ' before standup.',\n              scheduleLabel: 'Weekdays · 6:30 PM',\n              nextRun: 'Tomorrow, 18:30 UTC+8',\n              channel: 'Inbox',\n            },\n          ]\n        : [\n            {\n              promptBefore: '请在 ',\n              timePhrase: '每周一上午 9 点',\n              promptAfter: ' 汇总网关 p99 延迟与慢接口排行。',\n              scheduleLabel: '每周一 · 09:00',\n              nextRun: '下周一 09:00',\n              channel: 'Slack #ops',\n            },\n            {\n              promptBefore: '在 ',\n              timePhrase: '每个工作日 18:30',\n              promptAfter: ' 整理待合 PR 与失败流水线摘要。',\n              scheduleLabel: '工作日 · 18:30',\n              nextRun: '明日 18:30',\n              channel: '站内信',\n            },\n          ],\n    [isEn],\n  )\n\n  useEffect(() => {\n    if (!playing || task || typeof window === 'undefined') return\n    const timer = window.setInterval(() => {\n      setPresetIdx((prev) => (prev + 1) % presets.length)\n    }, 2000)\n    return () => window.clearInterval(timer)\n  }, [playing, task, presets.length])\n\n  const active = task ?? presets[presetIdx] ?? presets[0]!\n\n  const toggle = () => {\n    const next = !enabled\n    setEnabled(next)\n    onEnabledChange?.(next)\n  }\n\n  return (\n    <section\n      data-slot=\"scheduled-task-card\"\n      data-enabled={enabled ? 'true' : 'false'}\n      className={cn(SURFACE_CARD, 'space-y-3 p-4 text-[var(--v-fg)]', className)}\n    >\n      {/* Natural-language prompt with highlighted time phrase */}\n      <div className=\"text-xs leading-relaxed text-v-fg-muted\">\n        <span>{active.promptBefore}</span>\n        <motion.mark\n          key={active.timePhrase}\n          initial={reducedMotion ? false : { scale: 0.94, opacity: 0.6 }}\n          animate={{ scale: 1, opacity: 1 }}\n          transition={reducedMotion ? { duration: 0 } : VELA_SPRING.bouncy}\n          className=\"inline-block rounded-md bg-v-accent-soft px-1.5 py-0.5 font-semibold text-v-accent-text dark:bg-brand-500/25\"\n        >\n          {active.timePhrase}\n        </motion.mark>\n        <span>{active.promptAfter}</span>\n      </div>\n\n      {/* Parsed Recurring Schedule Card */}\n      <motion.div\n        layout\n        transition={reducedMotion ? { duration: 0 } : VELA_SPRING.smooth}\n        className={cn(\n          SUBTLE_PANEL,\n          'flex items-center justify-between gap-3 p-3 transition-opacity',\n          !enabled && 'opacity-60',\n        )}\n      >\n        <div className=\"flex min-w-0 items-center gap-2.5\">\n          <span className=\"flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-600/12 text-v-accent-text\">\n            <CalendarClock className=\"size-4\" aria-hidden=\"true\" />\n          </span>\n          <div className=\"min-w-0\">\n            <div className=\"flex items-center gap-2\">\n              <span className=\"truncate text-xs font-semibold\">{active.scheduleLabel}</span>\n              {active.channel ? (\n                <span className=\"rounded bg-v-fg/5 px-1.5 py-0.5 text-[10px] text-v-fg-muted\">\n                  {active.channel}\n                </span>\n              ) : null}\n            </div>\n            <p className=\"mt-0.5 flex items-center gap-1 text-[11px] text-v-fg-muted\">\n              <Clock className=\"size-3\" aria-hidden=\"true\" />\n              <span>\n                {select('下次执行：', 'Next run: ')}\n                {active.nextRun}\n              </span>\n            </p>\n          </div>\n        </div>\n\n        {/* Toggle Switch */}\n        <button\n          type=\"button\"\n          role=\"switch\"\n          aria-checked={enabled}\n          aria-label={select('开关定时任务', 'Toggle scheduled task')}\n          onClick={toggle}\n          className={cn(\n            'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors',\n            enabled ? 'bg-v-accent' : 'bg-v-track',\n          )}\n        >\n          <motion.span\n            layout\n            transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n            className={cn(\n              'size-4 rounded-full bg-v-surface shadow-xs',\n              enabled ? 'ml-auto' : 'mr-auto',\n            )}\n          />\n        </button>\n      </motion.div>\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "scheduled-task-card",
+    "legacySlug": "vela-scheduled-task-card",
+    "aliases": [
+      "vela-scheduled-task-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "e676dacb95dfd92e",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/scheduled-task-card.tsx",
+    "importPath": "@/components/vela/ai/scheduled-task-card",
+    "exports": [
+      "ScheduledTaskCard",
+      "ScheduledTaskCardLabels",
+      "ScheduledTaskCardProps",
+      "ScheduledTaskParsed"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ScheduledTaskCardLabels"
+  }
+}

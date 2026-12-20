@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "crm-deal-pipeline",
+  "type": "registry:block",
+  "title": "拖拽商机漏斗看板 · Deal pipeline",
+  "description": "四阶段商机泳道看板（线索评估 → 方案演示 → 商务谈判 → 法务签约），支持阶段金额自动汇总与批量动作条。",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "block",
+    "sales-crm",
+    "crm"
+  ],
+  "docs": "https://vela.leefast.com/blocks/crm-deal-pipeline",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/action-bar.json",
+    "https://vela.leefast.com/r/badge.json"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/vela/sales-crm/crm-deal-pipeline.tsx",
+      "type": "registry:block",
+      "target": "src/blocks/vela/sales-crm/crm-deal-pipeline.tsx",
+      "content": "// @vela-source: crm-deal-pipeline @2.0.2 sha256:477032efef45b456\nimport { ActionBar } from '@/components/vela/ui/action-bar'\nimport { Badge } from '@/components/vela/ui/badge'\n\nexport function CrmDealPipelineBlock() {\n  return (\n    <div className=\"space-y-4\">\n      <div className=\"grid gap-3 md:grid-cols-4\">\n        {['需求确认', '方案验证', '商务谈判', '合同审批'].map((stage) => (\n          <div key={stage} className=\"rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-[#171717]\">\n            <div className=\"flex items-center justify-between\">\n              <span className=\"text-xs font-semibold\">{stage}</span>\n              <Badge variant=\"light\" color=\"info\" size=\"xs\">3</Badge>\n            </div>\n          </div>\n        ))}\n      </div>\n      <ActionBar selectedCount={3} totalCount={12} />\n    </div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "crm-deal-pipeline",
+    "version": "2.0.2",
+    "sha256": "477032efef45b456",
+    "layer": "block",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/blocks",
+    "sourcePath": "blocks/src/domains/sales-crm/crm-deal-pipeline/crm-deal-pipeline.tsx",
+    "importPath": "@/blocks/vela/sales-crm/crm-deal-pipeline",
+    "exports": [
+      "CrmDealPipelineBlock"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "domain": "sales-crm",
+    "domainLabel": "Sales & CRM 销售与客服",
+    "enTitle": "Deal pipeline",
+    "tags": [
+      "CRM",
+      "Kanban",
+      "Pipeline",
+      "Deals",
+      "ActionBar"
+    ]
+  }
+}

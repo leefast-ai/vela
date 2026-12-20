@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "commerce-product-catalog",
+  "type": "registry:block",
+  "title": "商品目录与购物车 · Product catalog",
+  "description": "PricingTable 阶梯套餐与周期切换、商品卡片矩阵、CouponInput 实时折扣码核销与侧边购物车汇总。",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "block",
+    "commerce-finance",
+    "commerce"
+  ],
+  "docs": "https://vela.leefast.com/blocks/commerce-product-catalog",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/coupon-input.json",
+    "https://vela.leefast.com/r/pricing-table.json"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/vela/commerce-finance/commerce-product-catalog.tsx",
+      "type": "registry:block",
+      "target": "src/blocks/vela/commerce-finance/commerce-product-catalog.tsx",
+      "content": "// @vela-source: commerce-product-catalog @2.0.2 sha256:efeaca46227918f0\nimport { CouponInput } from '@/components/vela/ui/coupon-input'\nimport { PricingTable } from '@/components/vela/ui/pricing-table'\n\nexport function CommerceProductCatalogBlock() {\n  return (\n    <div className=\"space-y-4\">\n      <PricingTable />\n      <div className=\"max-w-md\">\n        <CouponInput />\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "commerce-product-catalog",
+    "version": "2.0.2",
+    "sha256": "efeaca46227918f0",
+    "layer": "block",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/blocks",
+    "sourcePath": "blocks/src/domains/commerce-finance/commerce-product-catalog/commerce-product-catalog.tsx",
+    "importPath": "@/blocks/vela/commerce-finance/commerce-product-catalog",
+    "exports": [
+      "CommerceProductCatalogBlock"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "domain": "commerce-finance",
+    "domainLabel": "Commerce & Finance 商业与财务",
+    "enTitle": "Product catalog",
+    "tags": [
+      "Commerce",
+      "Catalog",
+      "PricingTable",
+      "CouponInput",
+      "Cart"
+    ]
+  }
+}

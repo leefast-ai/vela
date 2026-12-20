@@ -1,0 +1,77 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dot-field",
+  "type": "registry:ui",
+  "title": "Dot Field",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/dot-field.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/dot-field",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg-muted": "#535358",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg-muted": "#a1a1aa",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/dot-field.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/dot-field.tsx",
+      "content": "// @vela-source: dot-field @2.0.2 sha256:6005fe314fcba4b8\n'use client';\n\nimport * as React from 'react'\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface DotFieldLabels {\n  interactiveOpticalDotField: string\n  opticalDotFieldPointer: string\n}\n\nexport const DEFAULT_DOT_FIELD_LABELS: DotFieldLabels = {\n  interactiveOpticalDotField: \"Interactive optical dot field\",\n  opticalDotFieldPointer: \"Optical Dot Field · Pointer Repulsion\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof DotFieldLabels>> = {\n  \"Interactive optical dot field\": \"interactiveOpticalDotField\",\n  \"Optical Dot Field · Pointer Repulsion\": \"opticalDotFieldPointer\",\n}\nfunction _useStandaloneLocale(labels?: Partial<DotFieldLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface DotFieldProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 行数（默认 7） */\n  rows?: number\n  /** 列数（默认 12） */\n  cols?: number\n  /** 交互影响半径（px，默认 78） */\n  influenceRadius?: number\n  /** 斥力位移幅度（px，默认 7） */\n  repulsion?: number\n  /** 画廊悬停微剧本演示：自主光学波纹扫过点阵 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<DotFieldLabels>\n}\n\nexport const DotField = React.forwardRef<HTMLDivElement, DotFieldProps>(\n  (\n    {\n      rows = 7,\n      cols = 12,\n      influenceRadius = 78,\n      repulsion = 7,\n      playing = false,\n      children,\n      className,\n      onPointerMove,\n      onPointerLeave,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const fieldRef = React.useRef<HTMLDivElement>(null)\n    const [focus, setFocus] = React.useState<{ x: number; y: number } | null>(null)\n\n    const setMergedRef = React.useCallback(\n      (node: HTMLDivElement | null) => {\n        fieldRef.current = node\n        if (typeof ref === 'function') ref(node)\n        else if (ref) ref.current = node\n      },\n      [ref],\n    )\n\n    const vbWidth = cols * 24\n    const vbHeight = rows * 24\n\n    React.useEffect(() => {\n      if (!playing || reducedMotion) {\n        setFocus(null)\n        return\n      }\n      let t = 0\n      const id = window.setInterval(() => {\n        t += 0.22\n        setFocus({\n          x: vbWidth * (0.5 + Math.cos(t) * 0.34),\n          y: vbHeight * (0.5 + Math.sin(t * 1.3) * 0.3),\n        })\n      }, 65)\n      return () => {\n        window.clearInterval(id)\n        setFocus(null)\n      }\n    }, [playing, reducedMotion, vbWidth, vbHeight])\n\n    const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {\n      onPointerMove?.(event)\n      if (reducedMotion || !fieldRef.current) return\n      const rect = fieldRef.current.getBoundingClientRect()\n      if (!rect.width || !rect.height) return\n      const x = ((event.clientX - rect.left) / rect.width) * vbWidth\n      const y = ((event.clientY - rect.top) / rect.height) * vbHeight\n      setFocus({ x, y })\n    }\n\n    const handlePointerLeave: React.PointerEventHandler<HTMLDivElement> = (event) => {\n      onPointerLeave?.(event)\n      if (!playing) setFocus(null)\n    }\n\n    const dots = React.useMemo(() => {\n      const list: { key: string; bx: number; by: number }[] = []\n      for (let r = 0; r < rows; r += 1) {\n        for (let c = 0; c < cols; c += 1) {\n          list.push({\n            key: `${r}-${c}`,\n            bx: c * 24 + 12,\n            by: r * 24 + 12,\n          })\n        }\n      }\n      return list\n    }, [rows, cols])\n\n    return (\n      <div\n        ref={setMergedRef}\n        data-slot=\"dot-field\"\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        aria-label={props['aria-label'] ?? (props.role ? (select('光学交互点阵背景', 'Interactive optical dot field')) : undefined)}\n        onPointerMove={handlePointerMove}\n        onPointerLeave={handlePointerLeave}\n        className={cn(\n          'relative overflow-hidden rounded-2xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] shadow-[var(--vela-shadow-card)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)]',\n          className,\n        )}\n        {...props}\n      >\n        <svg\n          aria-hidden=\"true\"\n          viewBox={`0 0 ${vbWidth} ${vbHeight}`}\n          preserveAspectRatio=\"xMidYMid slice\"\n          className=\"pointer-events-none absolute inset-0 size-full\"\n        >\n          {dots.map((dot) => {\n            let dx = 0\n            let dy = 0\n            let proximity = 0\n            if (focus && !reducedMotion) {\n              const vx = dot.bx - focus.x\n              const vy = dot.by - focus.y\n              const dist = Math.hypot(vx, vy)\n              if (dist < influenceRadius && dist > 0.01) {\n                proximity = 1 - dist / influenceRadius\n                const push = proximity * repulsion\n                dx = (vx / dist) * push\n                dy = (vy / dist) * push\n              }\n            }\n            const radiusDot = Number((1.65 + proximity * 1.45).toFixed(2))\n            return (\n              <circle\n                key={dot.key}\n                cx={Number((dot.bx + dx).toFixed(2))}\n                cy={Number((dot.by + dy).toFixed(2))}\n                r={radiusDot}\n                className={\n                  proximity > 0.15\n                    ? 'fill-brand-500 transition-[r,fill] duration-150 dark:fill-brand-400'\n                    : 'fill-gray-900/18 dark:fill-white/20'\n                }\n                opacity={proximity > 0.15 ? Number((0.4 + proximity * 0.6).toFixed(2)) : 0.72}\n              />\n            )\n          })}\n        </svg>\n\n        <div className=\"relative z-10 min-h-[140px] p-4\">\n          {children ?? (\n            <div className=\"flex h-full min-h-[108px] flex-col justify-end\">\n              <span className=\"text-xs font-medium text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                {select('光学点阵背景 · 指针轻斥辉光', 'Optical Dot Field · Pointer Repulsion')}\n              </span>\n            </div>\n          )}\n        </div>\n      </div>\n    )\n  },\n)\n\nDotField.displayName = 'DotField'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "dot-field",
+    "legacySlug": "vela-dot-field",
+    "aliases": [
+      "vela-dot-field"
+    ],
+    "version": "2.0.2",
+    "sha256": "6005fe314fcba4b8",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/dot-field.tsx",
+    "importPath": "@/components/vela/ui/dot-field",
+    "exports": [
+      "DotField",
+      "DotFieldLabels",
+      "DotFieldProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "DotFieldLabels",
+    "aliasedFrom": "vela-dot-field"
+  }
+}

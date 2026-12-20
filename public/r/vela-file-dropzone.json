@@ -1,0 +1,61 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-dropzone",
+  "type": "registry:ui",
+  "title": "File Dropzone",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/file-dropzone.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/file-dropzone",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-200": "#c2d6ff",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8",
+      "color-error-400": "#f97066",
+      "color-error-600": "#d92d20"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/file-dropzone.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/file-dropzone.tsx",
+      "content": "// @vela-source: file-dropzone @2.0.2 sha256:98d97ea00437d810\n'use client';\n\nimport { useId, useState } from 'react'\nimport { FileCheck2, UploadCloud } from 'lucide-react'\n\nexport interface FileDropzoneLabels {\n  label: string\n  pleaseSelectOneFile: string\n  unsupportedFileType: string\n}\n\nexport const DEFAULT_FILE_DROPZONE_LABELS: FileDropzoneLabels = {\n  label: \"Choose a file or drop it here\",\n  pleaseSelectOneFile: \"Please select one file at a time\",\n  unsupportedFileType: \"Unsupported file type\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof FileDropzoneLabels>> = {\n  \"Choose a file or drop it here\": \"label\",\n  \"Please select one file at a time\": \"pleaseSelectOneFile\",\n  \"Unsupported file type\": \"unsupportedFileType\",\n}\nfunction _useStandaloneLocale(labels?: Partial<FileDropzoneLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nfunction formatLimitBytes(bytes: number): string {\n  if (bytes >= 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GiB`\n  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`\n  if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KiB`\n  return `${bytes} B`\n}\n\nexport interface FileDropzoneProps {\n  onFiles: (files: File[]) => void\n  accept?: string\n  multiple?: boolean\n  disabled?: boolean\n  label?: string\n  maxSizeBytes?: number\n  selectedFileName?: string\n  onReject?: (reason: string) => void\n  inputTestId?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<FileDropzoneLabels>\n}\n\nexport function FileDropzone({\n  onFiles,\n  accept,\n  multiple = false,\n  disabled = false,\n  label,\n  maxSizeBytes,\n  selectedFileName,\n  onReject,\n  inputTestId,\n labels, }: FileDropzoneProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedLabel = label ?? select('选择文件或拖到此处', 'Choose a file or drop it here')\n  const id = useId()\n  const [drag, setDrag] = useState(false)\n  const [error, setError] = useState('')\n\n  function reject(reason: string) {\n    setError(reason)\n    onReject?.(reason)\n  }\n\n  function receive(files: FileList | null) {\n    if (!files?.length || disabled) return\n    const choices = Array.from(files)\n    const rules = accept\n      ?.toLowerCase()\n      .split(',')\n      .map((s) => s.trim())\n      .filter(Boolean)\n    if (!multiple && choices.length > 1) {\n      reject(select('请每次选择一个文件', 'Please select one file at a time'))\n      return\n    }\n    if (\n      rules?.length &&\n      choices.some(\n        (f) =>\n          !rules.some((r) =>\n            r.startsWith('.')\n              ? f.name.toLowerCase().endsWith(r)\n              : r.endsWith('/*')\n                ? f.type.startsWith(r.slice(0, -1))\n                : f.type === r,\n          ),\n      )\n    ) {\n      reject(select('文件类型不匹配', 'Unsupported file type'))\n      return\n    }\n    if (maxSizeBytes !== undefined && maxSizeBytes > 0) {\n      const oversize = choices.find((f) => f.size > maxSizeBytes)\n      if (oversize) {\n        reject(\n          select(\n            `文件「${oversize.name}」超过大小限制（最大 ${formatLimitBytes(maxSizeBytes)}）`,\n            `File \"${oversize.name}\" exceeds size limit (max ${formatLimitBytes(maxSizeBytes)})`,\n          ),\n        )\n        return\n      }\n    }\n    setError('')\n    onFiles(choices)\n  }\n\n  return (\n    <div>\n      <label\n        htmlFor={id}\n        className={\n          'flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-4 text-sm focus-within:ring-2 focus-within:ring-brand-500 ' +\n          (disabled ? 'cursor-not-allowed opacity-50 ' : '') +\n          (drag\n            ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/15'\n            : 'border-gray-300 bg-gray-50 dark:border-gray-700 dark:bg-gray-800/40')\n        }\n        onDragOver={(e) => {\n          e.preventDefault()\n          if (!disabled) setDrag(true)\n        }}\n        onDragLeave={() => setDrag(false)}\n        onDrop={(e) => {\n          e.preventDefault()\n          setDrag(false)\n          receive(e.dataTransfer.files)\n        }}\n      >\n        <UploadCloud className=\"size-6 text-brand-500\" />\n        <strong>{resolvedLabel}</strong>\n        {selectedFileName ? (\n          <span className=\"inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300\">\n            <FileCheck2 className=\"size-3.5\" aria-hidden=\"true\" />\n            <span className=\"max-w-60 truncate\">{selectedFileName}</span>\n          </span>\n        ) : null}\n        {(accept || maxSizeBytes) && (\n          <small className=\"ark-caption\">\n            {[\n              accept,\n              maxSizeBytes\n                ? select(`最大 ${formatLimitBytes(maxSizeBytes)}`, `Max ${formatLimitBytes(maxSizeBytes)}`)\n                : null,\n            ]\n              .filter(Boolean)\n              .join(' · ')}\n          </small>\n        )}\n        <input\n          id={id}\n          type=\"file\"\n          data-testid={inputTestId}\n          className=\"sr-only\"\n          accept={accept}\n          multiple={multiple}\n          disabled={disabled}\n          onChange={(e) => {\n            receive(e.target.files)\n            e.target.value = ''\n          }}\n        />\n      </label>\n      {error && (\n        <p role=\"alert\" className=\"mt-1.5 text-sm text-error-600 dark:text-error-400\">\n          {error}\n        </p>\n      )}\n    </div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "file-dropzone",
+    "legacySlug": "vela-file-dropzone",
+    "aliases": [
+      "vela-file-dropzone"
+    ],
+    "version": "2.0.2",
+    "sha256": "98d97ea00437d810",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/file-dropzone.tsx",
+    "importPath": "@/components/vela/ui/file-dropzone",
+    "exports": [
+      "FileDropzone",
+      "FileDropzoneLabels",
+      "FileDropzoneProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "FileDropzoneLabels",
+    "aliasedFrom": "vela-file-dropzone"
+  }
+}

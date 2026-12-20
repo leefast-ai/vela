@@ -1,0 +1,66 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input-mask",
+  "type": "registry:ui",
+  "title": "Input Mask",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/input-mask.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/input-mask",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff",
+      "color-error-500": "#f04438",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/input-mask.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/input-mask.tsx",
+      "content": "// @vela-source: input-mask @2.0.2 sha256:b041c40943ddcceb\n'use client';\n\nimport { forwardRef, useState, type InputHTMLAttributes } from 'react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface InputMaskLabels {\n  enterFormattedValue: string\n}\n\nexport const DEFAULT_INPUT_MASK_LABELS: InputMaskLabels = {\n  enterFormattedValue: \"Enter formatted value\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof InputMaskLabels>> = {\n  \"Enter formatted value\": \"enterFormattedValue\",\n}\nfunction _useStandaloneLocale(labels?: Partial<InputMaskLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type InputMaskPreset = 'phone' | 'mac' | 'date' | 'ipv4' | 'cidr'\n\nexport interface InputMaskProps\n  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'size'> {\n  /**\n   * Pattern tokens:\n   * - `9`: digit (0-9)\n   * - `a`: letter (A-Za-z)\n   * - `*`: alphanumeric (A-Za-z0-9)\n   * - `h`: hex (0-9A-Fa-f, uppercased)\n   * Other characters are treated as fixed separators (e.g. `9999-99-99`, `hh:hh:hh:hh:hh:hh`).\n   */\n  mask?: string\n  preset?: InputMaskPreset\n  unmask?: boolean\n  autoClear?: boolean\n  size?: 'sm' | 'md' | 'lg'\n  invalid?: boolean\n  value?: string\n  defaultValue?: string\n  onChange?: (value: string, formatted: string) => void\n  onComplete?: (value: string, formatted: string) => void\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<InputMaskLabels>\n}\n\nconst PRESET_MASKS: Partial<Record<InputMaskPreset, string>> = {\n  phone: '999-9999-9999',\n  mac: 'hh:hh:hh:hh:hh:hh',\n  date: '9999-99-99',\n}\n\nconst PRESET_PLACEHOLDERS_ZH: Record<InputMaskPreset, string> = {\n  phone: '138-0013-8000',\n  mac: 'AA:BB:CC:DD:EE:FF',\n  date: 'YYYY-MM-DD',\n  ipv4: '例如 10.24.0.18',\n  cidr: '例如 10.24.0.0/16',\n}\n\nconst PRESET_PLACEHOLDERS_EN: Record<InputMaskPreset, string> = {\n  phone: '138-0013-8000',\n  mac: 'AA:BB:CC:DD:EE:FF',\n  date: 'YYYY-MM-DD',\n  ipv4: 'e.g. 10.24.0.18',\n  cidr: 'e.g. 10.24.0.0/16',\n}\n\nfunction isToken(token: string): boolean {\n  return token === '9' || token === 'a' || token === '*' || token === 'h'\n}\n\nfunction matchToken(token: string, ch: string): string | null {\n  if (token === '9') return /[0-9]/.test(ch) ? ch : null\n  if (token === 'a') return /[A-Za-z]/.test(ch) ? ch : null\n  if (token === '*') return /[A-Za-z0-9]/.test(ch) ? ch : null\n  if (token === 'h') return /[0-9A-Fa-f]/.test(ch) ? ch.toUpperCase() : null\n  return null\n}\n\nexport function applyTemplateMask(\n  raw: string,\n  mask: string,\n): { formatted: string; unmasked: string; complete: boolean } {\n  const chars = Array.from(raw)\n  let rawIdx = 0\n  let formatted = ''\n  let unmasked = ''\n  let requiredCount = 0\n  let filledCount = 0\n\n  for (let mIdx = 0; mIdx < mask.length; mIdx++) {\n    const token = mask[mIdx]\n    if (isToken(token)) {\n      requiredCount++\n      while (rawIdx < chars.length) {\n        const candidate = chars[rawIdx++]\n        const matched = matchToken(token, candidate)\n        if (matched !== null) {\n          formatted += matched\n          unmasked += matched\n          filledCount++\n          break\n        }\n      }\n      if (filledCount < requiredCount) break\n    } else {\n      if (rawIdx < chars.length) {\n        formatted += token\n        if (chars[rawIdx] === token) rawIdx++\n      }\n    }\n  }\n\n  return {\n    formatted,\n    unmasked,\n    complete: requiredCount > 0 && filledCount === requiredCount,\n  }\n}\n\nfunction formatNetworkPreset(\n  raw: string,\n  mode: 'ipv4' | 'cidr',\n): { formatted: string; complete: boolean } {\n  const cleaned = raw.replace(mode === 'cidr' ? /[^0-9./]/g : /[^0-9.]/g, '')\n  const [ipPart = '', ...cidrRest] = cleaned.split('/')\n  const rawOctets = ipPart.split('.').slice(0, 4)\n  const octets = rawOctets.map((seg) => {\n    if (!seg) return ''\n    const digits = seg.slice(0, 3)\n    const num = Number(digits)\n    return String(Math.min(255, num))\n  })\n  let formatted = octets.join('.')\n  let cidrValid = true\n  if (mode === 'cidr' && cleaned.includes('/')) {\n    const prefixRaw = cidrRest.join('').replace(/[^0-9]/g, '').slice(0, 2)\n    const prefix = prefixRaw ? String(Math.min(32, Number(prefixRaw))) : ''\n    formatted += `/${prefix}`\n    cidrValid = prefix.length > 0\n  } else if (mode === 'cidr') {\n    cidrValid = false\n  }\n\n  const ipv4Complete = octets.length === 4 && octets.every((o) => o.length > 0)\n  return {\n    formatted,\n    complete: mode === 'cidr' ? ipv4Complete && cidrValid : ipv4Complete,\n  }\n}\n\nexport const InputMask = forwardRef<HTMLInputElement, InputMaskProps>(\n  (\n    {\n      mask: explicitMask,\n      preset,\n      unmask = false,\n      autoClear = false,\n      size = 'md',\n      invalid = false,\n      value: controlledValue,\n      defaultValue = '',\n      onChange,\n      onComplete,\n      onBlur,\n      placeholder,\n      disabled,\n      className,\n      'aria-invalid': ariaInvalid,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { isEn, select } = _useStandaloneLocale(labels)\n    const resolvedMask = explicitMask ?? (preset ? PRESET_MASKS[preset] : undefined)\n    const isNetworkPreset = !resolvedMask && (preset === 'ipv4' || preset === 'cidr')\n\n    const computeFormatted = (input: string) => {\n      if (resolvedMask) return applyTemplateMask(input, resolvedMask)\n      if (isNetworkPreset && (preset === 'ipv4' || preset === 'cidr')) {\n        const res = formatNetworkPreset(input, preset)\n        return { formatted: res.formatted, unmasked: res.formatted, complete: res.complete }\n      }\n      return { formatted: input, unmasked: input, complete: input.length > 0 }\n    }\n\n    const [internalFormatted, setInternalFormatted] = useState(\n      () => computeFormatted(defaultValue).formatted,\n    )\n\n    const displayValue =\n      controlledValue !== undefined\n        ? computeFormatted(controlledValue).formatted\n        : internalFormatted\n\n    const presetPlaceholders = isEn ? PRESET_PLACEHOLDERS_EN : PRESET_PLACEHOLDERS_ZH\n    const resolvedPlaceholder =\n      placeholder ??\n      (preset\n        ? presetPlaceholders[preset]\n        : resolvedMask?.replace(/[9a*h]/g, '_') ?? select('请输入格式内容', 'Enter formatted value'))\n\n    const isInvalid = Boolean(invalid || ariaInvalid === true || ariaInvalid === 'true')\n\n    const sizeClass = {\n      sm: 'h-9 px-3 text-xs',\n      md: 'h-11 px-3.5 text-sm',\n      lg: 'h-12 px-4 text-base',\n    }[size]\n\n    return (\n      <input\n        ref={ref}\n        type=\"text\"\n        data-slot=\"input-mask\"\n        data-preset={preset}\n        disabled={disabled}\n        aria-invalid={isInvalid || undefined}\n        placeholder={resolvedPlaceholder}\n        value={displayValue}\n        onChange={(e) => {\n          const res = computeFormatted(e.target.value)\n          if (controlledValue === undefined) setInternalFormatted(res.formatted)\n          const emitted = unmask ? res.unmasked : res.formatted\n          onChange?.(emitted, res.formatted)\n          if (res.complete) onComplete?.(emitted, res.formatted)\n        }}\n        onBlur={(e) => {\n          if (autoClear) {\n            const res = computeFormatted(displayValue)\n            if (displayValue && !res.complete) {\n              if (controlledValue === undefined) setInternalFormatted('')\n              onChange?.('', '')\n            }\n          }\n          onBlur?.(e)\n        }}\n        className={cn(\n          'w-full rounded-lg border bg-white font-mono text-gray-900 shadow-theme-xs transition-colors placeholder:font-sans placeholder:text-gray-400 focus:outline-hidden focus:ring-3 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-50 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-500',\n          sizeClass,\n          isInvalid\n            ? 'border-error-500 focus:border-error-500 focus:ring-error-500/20 dark:border-error-500'\n            : 'border-gray-300 focus:border-brand-500 focus:ring-brand-500/15 dark:border-gray-700 dark:focus:border-brand-500',\n          className,\n        )}\n        {...props}\n      />\n    )\n  },\n)\n\nInputMask.displayName = 'InputMask'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "input-mask",
+    "legacySlug": "vela-input-mask",
+    "aliases": [
+      "vela-input-mask"
+    ],
+    "version": "2.0.2",
+    "sha256": "b041c40943ddcceb",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/input-mask.tsx",
+    "importPath": "@/components/vela/ui/input-mask",
+    "exports": [
+      "InputMask",
+      "InputMaskLabels",
+      "InputMaskPreset",
+      "InputMaskProps",
+      "applyTemplateMask"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "InputMaskLabels",
+    "aliasedFrom": "vela-input-mask"
+  }
+}

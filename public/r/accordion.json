@@ -1,0 +1,71 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "Accordion",
+  "description": "Standalone @vela/ui module (ui/src/ui/panels/accordion.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/accordion",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-200": "#c2d6ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/accordion.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/accordion.tsx",
+      "content": "// @vela-source: accordion @2.0.2 sha256:094a6744362cc285\n'use client';\n\nimport {\n  createContext,\n  useContext,\n  useId,\n  useMemo,\n  useState,\n  type HTMLAttributes,\n  type ReactNode,\n} from 'react'\nimport { ChevronDown } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport type AccordionType = 'single' | 'multiple'\nexport type AccordionVariant = 'bordered' | 'separated' | 'ghost'\n\nexport interface AccordionEntry {\n  value: string\n  title: ReactNode\n  subtitle?: ReactNode\n  icon?: ReactNode\n  badge?: ReactNode\n  content: ReactNode\n  disabled?: boolean\n}\n\ntype AccordionContextValue = {\n  openValues: string[]\n  toggle: (val: string) => void\n  variant: AccordionVariant\n}\n\nconst AccordionContext = createContext<AccordionContextValue | null>(null)\nconst AccordionItemContext = createContext<{\n  value: string\n  open: boolean\n  disabled?: boolean\n  triggerId: string\n  panelId: string\n} | null>(null)\n\nexport interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {\n  type?: AccordionType\n  collapsible?: boolean\n  value?: string | string[]\n  defaultValue?: string | string[]\n  onValueChange?: (value: string | string[]) => void\n  variant?: AccordionVariant\n  items?: readonly AccordionEntry[]\n}\n\nfunction normalizeValues(v: string | string[] | undefined): string[] {\n  if (v === undefined) return []\n  return Array.isArray(v) ? v : v ? [v] : []\n}\n\nexport function Accordion({\n  type = 'single',\n  collapsible = true,\n  value: controlledValue,\n  defaultValue,\n  onValueChange,\n  variant = 'bordered',\n  items,\n  className,\n  children,\n  ...props\n}: AccordionProps) {\n  const [internal, setInternal] = useState<string[]>(() => normalizeValues(defaultValue))\n  const openValues = controlledValue !== undefined ? normalizeValues(controlledValue) : internal\n\n  const toggle = (itemVal: string) => {\n    let next: string[]\n    if (type === 'multiple') {\n      next = openValues.includes(itemVal)\n        ? openValues.filter((v) => v !== itemVal)\n        : [...openValues, itemVal]\n    } else {\n      if (openValues.includes(itemVal)) {\n        next = collapsible ? [] : openValues\n      } else {\n        next = [itemVal]\n      }\n    }\n    if (controlledValue === undefined) setInternal(next)\n    onValueChange?.(type === 'multiple' ? next : (next[0] ?? ''))\n  }\n\n  const ctx = useMemo(() => ({ openValues, toggle, variant }), [openValues, variant, type, collapsible])\n\n  return (\n    <AccordionContext.Provider value={ctx}>\n      <div\n        data-slot=\"accordion\"\n        data-variant={variant}\n        className={cn(\n          variant === 'bordered' &&\n            'divide-y divide-gray-200 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900',\n          variant === 'separated' && 'grid gap-2.5',\n          variant === 'ghost' && 'divide-y divide-gray-100 dark:divide-gray-800/80',\n          className,\n        )}\n        {...props}\n      >\n        {items\n          ? items.map((entry) => (\n              <AccordionItem key={entry.value} value={entry.value} disabled={entry.disabled}>\n                <AccordionTrigger\n                  icon={entry.icon}\n                  subtitle={entry.subtitle}\n                  badge={entry.badge}\n                >\n                  {entry.title}\n                </AccordionTrigger>\n                <AccordionContent>{entry.content}</AccordionContent>\n              </AccordionItem>\n            ))\n          : children}\n      </div>\n    </AccordionContext.Provider>\n  )\n}\n\nexport interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {\n  value: string\n  disabled?: boolean\n}\n\nexport function AccordionItem({\n  value,\n  disabled,\n  className,\n  children,\n  ...props\n}: AccordionItemProps) {\n  const root = useContext(AccordionContext)\n  const uid = useId()\n  const open = root ? root.openValues.includes(value) : false\n\n  return (\n    <AccordionItemContext.Provider\n      value={{\n        value,\n        open,\n        disabled,\n        triggerId: `${uid}-trigger`,\n        panelId: `${uid}-panel`,\n      }}\n    >\n      <div\n        data-slot=\"accordion-item\"\n        data-state={open ? 'open' : 'closed'}\n        data-disabled={disabled || undefined}\n        className={cn(\n          root?.variant === 'separated' &&\n            'overflow-hidden rounded-xl border border-gray-200 bg-white transition-colors dark:border-gray-800 dark:bg-gray-900',\n          root?.variant === 'separated' &&\n            open &&\n            'border-brand-200 shadow-theme-xs dark:border-brand-500/30',\n          className,\n        )}\n        {...props}\n      >\n        {children}\n      </div>\n    </AccordionItemContext.Provider>\n  )\n}\n\nexport interface AccordionTriggerProps extends HTMLAttributes<HTMLButtonElement> {\n  icon?: ReactNode\n  subtitle?: ReactNode\n  badge?: ReactNode\n}\n\nexport function AccordionTrigger({\n  icon,\n  subtitle,\n  badge,\n  className,\n  children,\n  ...props\n}: AccordionTriggerProps) {\n  const root = useContext(AccordionContext)\n  const item = useContext(AccordionItemContext)\n  if (!root || !item) return null\n\n  return (\n    <h3 className=\"m-0 flex\">\n      <button\n        type=\"button\"\n        id={item.triggerId}\n        aria-expanded={item.open}\n        aria-controls={item.panelId}\n        disabled={item.disabled}\n        onClick={() => {\n          if (!item.disabled) root.toggle(item.value)\n        }}\n        className={cn(\n          'flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:opacity-45 dark:text-white/90 dark:hover:bg-white/[0.03]',\n          root.variant === 'ghost' && 'px-2',\n          className,\n        )}\n        {...props}\n      >\n        <span className=\"flex min-w-0 items-center gap-2.5\">\n          {icon ? (\n            <span className=\"inline-flex shrink-0 text-brand-500 [&_svg]:size-4\">{icon}</span>\n          ) : null}\n          <span className=\"min-w-0\">\n            <span className=\"block truncate font-semibold\">{children}</span>\n            {subtitle ? (\n              <span className=\"mt-0.5 block text-xs font-normal text-gray-500 dark:text-gray-400\">\n                {subtitle}\n              </span>\n            ) : null}\n          </span>\n        </span>\n        <span className=\"flex shrink-0 items-center gap-2\">\n          {badge}\n          <ChevronDown\n            aria-hidden=\"true\"\n            className={cn(\n              'size-4 text-gray-400 transition-transform duration-200 dark:text-gray-500',\n              item.open && 'rotate-180 text-brand-500 dark:text-brand-400',\n            )}\n          />\n        </span>\n      </button>\n    </h3>\n  )\n}\n\nexport function AccordionContent({\n  className,\n  children,\n  ...props\n}: HTMLAttributes<HTMLDivElement>) {\n  const root = useContext(AccordionContext)\n  const item = useContext(AccordionItemContext)\n  if (!root || !item || !item.open) return null\n\n  return (\n    <div\n      id={item.panelId}\n      role=\"region\"\n      aria-labelledby={item.triggerId}\n      data-slot=\"accordion-content\"\n      className={cn(\n        'border-t border-gray-100 px-4 py-3.5 text-sm leading-relaxed text-gray-600 dark:border-gray-800/80 dark:text-gray-300',\n        root.variant === 'ghost' && 'border-t-0 px-2 pt-0',\n        className,\n      )}\n      {...props}\n    >\n      {children}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "accordion",
+    "legacySlug": "vela-accordion",
+    "aliases": [
+      "vela-accordion"
+    ],
+    "version": "2.0.2",
+    "sha256": "094a6744362cc285",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/panels/accordion.tsx",
+    "importPath": "@/components/vela/ui/accordion",
+    "exports": [
+      "Accordion",
+      "AccordionContent",
+      "AccordionEntry",
+      "AccordionItem",
+      "AccordionItemProps",
+      "AccordionProps",
+      "AccordionTrigger",
+      "AccordionTriggerProps",
+      "AccordionType",
+      "AccordionVariant"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

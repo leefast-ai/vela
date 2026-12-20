@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "growth-cta-banner",
+  "type": "registry:component",
+  "title": "Growth Cta Banner",
+  "description": "Standalone @vela/growth module (growth/src/sections/cta-banner.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/growth-cta-banner",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/growth-theme.json",
+    "https://vela.leefast.com/r/hero-section.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-200": "#c2d6ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "shadow-theme-md": "0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/growth/cta-banner.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/cta-banner.tsx",
+      "content": "// @vela-source: growth-cta-banner @2.0.2 sha256:0b992793d465ad20\n'use client';\n\nimport type { ReactNode } from 'react'\nimport { ArrowRight } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { Button } from '@/components/vela/ui/button'\nimport type { GrowthAction } from '@/components/vela/growth/hero-section'\n\nexport interface CtaBannerProps {\n  eyebrow?: ReactNode\n  title: ReactNode\n  description?: ReactNode\n  primaryAction?: GrowthAction\n  secondaryAction?: GrowthAction\n  /** 视觉风格：brand 品牌色渐变（默认）、subtle 浅底轻边框、dark 深色强对比 */\n  variant?: 'brand' | 'subtle' | 'dark'\n  className?: string\n}\n\nexport function CtaBanner({\n  eyebrow,\n  title,\n  description,\n  primaryAction,\n  secondaryAction,\n  variant = 'brand',\n  className,\n}: CtaBannerProps) {\n  const isInverse = variant === 'brand' || variant === 'dark'\n\n  const renderAction = (action: GrowthAction, isPrimary: boolean) => {\n    const btnVariant = isInverse\n      ? isPrimary\n        ? 'outline'\n        : 'ghost'\n      : isPrimary\n        ? 'primary'\n        : 'outline'\n\n    const btnClass = cn(\n      'rounded-[var(--growth-radius-control,0.625rem)]',\n      isInverse &&\n        isPrimary &&\n        'border-0 bg-white text-gray-900 ring-0 hover:bg-gray-100 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100',\n      isInverse &&\n        !isPrimary &&\n        'border border-white/25 text-white hover:bg-white/10 dark:text-white',\n    )\n\n    const inner = (\n      <>\n        {action.icon}\n        <span>{action.label}</span>\n        {isPrimary && !action.icon ? <ArrowRight className=\"size-4\" aria-hidden=\"true\" /> : null}\n      </>\n    )\n\n    if (action.href) {\n      return (\n        <Button asChild size=\"sm\" variant={btnVariant} className={btnClass}>\n          <a\n            href={action.href}\n            target={action.external ? '_blank' : undefined}\n            rel={action.external ? 'noopener noreferrer' : undefined}\n            onClick={action.onClick}\n          >\n            {inner}\n          </a>\n        </Button>\n      )\n    }\n\n    return (\n      <Button type=\"button\" size=\"sm\" variant={btnVariant} onClick={action.onClick} className={btnClass}>\n        {inner}\n      </Button>\n    )\n  }\n\n  return (\n    <section\n      data-slot=\"cta-banner\"\n      data-variant={variant}\n      className={cn(\n        'flex flex-col justify-between gap-6 rounded-[var(--growth-radius-card,1rem)] px-6 py-8 sm:px-8 sm:py-10 lg:flex-row lg:items-center',\n        variant === 'brand' &&\n          'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-theme-md',\n        variant === 'dark' && 'bg-gray-900 text-white shadow-theme-md dark:bg-gray-950 dark:ring-1 dark:ring-gray-800',\n        variant === 'subtle' &&\n          'border border-brand-200/80 bg-[var(--growth-accent-soft,#ecf3ff)]/70 text-gray-900 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-white',\n        className,\n      )}\n    >\n      <div className=\"min-w-0 max-w-full space-y-2 lg:max-w-2xl\">\n        {eyebrow ? (\n          <p\n            className={cn(\n              'text-xs font-semibold tracking-wider uppercase',\n              isInverse ? 'text-white/80' : 'text-brand-600 dark:text-brand-400',\n            )}\n          >\n            {eyebrow}\n          </p>\n        ) : null}\n        <h2 className=\"text-xl font-bold tracking-tight sm:text-2xl\">{title}</h2>\n        {description ? (\n          <p\n            className={cn(\n              'text-sm leading-6',\n              isInverse ? 'text-white/85' : 'text-gray-600 dark:text-gray-300',\n            )}\n          >\n            {description}\n          </p>\n        ) : null}\n      </div>\n\n      {primaryAction || secondaryAction ? (\n        <div className=\"flex min-w-0 max-w-full flex-wrap items-center gap-3 lg:shrink-0\">\n          {primaryAction ? renderAction(primaryAction, true) : null}\n          {secondaryAction ? renderAction(secondaryAction, false) : null}\n        </div>\n      ) : null}\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "growth-cta-banner",
+    "legacySlug": "vela-growth-cta-banner",
+    "aliases": [
+      "vela-growth-cta-banner"
+    ],
+    "version": "2.0.2",
+    "sha256": "0b992793d465ad20",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/sections/cta-banner.tsx",
+    "importPath": "@/components/vela/growth/cta-banner",
+    "exports": [
+      "CtaBanner",
+      "CtaBannerProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

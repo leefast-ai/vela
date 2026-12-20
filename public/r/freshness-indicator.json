@@ -1,0 +1,68 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "freshness-indicator",
+  "type": "registry:ui",
+  "title": "Freshness Indicator",
+  "description": "Standalone @vela/ui module (ui/src/ui/feedback/freshness-indicator.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/freshness-indicator",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-success-500": "#12b76a",
+      "color-warning-400": "#fdb022",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/freshness-indicator.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/freshness-indicator.tsx",
+      "content": "// @vela-source: freshness-indicator @2.0.2 sha256:7cb17de663a11450\n'use client';\n\nimport { Clock3, RefreshCw } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface FreshnessIndicatorLabels {\n  label: string\n  staleLabel: string\n  refreshLabel: string\n  awaitingSample: string\n}\n\nexport const DEFAULT_FRESHNESS_INDICATOR_LABELS: FreshnessIndicatorLabels = {\n  label: \"Updated\",\n  staleLabel: \"Stale\",\n  refreshLabel: \"Refresh data\",\n  awaitingSample: \"Awaiting sample\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof FreshnessIndicatorLabels>> = {\n  \"Updated\": \"label\",\n  \"Stale\": \"staleLabel\",\n  \"Refresh data\": \"refreshLabel\",\n  \"Awaiting sample\": \"awaitingSample\",\n}\nfunction _useStandaloneLocale(labels?: Partial<FreshnessIndicatorLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface FreshnessIndicatorProps {\n  /** 最近采样/更新时间（字符串或时间戳/Date） */\n  updatedAt?: string | number | Date | null\n  /** 前缀文案（默认“更新于”） */\n  label?: string\n  /** 是否处于过期/待刷新状态（使用柔和状态点提示，绝不使用刺眼黄色横幅） */\n  stale?: boolean\n  /** 过期状态后缀提示（默认“待刷新”） */\n  staleLabel?: string\n  /** 正在刷新加载态 */\n  loading?: boolean\n  /** 手动刷新回调；传入时渲染紧凑内联刷新按钮 */\n  onRefresh?: () => void\n  refreshLabel?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<FreshnessIndicatorLabels>\n}\n\nfunction formatUpdatedAt(value?: string | number | Date | null): string | null {\n  if (value === undefined || value === null || value === '') return null\n  if (typeof value === 'string') return value\n  const date = value instanceof Date ? value : new Date(value)\n  if (Number.isNaN(date.getTime())) return String(value)\n  const pad = (n: number) => String(n).padStart(2, '0')\n  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`\n}\n\n/**\n * 内联数据新鲜度与静默/手动刷新指示器（v0.3.0）。\n * 替代刺眼的“观测已过期”黄色 Alert/Banner，保持控制台界面清爽克制。\n */\nexport function FreshnessIndicator({\n  updatedAt,\n  label,\n  stale = false,\n  staleLabel,\n  loading = false,\n  onRefresh,\n  refreshLabel,\n  className,\n labels, }: FreshnessIndicatorProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedLabel = label ?? select('更新于', 'Updated')\n  const resolvedStaleLabel = staleLabel ?? select('待刷新', 'Stale')\n  const resolvedRefreshLabel = refreshLabel ?? select('刷新数据', 'Refresh data')\n  const formatted = formatUpdatedAt(updatedAt)\n\n  return (\n    <span\n      role=\"status\"\n      aria-live=\"polite\"\n      data-slot=\"freshness-indicator\"\n      data-stale={stale ? 'true' : undefined}\n      className={cn(\n        'inline-flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400',\n        className,\n      )}\n    >\n      <span\n        aria-hidden=\"true\"\n        className={cn(\n          'size-1.5 shrink-0 rounded-full',\n          loading\n            ? 'animate-pulse bg-brand-500'\n            : stale\n              ? 'bg-warning-500'\n              : 'bg-success-500',\n        )}\n      />\n      <Clock3 className=\"size-3.5 shrink-0 opacity-70\" aria-hidden=\"true\" />\n      <span className=\"tabular-nums\">\n        {formatted ? `${resolvedLabel} ${formatted}` : select('等待采样', 'Awaiting sample')}\n        {stale && !loading ? (\n          <span className=\"ml-1 text-warning-600 dark:text-warning-400\">· {resolvedStaleLabel}</span>\n        ) : null}\n      </span>\n      {onRefresh ? (\n        <button\n          type=\"button\"\n          aria-label={resolvedRefreshLabel}\n          disabled={loading}\n          onClick={onRefresh}\n          className=\"inline-flex size-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-brand-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:pointer-events-none disabled:opacity-45 dark:text-gray-500 dark:hover:bg-white/10 dark:hover:text-brand-400\"\n        >\n          <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} aria-hidden=\"true\" />\n        </button>\n      ) : null}\n    </span>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "freshness-indicator",
+    "legacySlug": "vela-freshness-indicator",
+    "aliases": [
+      "vela-freshness-indicator"
+    ],
+    "version": "2.0.2",
+    "sha256": "7cb17de663a11450",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/feedback/freshness-indicator.tsx",
+    "importPath": "@/components/vela/ui/freshness-indicator",
+    "exports": [
+      "FreshnessIndicator",
+      "FreshnessIndicatorLabels",
+      "FreshnessIndicatorProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "FreshnessIndicatorLabels"
+  }
+}

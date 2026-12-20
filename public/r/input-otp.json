@@ -1,0 +1,101 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input-otp",
+  "type": "registry:ui",
+  "title": "Input Otp",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/input-otp.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/input-otp",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/input-otp.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/input-otp.tsx",
+      "content": "// @vela-source: input-otp @2.0.2 sha256:41a111e20246f98c\n'use client';\n\nimport {\n  useMemo,\n  useRef,\n  useState,\n  type ClipboardEvent,\n  type HTMLAttributes,\n  type KeyboardEvent,\n} from 'react'\nimport { motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface InputOtpLabels {\n  oneTimePasscodeInput: string\n}\n\nexport const DEFAULT_INPUT_OTP_LABELS: InputOtpLabels = {\n  oneTimePasscodeInput: \"One-time passcode input\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof InputOtpLabels>> = {\n  \"One-time passcode input\": \"oneTimePasscodeInput\",\n}\nfunction _useStandaloneLocale(labels?: Partial<InputOtpLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type InputOtpCharType = 'numeric' | 'alphanumeric' | 'any'\n\nexport interface InputOtpProps\n  extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {\n  id?: string\n  length?: number\n  value?: string\n  defaultValue?: string\n  onChange?: (value: string) => void\n  onComplete?: (value: string) => void\n  mask?: boolean\n  type?: InputOtpCharType\n  groupSize?: number\n  disabled?: boolean\n  readOnly?: boolean\n  invalid?: boolean\n  autoFocus?: boolean\n  size?: 'sm' | 'md' | 'lg'\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<InputOtpLabels>\n}\n\nfunction sanitizeChars(raw: string, charType: InputOtpCharType): string {\n  if (charType === 'numeric') return raw.replace(/[^0-9]/g, '')\n  if (charType === 'alphanumeric') return raw.replace(/[^A-Za-z0-9]/g, '')\n  return raw.replace(/\\s/g, '')\n}\n\nexport function InputOtp({\n  id,\n  length = 6,\n  value: controlledValue,\n  defaultValue = '',\n  onChange,\n  onComplete,\n  mask = false,\n  type = 'numeric',\n  groupSize,\n  disabled = false,\n  readOnly = false,\n  invalid = false,\n  autoFocus = false,\n  size = 'md',\n  className,\n  'aria-invalid': ariaInvalid,\n  'aria-describedby': ariaDescribedBy,\n  labels, ...props\n}: InputOtpProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const [internal, setInternal] = useState(() =>\n    sanitizeChars(defaultValue, type).slice(0, length),\n  )\n  const current = sanitizeChars(controlledValue ?? internal, type).slice(0, length)\n  const refs = useRef<(HTMLInputElement | null)[]>([])\n  const isInvalid = Boolean(invalid || ariaInvalid === true || ariaInvalid === 'true')\n\n  const slots = useMemo(\n    () => Array.from({ length }, (_, idx) => current[idx] ?? ''),\n    [current, length],\n  )\n\n  const commit = (nextSlots: string[]) => {\n    const joined = nextSlots.join('').slice(0, length)\n    if (controlledValue === undefined) setInternal(joined)\n    onChange?.(joined)\n    if (joined.length === length && nextSlots.every((c) => c.length === 1)) {\n      onComplete?.(joined)\n    }\n  }\n\n  const focusSlot = (idx: number) => {\n    const clamped = Math.max(0, Math.min(length - 1, idx))\n    refs.current[clamped]?.focus()\n    refs.current[clamped]?.select?.()\n  }\n\n  const handleInput = (idx: number, rawVal: string) => {\n    if (disabled || readOnly) return\n    const cleaned = sanitizeChars(rawVal, type)\n    const next = [...slots]\n    if (!cleaned) {\n      next[idx] = ''\n      commit(next)\n      return\n    }\n    if (cleaned.length > 1) {\n      for (let offset = 0; offset < cleaned.length && idx + offset < length; offset++) {\n        next[idx + offset] = cleaned[offset]\n      }\n      commit(next)\n      focusSlot(Math.min(length - 1, idx + cleaned.length))\n      return\n    }\n    next[idx] = cleaned[0]\n    commit(next)\n    if (idx < length - 1) focusSlot(idx + 1)\n  }\n\n  const handleKeyDown = (idx: number, e: KeyboardEvent<HTMLInputElement>) => {\n    if (disabled || readOnly) return\n    if (e.key === 'Backspace') {\n      e.preventDefault()\n      const next = [...slots]\n      if (next[idx]) {\n        next[idx] = ''\n        commit(next)\n      } else if (idx > 0) {\n        next[idx - 1] = ''\n        commit(next)\n        focusSlot(idx - 1)\n      }\n    } else if (e.key === 'ArrowLeft' && idx > 0) {\n      e.preventDefault()\n      focusSlot(idx - 1)\n    } else if (e.key === 'ArrowRight' && idx < length - 1) {\n      e.preventDefault()\n      focusSlot(idx + 1)\n    } else if (e.key === 'Delete') {\n      e.preventDefault()\n      const next = [...slots]\n      next[idx] = ''\n      commit(next)\n    }\n  }\n\n  const handlePaste = (idx: number, e: ClipboardEvent<HTMLInputElement>) => {\n    if (disabled || readOnly) return\n    e.preventDefault()\n    const pasted = sanitizeChars(e.clipboardData.getData('text') ?? '', type)\n    if (!pasted) return\n    const startIdx = pasted.length >= length ? 0 : idx\n    const next = [...slots]\n    for (let offset = 0; offset < pasted.length && startIdx + offset < length; offset++) {\n      next[startIdx + offset] = pasted[offset]\n    }\n    commit(next)\n    focusSlot(Math.min(length - 1, startIdx + pasted.length))\n  }\n\n  const boxSizeClass = {\n    sm: 'size-9 text-sm',\n    md: 'size-11 text-base',\n    lg: 'size-12.5 text-lg',\n  }[size]\n\n  return (\n    <div\n      role=\"group\"\n      aria-label={props['aria-label'] ?? select('一次性验证码输入', 'One-time passcode input')}\n      aria-describedby={ariaDescribedBy}\n      data-slot=\"input-otp\"\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      className={cn('inline-flex flex-wrap items-center gap-2', className)}\n      {...props}\n    >\n      {slots.map((ch, idx) => (\n        <span key={idx} className=\"inline-flex items-center gap-2\">\n          {groupSize && idx > 0 && idx % groupSize === 0 ? (\n            <span aria-hidden=\"true\" className=\"font-mono text-sm text-v-fg-subtle\">\n              -\n            </span>\n          ) : null}\n          <motion.span\n            animate={\n              reducedMotion\n                ? undefined\n                : { scale: ch ? 1 : 0.99 }\n            }\n            transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n            className=\"inline-flex\"\n          >\n            <input\n              ref={(el) => {\n                refs.current[idx] = el\n              }}\n              id={idx === 0 ? id : undefined}\n              type={mask ? 'password' : 'text'}\n              inputMode={type === 'numeric' ? 'numeric' : 'text'}\n              autoComplete={idx === 0 ? 'one-time-code' : 'off'}\n              autoFocus={autoFocus && idx === 0}\n              aria-label={select(`验证码第 ${idx + 1} 位`, `Passcode digit ${idx + 1}`)}\n              aria-invalid={isInvalid || undefined}\n              disabled={disabled}\n              readOnly={readOnly}\n              placeholder=\"·\"\n              value={ch}\n              onChange={(e) => handleInput(idx, e.target.value)}\n              onKeyDown={(e) => handleKeyDown(idx, e)}\n              onPaste={(e) => handlePaste(idx, e)}\n              onFocus={(e) => e.currentTarget.select?.()}\n              className={cn(\n                'rounded-xl border bg-v-surface text-center font-mono font-semibold tabular-nums text-v-fg shadow-v-btn-secondary backdrop-blur-[var(--v-glass-blur,0px)] transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-v-fg-subtle/60 focus:outline-hidden focus:ring-2 disabled:cursor-not-allowed disabled:bg-v-muted disabled:opacity-50',\n                boxSizeClass,\n                isInvalid\n                  ? 'border-v-danger focus:border-v-danger focus:ring-v-danger/30'\n                  : ch\n                    ? 'border-v-accent focus:border-v-accent focus:ring-v-accent-ring'\n                    : 'border-v-border-strong focus:border-v-accent focus:ring-v-accent-ring',\n              )}\n            />\n          </motion.span>\n        </span>\n      ))}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "input-otp",
+    "legacySlug": "vela-input-otp",
+    "aliases": [
+      "vela-input-otp"
+    ],
+    "version": "2.0.2",
+    "sha256": "41a111e20246f98c",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/input-otp.tsx",
+    "importPath": "@/components/vela/ui/input-otp",
+    "exports": [
+      "InputOtp",
+      "InputOtpCharType",
+      "InputOtpLabels",
+      "InputOtpProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "InputOtpLabels"
+  }
+}

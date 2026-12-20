@@ -1,0 +1,72 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tree-select",
+  "type": "registry:ui",
+  "title": "Tree Select",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/tree-select.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/tree-select",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/chip.json",
+    "https://vela.leefast.com/r/popover.json",
+    "https://vela.leefast.com/r/tree.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-500": "#465fff",
+      "color-brand-800": "#252dae",
+      "color-error-500": "#f04438",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/tree-select.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/tree-select.tsx",
+      "content": "// @vela-source: tree-select @2.0.2 sha256:db636a0a1477f271\n'use client';\n\nimport { useMemo, useState, type AriaAttributes, type ReactNode } from 'react'\nimport { ChevronDown, X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Tree, buildTreeIndex, type TreeNode } from '@/components/vela/ui/tree'\nimport { Popover, PopoverContent, PopoverTrigger } from '@/components/vela/ui/popover'\nimport { Chip } from '@/components/vela/ui/chip'\n\nexport interface TreeSelectLabels {\n  searchPlaceholder: string\n  placeholder: string\n  emptyMessage: string\n  label: string\n  clearSelection: string\n}\n\nexport const DEFAULT_TREE_SELECT_LABELS: TreeSelectLabels = {\n  searchPlaceholder: \"Search nodes…\",\n  placeholder: \"Select a node…\",\n  emptyMessage: \"No matching nodes\",\n  label: \", \",\n  clearSelection: \"Clear selection\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof TreeSelectLabels>> = {\n  \"Search nodes…\": \"searchPlaceholder\",\n  \"Select a node…\": \"placeholder\",\n  \"No matching nodes\": \"emptyMessage\",\n  \", \": \"label\",\n  \"Clear selection\": \"clearSelection\",\n}\nfunction _useStandaloneLocale(labels?: Partial<TreeSelectLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\ntype BaseTreeSelectProps<T = unknown> = AriaAttributes & {\n  id?: string\n  nodes: readonly TreeNode<T>[]\n  searchable?: boolean\n  searchPlaceholder?: string\n  displayMode?: 'path' | 'label' | 'chip'\n  pathSeparator?: string\n  clearable?: boolean\n  defaultExpandedKeys?: readonly string[]\n  expandAll?: boolean\n  placeholder?: string\n  emptyMessage?: ReactNode\n  disabled?: boolean\n  className?: string\n}\n\nexport type SingleTreeSelectProps<T = unknown> = BaseTreeSelectProps<T> & {\n  multiple?: false\n  value?: string\n  defaultValue?: string\n  onChange?: (value: string) => void\n}\n\nexport type MultipleTreeSelectProps<T = unknown> = BaseTreeSelectProps<T> & {\n  multiple: true\n  checkStrictly?: boolean\n  value?: readonly string[]\n  defaultValue?: readonly string[]\n  onChange?: (value: string[]) => void\n}\n\nexport type TreeSelectProps<T = unknown> =\n  | SingleTreeSelectProps<T>\n  | MultipleTreeSelectProps<T>\n\nexport function TreeSelect<T = unknown>(props: TreeSelectProps<T>) {\n  const {\n    id,\n    nodes,\n    multiple = false,\n    searchable = true,\n    searchPlaceholder,\n    displayMode = multiple ? 'chip' : 'path',\n    pathSeparator = ' / ',\n    clearable = true,\n    defaultExpandedKeys,\n    expandAll = true,\n    placeholder,\n    emptyMessage,\n    disabled = false,\n    className,\n    value: controlledValue,\n    defaultValue,\n    onChange,\n    ...rest\n  } = props as TreeSelectProps<T> & {\n    checkStrictly?: boolean\n    value?: string | readonly string[]\n    defaultValue?: string | readonly string[]\n    onChange?: ((v: string) => void) | ((v: string[]) => void)\n  }\n\n  const { select } = _useStandaloneLocale()\n  const resolvedSearchPlaceholder = searchPlaceholder ?? select('搜索节点…', 'Search nodes…')\n  const resolvedPlaceholder = placeholder ?? select('请选择节点…', 'Select a node…')\n  const resolvedEmptyMessage = emptyMessage ?? select('暂无匹配节点', 'No matching nodes')\n\n  const checkStrictly = Boolean((props as MultipleTreeSelectProps<T>).checkStrictly)\n  const { checkStrictly: _omit, ...aria } = rest as AriaAttributes & { checkStrictly?: boolean }\n  void _omit\n\n  const { map: indexMap } = useMemo(() => buildTreeIndex(nodes), [nodes])\n  const [open, setOpen] = useState(false)\n\n  const [internalSingle, setInternalSingle] = useState<string>(() =>\n    !multiple && typeof defaultValue === 'string' ? defaultValue : '',\n  )\n  const [internalMulti, setInternalMulti] = useState<string[]>(() =>\n    multiple && Array.isArray(defaultValue) ? [...defaultValue] : [],\n  )\n\n  const singleValue = !multiple\n    ? typeof controlledValue === 'string'\n      ? controlledValue\n      : internalSingle\n    : ''\n  const multiValues = multiple\n    ? Array.isArray(controlledValue)\n      ? [...controlledValue]\n      : internalMulti\n    : []\n\n  const formatKeyLabel = (key: string) => {\n    const entry = indexMap.get(key)\n    if (!entry) return key\n    return displayMode === 'path' ? entry.pathLabels.join(pathSeparator) : entry.node.label\n  }\n\n  const commitSingle = (next: string) => {\n    if (controlledValue === undefined) setInternalSingle(next)\n    ;(onChange as ((v: string) => void) | undefined)?.(next)\n  }\n\n  const commitMulti = (next: string[]) => {\n    if (controlledValue === undefined) setInternalMulti(next)\n    ;(onChange as ((v: string[]) => void) | undefined)?.(next)\n  }\n\n  const hasValue = multiple ? multiValues.length > 0 : Boolean(singleValue)\n  const showClear = clearable && hasValue && !disabled\n  const isInvalid = Boolean(aria['aria-invalid'] && aria['aria-invalid'] !== 'false')\n\n  return (\n    <Popover open={open && !disabled} onOpenChange={setOpen}>\n      <div className=\"relative w-full\">\n        <PopoverTrigger asChild>\n          <button\n            {...aria}\n            id={id}\n            type=\"button\"\n            role=\"combobox\"\n            disabled={disabled}\n            aria-expanded={open}\n            aria-haspopup=\"tree\"\n            className={cn(\n              'flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 py-1.5 text-left text-sm shadow-theme-xs transition-colors outline-hidden dark:bg-gray-900',\n              showClear && 'pr-14',\n              isInvalid\n                ? 'border-error-500 focus-visible:ring-3 focus-visible:ring-error-500/20'\n                : 'border-gray-300 focus-visible:border-brand-300 focus-visible:ring-3 focus-visible:ring-brand-500/20 dark:border-gray-700 dark:focus-visible:border-brand-800',\n              disabled && 'cursor-not-allowed bg-gray-100 opacity-45 dark:bg-gray-800',\n              className,\n            )}\n          >\n            <span className=\"flex min-w-0 flex-1 flex-wrap items-center gap-1.5\">\n              {!hasValue ? (\n                <span className=\"truncate text-gray-400 dark:text-gray-500\">{resolvedPlaceholder}</span>\n              ) : multiple ? (\n                displayMode === 'chip' ? (\n                  multiValues.map((k) => {\n                    const label = indexMap.get(k)?.node.label ?? k\n                    return (\n                      <Chip key={k} size=\"sm\" color=\"brand\">\n                        {label}\n                      </Chip>\n                    )\n                  })\n                ) : (\n                  <span className=\"truncate text-gray-800 dark:text-white/90\">\n                    {multiValues.map(formatKeyLabel).join(select('、', ', '))}\n                  </span>\n                )\n              ) : (\n                <span className=\"truncate text-gray-800 dark:text-white/90\">\n                  {formatKeyLabel(singleValue)}\n                </span>\n              )}\n            </span>\n\n            <ChevronDown\n              className={cn(\n                'size-4 shrink-0 text-gray-400 transition-transform dark:text-gray-500',\n                open && 'rotate-180',\n              )}\n            />\n          </button>\n        </PopoverTrigger>\n\n        {showClear ? (\n          <button\n            type=\"button\"\n            aria-label={select('清空选择', 'Clear selection')}\n            onClick={(e) => {\n              e.stopPropagation()\n              if (multiple) commitMulti([])\n              else commitSingle('')\n            }}\n            className=\"absolute right-8 top-1/2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-gray-200\"\n          >\n            <X className=\"size-3.5\" />\n          </button>\n        ) : null}\n      </div>\n\n      <PopoverContent\n        align=\"start\"\n        onCloseAutoFocus={(e) => {\n          if (document.activeElement && document.activeElement !== document.body) {\n            e.preventDefault()\n          }\n        }}\n        className=\"w-[var(--radix-popover-trigger-width)] min-w-[min(20rem,calc(100vw-2rem))] p-2.5\"\n      >\n        <div className=\"custom-scrollbar max-h-72 overflow-y-auto\">\n          {multiple ? (\n            <Tree\n              nodes={nodes}\n              selectionMode=\"checkbox\"\n              checkable\n              checkStrictly={checkStrictly}\n              checkedKeys={multiValues}\n              onCheckChange={(keys) => commitMulti(keys)}\n              searchable={searchable}\n              searchPlaceholder={resolvedSearchPlaceholder}\n              defaultExpandedKeys={defaultExpandedKeys}\n              expandAll={expandAll}\n              emptyMessage={resolvedEmptyMessage}\n            />\n          ) : (\n            <Tree\n              nodes={nodes}\n              selectionMode=\"single\"\n              selectedKeys={singleValue ? [singleValue] : []}\n              onSelectChange={(keys) => {\n                if (keys[0]) {\n                  commitSingle(keys[0])\n                  setOpen(false)\n                }\n              }}\n              searchable={searchable}\n              searchPlaceholder={resolvedSearchPlaceholder}\n              defaultExpandedKeys={defaultExpandedKeys}\n              expandAll={expandAll}\n              emptyMessage={resolvedEmptyMessage}\n            />\n          )}\n        </div>\n      </PopoverContent>\n    </Popover>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "tree-select",
+    "legacySlug": "vela-tree-select",
+    "aliases": [
+      "vela-tree-select"
+    ],
+    "version": "2.0.2",
+    "sha256": "db636a0a1477f271",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/tree-select.tsx",
+    "importPath": "@/components/vela/ui/tree-select",
+    "exports": [
+      "MultipleTreeSelectProps",
+      "SingleTreeSelectProps",
+      "TreeSelect",
+      "TreeSelectLabels",
+      "TreeSelectProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "TreeSelectLabels"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/collapsible.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/collapsible",
+  "dependencies": [
+    "@radix-ui/react-collapsible"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/components/vela/ui/collapsible.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/collapsible.tsx",
+      "content": "// @vela-source: collapsible @2.0.2 sha256:5ac5ec522d32aaa9\n'use client';\n\nimport * as CollapsiblePrimitive from '@radix-ui/react-collapsible'\n\nconst Collapsible = CollapsiblePrimitive.Root\nconst CollapsibleTrigger = CollapsiblePrimitive.CollapsibleTrigger\nconst CollapsibleContent = CollapsiblePrimitive.CollapsibleContent\n\nexport { Collapsible, CollapsibleTrigger, CollapsibleContent }\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "collapsible",
+    "legacySlug": "vela-collapsible",
+    "aliases": [
+      "vela-collapsible"
+    ],
+    "version": "2.0.2",
+    "sha256": "5ac5ec522d32aaa9",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/collapsible.tsx",
+    "importPath": "@/components/vela/ui/collapsible",
+    "exports": [
+      "Collapsible",
+      "CollapsibleContent",
+      "CollapsibleTrigger"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-collapsible"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "master-detail-split",
+  "type": "registry:ui",
+  "title": "Master Detail Split",
+  "description": "Standalone @vela/ui module (ui/src/ui/panels/master-detail-split.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/master-detail-split",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/splitter.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/master-detail-split.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/master-detail-split.tsx",
+      "content": "// @vela-source: master-detail-split @2.0.2 sha256:d82d478377206f27\n'use client';\n\nimport { useEffect, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Splitter, SplitterPanel } from '@/components/vela/ui/splitter'\n\nexport interface MasterDetailSplitLabels {\n  selectAnItemOn: string\n}\n\nexport const DEFAULT_MASTER_DETAIL_SPLIT_LABELS: MasterDetailSplitLabels = {\n  selectAnItemOn: \"Select an item on the left to view details\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof MasterDetailSplitLabels>> = {\n  \"Select an item on the left to view details\": \"selectAnItemOn\",\n}\nfunction _useStandaloneLocale(labels?: Partial<MasterDetailSplitLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface MasterDetailSplitProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {\n  /** 左栏头部插槽（标题、搜索框、快捷新建按钮等） */\n  masterHeader?: ReactNode\n  /** 左栏主体内容（组织树、菜单树、分类列表等） */\n  master: ReactNode\n  /** 右栏头部插槽（当前选中项标题、状态徽标、操作按钮等） */\n  detailHeader?: ReactNode\n  /** 右栏主体详情工作区；传入 `null` / `undefined` / `false` 时自动回退渲染 `emptyDetail` */\n  detail?: ReactNode\n  /** 未选中态占位内容（空态不硬撑固定高度，自然紧凑居中） */\n  emptyDetail?: ReactNode\n  /** 固定分栏模式下左栏宽度（默认 `280px`；数字自动转为 `px`） */\n  masterWidth?: number | string\n  /** 是否允许拖拽调整左右分栏宽度（桌面端 `>= lg` 内部组合 `Splitter`，窄屏自动上下堆叠） */\n  resizable?: boolean\n  /** `resizable` 模式下左栏默认占比百分比（默认 `28`） */\n  defaultMasterSize?: number\n  /** `resizable` 模式下左栏最小占比百分比（默认 `18`） */\n  minMasterSize?: number\n  /** `resizable` 模式下左栏最大占比百分比（默认 `48`） */\n  maxMasterSize?: number\n  /** 可选最大高度约束（超出时左右独立 `custom-scrollbar` 滚动，未传时自然随内容收缩） */\n  maxHeight?: number | string\n  /** 左栏容器自定义样式类 */\n  masterClassName?: string\n  /** 右栏容器自定义样式类 */\n  detailClassName?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<MasterDetailSplitLabels>\n}\n\nfunction useDesktopLgMedia(enabled: boolean): boolean {\n  const [isDesktop, setIsDesktop] = useState<boolean>(() => {\n    if (!enabled || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {\n      return true\n    }\n    return window.matchMedia('(min-width: 1024px)').matches\n  })\n\n  useEffect(() => {\n    if (!enabled || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {\n      return\n    }\n    const mq = window.matchMedia('(min-width: 1024px)')\n    const sync = () => setIsDesktop(mq.matches)\n    sync()\n    if (typeof mq.addEventListener === 'function') {\n      mq.addEventListener('change', sync)\n      return () => mq.removeEventListener('change', sync)\n    }\n    mq.addListener(sync)\n    return () => mq.removeListener(sync)\n  }, [enabled])\n\n  return isDesktop\n}\n\nfunction normalizeCssDimension(value: number | string | undefined): string | undefined {\n  if (value === undefined) return undefined\n  return typeof value === 'number' ? `${value}px` : value\n}\n\n/**\n * 企业级主从分栏工作台容器（左侧组织树/菜单树/分类列表 + 右侧详情/成员/配置工作区）。\n * - 支持固定 `masterWidth`（默认 `280px`）或 `resizable` 拖拽分栏（内部组合 `Splitter`）；\n * - 自适应高度约束，空态自然紧凑不撑满空白，内容超出时左右独立 `custom-scrollbar` 滚动；\n * - 移动端/窄屏（`< lg`）自动堆叠为上下布局，浅/暗色语义 Token 完全一致。\n */\nexport function MasterDetailSplit({\n  masterHeader,\n  master,\n  detailHeader,\n  detail,\n  emptyDetail,\n  masterWidth = '280px',\n  resizable = false,\n  defaultMasterSize = 28,\n  minMasterSize = 18,\n  maxMasterSize = 48,\n  maxHeight,\n  masterClassName,\n  detailClassName,\n  className,\n  style,\n  labels, ...props\n}: MasterDetailSplitProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const isDesktopLg = useDesktopLgMedia(resizable)\n  const useResizableSplitter = resizable && isDesktopLg\n  const hasDetail = detail !== null && detail !== undefined && detail !== false\n  const resolvedMasterWidth = normalizeCssDimension(masterWidth) ?? '280px'\n  const resolvedMaxHeight = normalizeCssDimension(maxHeight)\n\n  const masterInner = (\n    <div\n      data-slot=\"master-detail-master\"\n      className={cn(\n        'flex min-h-0 min-w-0 flex-1 flex-col bg-gray-50/50 dark:bg-white/[0.015]',\n        masterClassName,\n      )}\n    >\n      {masterHeader ? (\n        <div\n          data-slot=\"master-detail-master-header\"\n          className=\"shrink-0 border-b border-gray-200/80 px-4 py-3 dark:border-gray-800\"\n        >\n          {masterHeader}\n        </div>\n      ) : null}\n      <div\n        data-slot=\"master-detail-master-body\"\n        className=\"custom-scrollbar min-h-0 flex-1 overflow-auto p-3\"\n      >\n        {master}\n      </div>\n    </div>\n  )\n\n  const detailInner = (\n    <div\n      data-slot=\"master-detail-detail\"\n      className={cn(\n        'flex min-h-0 min-w-0 flex-1 flex-col bg-white dark:bg-gray-900',\n        detailClassName,\n      )}\n    >\n      {detailHeader ? (\n        <div\n          data-slot=\"master-detail-detail-header\"\n          className=\"shrink-0 border-b border-gray-200/80 px-5 py-3.5 dark:border-gray-800\"\n        >\n          {detailHeader}\n        </div>\n      ) : null}\n      {hasDetail ? (\n        <div\n          data-slot=\"master-detail-detail-body\"\n          className=\"custom-scrollbar min-h-0 flex-1 overflow-auto p-5\"\n        >\n          {detail}\n        </div>\n      ) : (\n        <div\n          data-slot=\"master-detail-empty\"\n          className=\"flex min-h-52 flex-1 items-center justify-center p-6 text-center text-sm text-gray-500 dark:text-gray-400\"\n        >\n          {emptyDetail ?? (\n            <span>{select('请选择左侧条目查看详情', 'Select an item on the left to view details')}</span>\n          )}\n        </div>\n      )}\n    </div>\n  )\n\n  const mergedStyle: CSSProperties = {\n    ...(resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : {}),\n    ...style,\n  }\n\n  return (\n    <div\n      data-slot=\"master-detail-split\"\n      data-resizable={resizable ? 'true' : 'false'}\n      style={mergedStyle}\n      className={cn(\n        'flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-gray-900',\n        className,\n      )}\n      {...props}\n    >\n      {useResizableSplitter ? (\n        <Splitter\n          layout=\"horizontal\"\n          defaultSizes={[defaultMasterSize, Math.max(20, 100 - defaultMasterSize)]}\n          className=\"min-h-0 flex-1 rounded-none border-0 bg-transparent shadow-none\"\n        >\n          <SplitterPanel\n            defaultSize={defaultMasterSize}\n            minSize={minMasterSize}\n            maxSize={maxMasterSize}\n            className=\"flex min-h-0 flex-col overflow-hidden\"\n          >\n            {masterInner}\n          </SplitterPanel>\n          <SplitterPanel\n            defaultSize={Math.max(20, 100 - defaultMasterSize)}\n            minSize={Math.max(30, 100 - maxMasterSize)}\n            className=\"flex min-h-0 flex-col overflow-hidden\"\n          >\n            {detailInner}\n          </SplitterPanel>\n        </Splitter>\n      ) : (\n        <div\n          data-slot=\"master-detail-grid\"\n          className=\"flex min-h-0 w-full flex-1 flex-col lg:flex-row\"\n        >\n          <div\n            data-slot=\"master-detail-master-pane\"\n            style={{ '--vela-master-width': resolvedMasterWidth } as CSSProperties}\n            className=\"flex min-h-0 w-full flex-col border-b border-gray-200 lg:w-[var(--vela-master-width)] lg:shrink-0 lg:border-r lg:border-b-0 dark:border-gray-800\"\n          >\n            {masterInner}\n          </div>\n          <div\n            data-slot=\"master-detail-detail-pane\"\n            className=\"flex min-h-0 min-w-0 flex-1 flex-col\"\n          >\n            {detailInner}\n          </div>\n        </div>\n      )}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "master-detail-split",
+    "legacySlug": "vela-master-detail-split",
+    "aliases": [
+      "vela-master-detail-split"
+    ],
+    "version": "2.0.2",
+    "sha256": "d82d478377206f27",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/panels/master-detail-split.tsx",
+    "importPath": "@/components/vela/ui/master-detail-split",
+    "exports": [
+      "MasterDetailSplit",
+      "MasterDetailSplitLabels",
+      "MasterDetailSplitProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "MasterDetailSplitLabels"
+  }
+}

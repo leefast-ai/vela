@@ -1,0 +1,120 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-card",
+  "type": "registry:component",
+  "title": "Chart Card",
+  "description": "Standalone @vela/charts module (charts/src/chart-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/chart-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/dialog.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/skeleton.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-code-bg": "var(--v-code-bg)",
+      "color-v-code-border": "var(--v-code-border)",
+      "color-v-code-fg": "var(--v-code-fg)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-code-bg": "oklch(0.175 0.010 265)",
+      "v-code-border": "oklch(1.000 0.000 0 / 0.12)",
+      "v-code-fg": "oklch(0.945 0.006 260)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-code-bg": "oklch(0.145 0.008 265)",
+      "v-code-border": "oklch(1.000 0.000 0 / 0.12)",
+      "v-code-fg": "oklch(0.955 0.005 260)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/chart-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/chart-card.tsx",
+      "content": "// @vela-source: chart-card @2.0.2 sha256:5996098859febd5d\n'use client';\n\nimport { useState, type ReactNode } from 'react'\nimport {\n  Activity,\n  AlertTriangle,\n  ArrowDownRight,\n  ArrowUpRight,\n  Maximize2,\n  Minus,\n  RotateCcw,\n} from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\nimport {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogHeader,\n  DialogTitle,\n} from '@/components/vela/ui/dialog'\nimport { Skeleton } from '@/components/vela/ui/skeleton'\n\nexport interface ChartCardLabels {\n  currentMetricLabel: string\n  emptyText: string\n  loadingAria: string\n  retryLoad: string\n  fullscreenAria: string\n  fullscreenTitle: string\n  fullscreenDescription: string\n}\n\nexport const DEFAULT_CHART_CARD_LABELS: ChartCardLabels = {\n  currentMetricLabel: \"Current\",\n  emptyText: \"No sample data\",\n  loadingAria: \"Chart loading\",\n  retryLoad: \"Retry\",\n  fullscreenAria: \"View {title} fullscreen\",\n  fullscreenTitle: \"Expand view\",\n  fullscreenDescription: \"Fullscreen expanded view\",\n}\nfunction formatVelaMessage(template: string, params?: Record<string, string | number>): string {\n  if (!params) return template\n  return template.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n}\nfunction _useStandaloneLocale(labels?: Partial<ChartCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    charts: {\n      currentMetricLabel: labels?.currentMetricLabel ?? \"Current\",\n      emptyText: labels?.emptyText ?? \"No sample data\",\n      loadingAria: labels?.loadingAria ?? \"Chart loading\",\n      retryLoad: labels?.retryLoad ?? \"Retry\",\n      fullscreenAria: labels?.fullscreenAria ?? \"View {title} fullscreen\",\n      fullscreenTitle: labels?.fullscreenTitle ?? \"Expand view\",\n      fullscreenDescription: labels?.fullscreenDescription ?? \"Fullscreen expanded view\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\n\nexport interface ChartTrendBadge {\n  value: string\n  direction?: 'up' | 'down' | 'flat'\n  favorable?: boolean\n}\n\nexport interface ChartCardProps {\n  title?: string\n  description?: string\n  subtitle?: string\n  metricValue?: ReactNode\n  metricLabel?: string\n  unit?: string\n  trend?: ChartTrendBadge\n  timeRange?: string\n  status?: ReactNode\n  actions?: ReactNode\n  loading?: boolean\n  empty?: boolean\n  emptyText?: string\n  error?: ReactNode\n  onRetry?: () => void\n  expandable?: boolean\n  expandedContent?: ReactNode\n  footer?: ReactNode\n  /** 嵌入式模式：去除外层边框、阴影与重复标题栏，便于嵌入已有卡片或大屏 WidgetCard */\n  embedded?: boolean\n  /** 强制采用暗色表面与文字语义（配合深色指挥大屏使用） */\n  forceDark?: boolean\n  bodyClassName?: string\n  className?: string\n  children: ReactNode\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ChartCardLabels>\n}\n\nexport function ChartCard({\n  title = '',\n  description,\n  subtitle,\n  metricValue,\n  metricLabel,\n  unit,\n  trend,\n  timeRange,\n  status,\n  actions,\n  loading = false,\n  empty = false,\n  emptyText,\n  error,\n  onRetry,\n  expandable = false,\n  expandedContent,\n  footer,\n  embedded = false,\n  forceDark = false,\n  bodyClassName,\n  className,\n  children,\n labels, }: ChartCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { messages } = _useStandaloneLocale(labels)\n  const resolvedMetricLabel =\n    metricLabel !== undefined ? metricLabel : messages.charts.currentMetricLabel\n  const resolvedEmptyText = emptyText ?? messages.charts.emptyText\n  const [expanded, setExpanded] = useState(false)\n  const resolvedDesc = description ?? subtitle\n\n  const trendColor =\n    trend?.direction === 'flat'\n      ? 'light'\n      : trend?.favorable === undefined\n        ? trend?.direction === 'down'\n          ? 'error'\n          : 'success'\n        : trend.favorable\n          ? 'success'\n          : 'error'\n\n  const TrendIcon =\n    trend?.direction === 'down'\n      ? ArrowDownRight\n      : trend?.direction === 'flat'\n        ? Minus\n        : ArrowUpRight\n\n  const bodyNode = (\n    <>\n      {loading ? (\n        <div\n          data-slot=\"chart-skeleton\"\n          aria-label={messages.charts.loadingAria}\n          className=\"space-y-3 py-2\"\n        >\n          <div className=\"flex gap-2\">\n            <Skeleton className=\"h-5 w-20 rounded-full\" />\n            <Skeleton className=\"h-5 w-20 rounded-full\" />\n          </div>\n          <Skeleton className=\"h-48 w-full rounded-xl\" />\n        </div>\n      ) : error ? (\n        <div\n          role=\"alert\"\n          className=\"flex min-h-48 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-v-danger/35 bg-v-danger-soft p-5 text-center\"\n        >\n          <AlertTriangle className=\"size-5 text-v-danger\" />\n          <p className=\"text-sm font-medium text-v-fg\">{error}</p>\n          {onRetry ? (\n            <Button type=\"button\" variant=\"outline\" size=\"xs\" onClick={onRetry}>\n              <RotateCcw className=\"size-3.5\" />\n              {messages.charts.retryLoad}\n            </Button>\n          ) : null}\n        </div>\n      ) : empty ? (\n        <div className=\"ark-empty min-h-48\">\n          <Activity size={20} className=\"text-v-fg-subtle\" />\n          <span>{resolvedEmptyText}</span>\n        </div>\n      ) : (\n        children\n      )}\n\n      {!loading && !error && footer ? <div className=\"mt-3\">{footer}</div> : null}\n    </>\n  )\n\n  if (embedded) {\n    return (\n      <div\n        data-slot=\"chart-card\"\n        data-embedded=\"true\"\n        data-force-dark={forceDark ? 'true' : undefined}\n        className={cn('flex min-w-0 flex-col', forceDark && 'dark', className, bodyClassName)}\n      >\n        {bodyNode}\n      </div>\n    )\n  }\n\n  return (\n    <>\n      <motion.section\n        data-slot=\"chart-card\"\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n        data-embedded=\"false\"\n        data-force-dark={forceDark ? 'true' : undefined}\n        className={cn(\n          'flex flex-col overflow-hidden rounded-2xl border border-v-border-hairline bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          forceDark && 'dark border-v-code-border/90 bg-v-code-bg/90 text-v-code-fg',\n          className,\n        )}\n      >\n        <div className=\"ark-panel-heading border-b border-v-border-hairline\">\n          <div className=\"min-w-0\">\n            <h2>{title}</h2>\n            {resolvedDesc ? <p className=\"ark-caption mt-0.5\">{resolvedDesc}</p> : null}\n          </div>\n\n          <div className=\"flex flex-wrap items-center gap-2\">\n            {metricValue !== undefined && metricValue !== null ? (\n              <div className=\"flex items-baseline gap-1 rounded-lg bg-v-subtle px-2.5 py-1\">\n                {resolvedMetricLabel ? (\n                  <span className=\"text-[11px] text-v-fg-muted\">\n                    {resolvedMetricLabel}\n                  </span>\n                ) : null}\n                <strong className=\"font-mono text-sm font-semibold tabular-nums text-v-fg\">\n                  {metricValue}\n                </strong>\n                {unit ? <small className=\"ark-caption\">{unit}</small> : null}\n              </div>\n            ) : null}\n\n            {trend ? (\n              <Badge\n                variant=\"light\"\n                color={trendColor}\n                size=\"sm\"\n                startIcon={<TrendIcon className=\"size-3\" />}\n              >\n                {trend.value}\n              </Badge>\n            ) : null}\n\n            {timeRange ? (\n              <span className=\"hidden rounded-md border border-v-border-hairline px-2 py-0.5 font-mono text-[11px] text-v-fg-muted sm:inline-block\">\n                {timeRange}\n              </span>\n            ) : null}\n\n            {status}\n            {actions}\n\n            {expandable ? (\n              <button\n                type=\"button\"\n                aria-label={formatVelaMessage(messages.charts.fullscreenAria, { title })}\n                title={messages.charts.fullscreenTitle}\n                onClick={() => setExpanded(true)}\n                className=\"inline-flex size-8 items-center justify-center rounded-lg border border-v-border-hairline bg-v-surface text-v-fg-muted transition-colors hover:bg-v-hover-tint hover:text-v-fg\"\n              >\n                <Maximize2 className=\"size-3.5\" />\n              </button>\n            ) : null}\n          </div>\n        </div>\n\n        <div className={cn('flex-1 px-4 pb-5 pt-3.5 sm:px-5', bodyClassName)}>{bodyNode}</div>\n      </motion.section>\n\n      {expandable ? (\n        <Dialog open={expanded} onOpenChange={setExpanded}>\n          <DialogContent className=\"max-w-4xl\">\n            <DialogHeader>\n              <DialogTitle>{title}</DialogTitle>\n              <DialogDescription>\n                {resolvedDesc ?? messages.charts.fullscreenDescription}\n              </DialogDescription>\n            </DialogHeader>\n            <div className=\"pt-2\">{expandedContent ?? children}</div>\n          </DialogContent>\n        </Dialog>\n      ) : null}\n    </>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "chart-card",
+    "legacySlug": "vela-chart-card",
+    "aliases": [
+      "vela-chart-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "5996098859febd5d",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/chart-card.tsx",
+    "importPath": "@/components/vela/charts/chart-card",
+    "exports": [
+      "ChartCard",
+      "ChartCardLabels",
+      "ChartCardProps",
+      "ChartTrendBadge"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ChartCardLabels"
+  }
+}

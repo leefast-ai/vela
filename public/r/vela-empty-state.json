@@ -1,0 +1,115 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty State",
+  "description": "Standalone @vela/ui module (ui/src/ui/feedback/empty-state.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/empty-state",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/empty-state.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/empty-state.tsx",
+      "content": "// @vela-source: empty-state @2.0.2 sha256:c8fbd2b6040df9c6\n'use client';\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { Inbox } from \"lucide-react\";\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\nimport { Button } from '@/components/vela/ui/button'\n\nexport interface EmptyStateLabels {\n  noData: string\n  noItemsMatchThe: string\n}\n\nexport const DEFAULT_EMPTY_STATE_LABELS: EmptyStateLabels = {\n  noData: \"No data\",\n  noItemsMatchThe: \"No items match the current filters.\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof EmptyStateLabels>> = {\n  \"No data\": \"noData\",\n  \"No items match the current filters.\": \"noItemsMatchThe\",\n}\nfunction _useStandaloneLocale(labels?: Partial<EmptyStateLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type EmptyStatePreset = \"default\" | \"simple\";\n\nexport type EmptyStateGuidedStep = {\n  /** 步骤编号（默认按 1、2、3 顺序自动生成） */\n  step?: number | string;\n  /** 步骤标题 */\n  title: React.ReactNode;\n  /** 简短操作说明 */\n  description: React.ReactNode;\n  /** 可选步骤图标 */\n  icon?: React.ReactNode;\n  /** 点击引导卡片回调 */\n  onClick?: () => void;\n};\n\nexport type EmptyStateActionConfig = {\n  /** 按钮文案 */\n  label: React.ReactNode;\n  /** 按钮左侧前置图标 */\n  icon?: React.ReactNode;\n  /** 点击回调 */\n  onClick?: () => void;\n  /** 可选链接地址 */\n  href?: string;\n  /** 按钮外观变体（主行动按钮默认 `'primary'`，次行动按钮默认 `'outline'`） */\n  variant?: \"primary\" | \"outline\" | \"subtle\" | \"ghost\";\n  /** 按钮尺寸（默认 `'sm'`） */\n  size?: \"xs\" | \"sm\" | \"md\";\n  disabled?: boolean;\n};\n\nfunction isEmptyStateActionConfig(\n  value: React.ReactNode | EmptyStateActionConfig | undefined,\n): value is EmptyStateActionConfig {\n  return (\n    typeof value === \"object\" &&\n    value !== null &&\n    !React.isValidElement(value) &&\n    !Array.isArray(value) &&\n    \"label\" in value\n  );\n}\n\nfunction renderEmptyStateAction(\n  action: React.ReactNode | EmptyStateActionConfig | undefined,\n  defaultVariant: \"primary\" | \"outline\",\n): React.ReactNode {\n  if (!action) return null;\n  if (!isEmptyStateActionConfig(action)) return action;\n  const variant = action.variant ?? defaultVariant;\n  const size = action.size ?? \"sm\";\n  const inner = (\n    <>\n      {action.icon ? (\n        <span\n          data-slot=\"empty-state-action-icon\"\n          className=\"inline-flex shrink-0 items-center [&_svg]:size-4\"\n        >\n          {action.icon}\n        </span>\n      ) : null}\n      <span>{action.label}</span>\n    </>\n  );\n  if (action.href) {\n    return (\n      <Button variant={variant} size={size} disabled={action.disabled} asChild>\n        <a href={action.href}>{inner}</a>\n      </Button>\n    );\n  }\n  return (\n    <Button variant={variant} size={size} disabled={action.disabled} onClick={action.onClick}>\n      {inner}\n    </Button>\n  );\n}\n\nexport type EmptyStateProps = {\n  preset?: EmptyStatePreset;\n  title?: React.ReactNode;\n  description?: React.ReactNode;\n  action?: React.ReactNode | EmptyStateActionConfig;\n  secondaryAction?: React.ReactNode | EmptyStateActionConfig;\n  icon?: React.ReactNode;\n  compact?: boolean;\n  /** 是否默认使用圆角表面卡片包裹（默认 true） */\n  contained?: boolean;\n  /** 原生 3 步横向引导卡片 */\n  guidedSteps?: readonly EmptyStateGuidedStep[];\n  className?: string;\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<EmptyStateLabels>\n};\n\nconst defaultEmptyIcon = (\n  <span className=\"inline-flex size-12 items-center justify-center rounded-2xl bg-v-muted text-v-fg-subtle\">\n    <Inbox className=\"size-6\" aria-hidden=\"true\" />\n  </span>\n);\n\n/**\n * 空数据引导卡：消费 OKLCH `--v-*` 三质感 Token 与 `VELA_SPRING.smooth` 轻入场动效。\n */\nexport function EmptyState({\n  preset = \"default\",\n  title,\n  description,\n  action,\n  secondaryAction,\n  icon,\n  compact,\n  contained = true,\n  guidedSteps,\n  className,\n labels, }: EmptyStateProps) {\n  const { select } = _useStandaloneLocale(labels);\n  const reducedMotion = useReducedMotionSafe();\n  const resolvedTitle = title !== undefined ? title : select(\"暂无数据\", \"No data\");\n  const resolvedDescription =\n    description !== undefined\n      ? description\n      : preset === \"default\"\n        ? select(\"当前筛选条件下没有可展示的内容。\", \"No items match the current filters.\")\n        : undefined;\n  const hasGuidedSteps = Boolean(guidedSteps && guidedSteps.length > 0);\n  const isCompact = compact ?? preset === \"simple\";\n  const renderedAction = renderEmptyStateAction(action, \"primary\");\n  const renderedSecondaryAction = renderEmptyStateAction(secondaryAction, \"outline\");\n\n  return (\n    <div\n      data-slot=\"empty-state\"\n      data-contained={contained ? \"true\" : \"false\"}\n      data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n    >\n      <motion.div\n        role=\"status\"\n        data-slot=\"empty-state-body\"\n        initial={reducedMotion ? false : { opacity: 0, y: 6 }}\n        animate={{ opacity: 1, y: 0 }}\n        transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n        className={cn(\n          \"flex flex-col items-center justify-center text-center text-v-fg\",\n          isCompact ? \"gap-3 py-8\" : \"gap-4 py-10\",\n          contained &&\n            \"rounded-2xl border border-v-border-card bg-v-surface px-6 shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]\",\n          className,\n        )}\n      >\n        <div data-slot=\"empty-state-icon\" className=\"flex items-center justify-center\">\n          {icon ?? defaultEmptyIcon}\n        </div>\n        <div className=\"max-w-lg space-y-1\">\n          <p className=\"text-sm font-semibold text-v-fg\">{resolvedTitle}</p>\n          {resolvedDescription ? (\n            <p className=\"text-sm text-v-fg-muted\">{resolvedDescription}</p>\n          ) : null}\n        </div>\n\n        {(renderedAction || renderedSecondaryAction) && (\n          <div\n            data-slot=\"empty-state-actions\"\n            className=\"mt-0.5 flex flex-wrap items-center justify-center gap-2\"\n          >\n            {renderedAction}\n            {renderedSecondaryAction}\n          </div>\n        )}\n\n        {hasGuidedSteps ? (\n          <ol\n            data-slot=\"empty-state-guided-steps\"\n            className={cn(\n              \"mt-1.5 grid w-full max-w-4xl grid-cols-1 gap-3 text-left\",\n              guidedSteps!.length === 2 ? \"md:grid-cols-2\" : \"md:grid-cols-3\",\n            )}\n          >\n            {guidedSteps!.map((item, idx) => {\n              const stepNum = item.step ?? idx + 1;\n              const inner = (\n                <>\n                  <span className=\"inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-v-accent-soft text-xs font-semibold tabular-nums text-v-accent-text\">\n                    {item.icon ?? stepNum}\n                  </span>\n                  <div className=\"min-w-0 flex-1\">\n                    <div className=\"flex items-center gap-1.5\">\n                      {item.icon ? (\n                        <span className=\"text-[11px] font-medium tabular-nums text-v-accent-text\">\n                          {stepNum}.\n                        </span>\n                      ) : null}\n                      <p className=\"truncate text-xs font-semibold text-v-fg\">\n                        {item.title}\n                      </p>\n                    </div>\n                    <p className=\"mt-1 text-xs leading-relaxed text-v-fg-muted\">\n                      {item.description}\n                    </p>\n                  </div>\n                </>\n              );\n\n              return (\n                <li key={idx} data-slot=\"empty-state-guided-step\" className=\"min-w-0\">\n                  {item.onClick ? (\n                    <button\n                      type=\"button\"\n                      onClick={item.onClick}\n                      className=\"flex h-full w-full cursor-pointer items-start gap-3 rounded-xl border border-v-border-card bg-v-subtle p-3.5 text-left transition-colors hover:border-v-accent/40 hover:bg-v-accent-soft/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\"\n                    >\n                      {inner}\n                    </button>\n                  ) : (\n                    <div className=\"flex h-full w-full items-start gap-3 rounded-xl border border-v-border-card bg-v-subtle p-3.5\">\n                      {inner}\n                    </div>\n                  )}\n                </li>\n              );\n            })}\n          </ol>\n        ) : null}\n      </motion.div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "empty-state",
+    "legacySlug": "vela-empty-state",
+    "aliases": [
+      "vela-empty-state"
+    ],
+    "version": "2.0.2",
+    "sha256": "c8fbd2b6040df9c6",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/feedback/empty-state.tsx",
+    "importPath": "@/components/vela/ui/empty-state",
+    "exports": [
+      "EmptyState",
+      "EmptyStateActionConfig",
+      "EmptyStateGuidedStep",
+      "EmptyStateLabels",
+      "EmptyStatePreset",
+      "EmptyStateProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "EmptyStateLabels",
+    "aliasedFrom": "vela-empty-state"
+  }
+}

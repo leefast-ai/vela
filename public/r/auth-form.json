@@ -1,0 +1,66 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "auth-form",
+  "type": "registry:ui",
+  "title": "Auth Form",
+  "description": "Standalone @vela/ui module (ui/src/pages/auth/auth-form.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/auth-form",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/auth-layout.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/form-field.json",
+    "https://vela.leefast.com/r/form-submit-alert.json",
+    "https://vela.leefast.com/r/input.json",
+    "https://vela.leefast.com/r/password-input.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/auth-form.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/auth-form.tsx",
+      "content": "// @vela-source: auth-form @2.0.2 sha256:ecd27dad89c57c1b\n'use client';\n\nimport {\n  createContext,\n  useContext,\n  useId,\n  useRef,\n  useState,\n  type FormEvent,\n  type ReactNode,\n} from 'react'\nimport {\n  AtSign,\n  Building2,\n  Fingerprint,\n  KeyRound,\n  LockKeyhole,\n  Mail,\n  UserRound,\n} from 'lucide-react'\nimport { Button } from '@/components/vela/ui/button'\n\nimport { FormField } from '@/components/vela/ui/form-field'\nimport { FormSubmitAlert } from '@/components/vela/ui/form-submit-alert'\nimport { Input, type InputProps } from '@/components/vela/ui/input'\nimport { PasswordInput } from '@/components/vela/ui/password-input'\nimport type { AuthLayoutProps } from '@/components/vela/ui/auth-layout'\n\nexport interface AuthFormLabels {\n  strength: string\n  submissionFailedPleaseRetry: string\n}\n\nexport const DEFAULT_AUTH_FORM_LABELS: AuthFormLabels = {\n  strength: \"Strength\",\n  submissionFailedPleaseRetry: \"Submission failed, please retry\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof AuthFormLabels>> = {\n  \"Strength\": \"strength\",\n  \"Submission failed, please retry\": \"submissionFailedPleaseRetry\",\n}\nfunction _useStandaloneLocale(labels?: Partial<AuthFormLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type AuthPageOptions = Partial<Omit<AuthLayoutProps, 'children'>>\nexport type SubmitProps<T> = {\n  onSubmit: (values: T) => void | Promise<void>\n  loading?: boolean\n  error?: string\n}\n\nconst ValidationContext = createContext<{ name: string; message: string } | null>(null)\nexport function AuthField({\n  label,\n  type,\n  required = true,\n  tooltip,\n  placeholder,\n  ...props\n}: InputProps & { label: string; tooltip?: ReactNode }) {\n  const { select } = _useStandaloneLocale()\n  const inputId = useId()\n  const invalid = useContext(ValidationContext)\n  const error = invalid?.name === props.name ? invalid?.message : undefined\n  const [password, setPassword] = useState('')\n  const assess = props.name === 'password' && props.autoComplete === 'new-password'\n  const strength =\n    Number(password.length >= Math.max(8, props.minLength ?? 0)) +\n    Number(/[a-z]/i.test(password) && /[0-9]/.test(password)) +\n    Number(/[^a-z0-9]/i.test(password))\n  const Icon =\n    type === 'password'\n      ? LockKeyhole\n      : type === 'email'\n        ? Mail\n        : props.name === 'code'\n          ? Fingerprint\n          : props.name === 'tenant'\n            ? Building2\n            : props.name === 'inviteCode'\n              ? KeyRound\n              : props.name === 'username'\n                ? AtSign\n                : UserRound\n  const hint =\n    assess && props.minLength\n      ? select(`至少 ${props.minLength} 个字符`, `At least ${props.minLength} characters`)\n      : undefined\n  const resolvedPlaceholder =\n    placeholder ?? select(`请输入${label}`, `Enter ${label.toLowerCase()}`)\n  const common = {\n    ...props,\n    placeholder: resolvedPlaceholder,\n    id: inputId,\n    required,\n    'aria-invalid': error ? true : undefined,\n    'aria-describedby':\n      [hint && inputId + '-hint', error && inputId + '-message'].filter(Boolean).join(' ') ||\n      undefined,\n  }\n  return (\n    <FormField\n      label={label}\n      tooltip={tooltip}\n      error={error}\n      required={required}\n      helper={hint}\n      htmlFor={inputId}\n      className=\"[&_[data-field-message][aria-hidden=true]]:hidden\"\n    >\n      <div className=\"relative\">\n        <Icon\n          aria-hidden\n          size={16}\n          className=\"pointer-events-none absolute left-3.5 top-3.5 z-1 text-gray-500 dark:text-gray-400\"\n        />\n        {type === 'password' ? (\n          <PasswordInput\n            {...common}\n            className=\"[&_input]:pl-10\"\n            onChange={(e) => {\n              if (assess) setPassword(e.target.value)\n              props.onChange?.(e)\n            }}\n          />\n        ) : (\n          <Input\n            {...common}\n            type={type}\n            className=\"pl-10\"\n            pattern={!type || type === 'text' ? '.*\\\\S.*' : undefined}\n          />\n        )}\n      </div>\n      {assess && password && (\n        <div className=\"mt-2 flex items-center gap-2\" aria-live=\"polite\">\n          <span className=\"inline-flex gap-1\">\n            {[1, 2, 3].map((i) => (\n              <i\n                key={i}\n                className={\n                  'h-1 w-6 rounded-full ' +\n                  (strength >= i ? 'bg-brand-500' : 'bg-gray-200 dark:bg-gray-700')\n                }\n              />\n            ))}\n          </span>\n          <small className=\"ark-caption\">\n            {select('密码强度', 'Strength')} ·{' '}\n            {select(['弱', '一般', '良好', '强'], ['Weak', 'Fair', 'Good', 'Strong'])[strength]}\n          </small>\n        </div>\n      )}\n    </FormField>\n  )\n}\n\nexport function field(data: FormData, name: string) {\n  const value = data.get(name)\n  return typeof value === 'string' ? value : ''\n}\n\nexport function optionalField(data: FormData, name: 'tenant' | 'inviteCode') {\n  const value = field(data, name).trim()\n  return value ? { [name]: value } : {}\n}\n\nexport function AuthForm<T>({\n  children,\n  submitLabel,\n  submitDisabled = false,\n  readValues,\n  validate,\n  onSubmit,\n  loading,\n  error,\n}: SubmitProps<T> & {\n  children: ReactNode\n  submitLabel: string\n  submitDisabled?: boolean\n  readValues: (data: FormData) => T\n  validate?: (data: FormData) => { name: string; message: string } | undefined\n}) {\n  const { select } = _useStandaloneLocale()\n  const [pending, setPending] = useState(false)\n  const [message, setMessage] = useState('')\n  const [invalid, setInvalid] = useState<{ name: string; message: string } | null>(null)\n  const submitting = useRef(false)\n\n  async function handleSubmit(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (loading || submitDisabled || submitting.current) return\n    const data = new FormData(event.currentTarget)\n    const validation = validate?.(data)\n    if (validation) {\n      setInvalid(validation)\n      const control = event.currentTarget.elements.namedItem(validation.name)\n      if (control instanceof HTMLInputElement) control.focus()\n      return\n    }\n    submitting.current = true\n    setPending(true)\n    setMessage('')\n    try {\n      await onSubmit(readValues(data))\n    } catch (cause) {\n      setMessage(\n        cause instanceof Error && cause.message\n          ? cause.message\n          : select('提交失败，请重试', 'Submission failed, please retry'),\n      )\n    } finally {\n      submitting.current = false\n      setPending(false)\n    }\n  }\n  return (\n    <form\n      onSubmit={handleSubmit}\n      onChange={() => {\n        setMessage('')\n        setInvalid(null)\n      }}\n      aria-busy={pending || loading}\n    >\n      <fieldset disabled={pending || loading} className=\"grid min-w-0 gap-4\">\n        <ValidationContext.Provider value={invalid}>{children}</ValidationContext.Provider>\n        <FormSubmitAlert message={message || error} />\n        <Button\n          className=\"mt-1 w-full\"\n          type=\"submit\"\n          disabled={submitDisabled}\n          loading={pending || loading}\n        >\n          {submitLabel}\n        </Button>\n      </fieldset>\n    </form>\n  )\n}\n\nexport function passwordsMatch(data: FormData, isEn = false) {\n  if (field(data, 'password') !== field(data, 'confirmation'))\n    return {\n      name: 'confirmation',\n      message: isEn ? 'Passwords do not match' : '两次输入的密码不一致',\n    }\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "auth-form",
+    "legacySlug": "vela-auth-form",
+    "aliases": [
+      "vela-auth-form"
+    ],
+    "version": "2.0.2",
+    "sha256": "ecd27dad89c57c1b",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/pages/auth/auth-form.tsx",
+    "importPath": "@/components/vela/ui/auth-form",
+    "exports": [
+      "AuthField",
+      "AuthForm",
+      "AuthFormLabels",
+      "AuthPageOptions",
+      "SubmitProps",
+      "field",
+      "optionalField",
+      "passwordsMatch"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "AuthFormLabels"
+  }
+}

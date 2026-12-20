@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-field",
+  "type": "registry:ui",
+  "title": "Copy Field",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/copy-field.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/copy-field",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/toast.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-success-400": "#32d583",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-600": "#039855"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/copy-field.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/copy-field.tsx",
+      "content": "// @vela-source: copy-field @2.0.2 sha256:768e58d2e24fb94c\n'use client';\n\nimport * as React from 'react'\nimport { Check, Copy, Eye, EyeOff } from 'lucide-react'\nimport { toast } from '@/lib/vela/toast'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface CopyFieldLabels {\n  copiedToClipboard: string\n  sensitiveValueHidden: string\n  hideSensitiveValue: string\n  showSensitiveValue: string\n  copied: string\n  copy: string\n}\n\nexport const DEFAULT_COPY_FIELD_LABELS: CopyFieldLabels = {\n  copiedToClipboard: \"Copied to clipboard\",\n  sensitiveValueHidden: \"Sensitive value hidden\",\n  hideSensitiveValue: \"Hide sensitive value\",\n  showSensitiveValue: \"Show sensitive value\",\n  copied: \"Copied\",\n  copy: \"Copy\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof CopyFieldLabels>> = {\n  \"Copied to clipboard\": \"copiedToClipboard\",\n  \"Sensitive value hidden\": \"sensitiveValueHidden\",\n  \"Hide sensitive value\": \"hideSensitiveValue\",\n  \"Show sensitive value\": \"showSensitiveValue\",\n  \"Copied\": \"copied\",\n  \"Copy\": \"copy\",\n}\nfunction _useStandaloneLocale(labels?: Partial<CopyFieldLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface CopyFieldProps {\n  /** 待展示与复制的原始只读文本值 */\n  value: string\n  /** 可选字段标题（显示在值框上方） */\n  label?: React.ReactNode\n  /** 可选辅助提示文案（显示在值框下方） */\n  hint?: React.ReactNode\n  /** 是否为敏感值（开启后默认掩码，并提供眼睛显隐切换按钮） */\n  secret?: boolean\n  /** `secret` 为 true 时是否初始展开明文（默认 `false`） */\n  defaultRevealed?: boolean\n  /** 自定义掩码展示文本（如 `vk_live_••••9a4c`） */\n  maskPreview?: string\n  /** 紧凑模式（更矮高度与更小字号） */\n  compact?: boolean\n  /** 复制成功反馈保持时长（毫秒，默认 `1600`） */\n  copiedDurationMs?: number\n  /** 复制成功后是否弹出 Toast（传 string 可自定义文案） */\n  toastMessage?: string | boolean\n  /** 复制成功回调 */\n  onCopy?: (value: string) => void\n  /** 禁用复制与显隐操作 */\n  disabled?: boolean\n  className?: string\n  valueClassName?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<CopyFieldLabels>\n}\n\nasync function copyText(text: string): Promise<boolean> {\n  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {\n    try {\n      await navigator.clipboard.writeText(text)\n      return true\n    } catch {\n      // fall through to textarea fallback\n    }\n  }\n  if (typeof document !== 'undefined') {\n    const textarea = document.createElement('textarea')\n    textarea.value = text\n    textarea.setAttribute('readonly', '')\n    textarea.style.position = 'fixed'\n    textarea.style.opacity = '0'\n    document.body.appendChild(textarea)\n    textarea.select()\n    let ok = false\n    try {\n      ok = document.execCommand('copy')\n    } catch {\n      ok = false\n    }\n    textarea.remove()\n    return ok\n  }\n  return false\n}\n\n/**\n * 等宽只读值复制框：支持 `secret` 掩码 + 眼睛显隐切换、一键复制与绿色 Check 反馈、\n * 可选 `label`/`hint` 与 `compact` 紧凑密度，适配浅/暗双主题。\n */\nexport function CopyField({\n  value,\n  label,\n  hint,\n  secret = false,\n  defaultRevealed = false,\n  maskPreview,\n  compact = false,\n  copiedDurationMs = 1600,\n  toastMessage = false,\n  onCopy,\n  disabled = false,\n  className,\n  valueClassName,\n labels, }: CopyFieldProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const [revealed, setRevealed] = React.useState(defaultRevealed)\n  const [copied, setCopied] = React.useState(false)\n  const timerRef = React.useRef<number | null>(null)\n  const labelId = React.useId()\n\n  React.useEffect(() => {\n    return () => {\n      if (timerRef.current !== null) {\n        window.clearTimeout(timerRef.current)\n      }\n    }\n  }, [])\n\n  const isMasked = secret && !revealed\n  const displayValue = isMasked\n    ? (maskPreview ?? '•'.repeat(Math.min(Math.max(value.length, 12), 24)))\n    : value\n\n  const handleCopy = async () => {\n    if (disabled) return\n    const ok = await copyText(value)\n    if (!ok) return\n\n    setCopied(true)\n    if (timerRef.current !== null) {\n      window.clearTimeout(timerRef.current)\n    }\n    timerRef.current = window.setTimeout(() => {\n      setCopied(false)\n      timerRef.current = null\n    }, copiedDurationMs)\n\n    if (toastMessage) {\n      toast.success(\n        typeof toastMessage === 'string'\n          ? toastMessage\n          : select('已复制到剪贴板', 'Copied to clipboard'),\n      )\n    }\n    onCopy?.(value)\n  }\n\n  return (\n    <div\n      data-slot=\"copy-field\"\n      data-compact={compact ? 'true' : undefined}\n      data-secret={secret ? 'true' : undefined}\n      data-revealed={secret ? (revealed ? 'true' : 'false') : undefined}\n      className={cn('flex flex-col gap-1.5', className)}\n    >\n      {label ? (\n        <span\n          id={labelId}\n          data-slot=\"copy-field-label\"\n          className=\"text-xs font-medium text-gray-700 dark:text-gray-300\"\n        >\n          {label}\n        </span>\n      ) : null}\n\n      <div\n        aria-labelledby={label ? labelId : undefined}\n        className={cn(\n          'flex min-w-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50/90 text-gray-800 transition-colors focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-500/15 dark:border-gray-700/80 dark:bg-gray-900/70 dark:text-gray-100',\n          compact ? 'h-8 px-2.5' : 'h-10 px-3',\n          disabled && 'opacity-60',\n        )}\n      >\n        <code\n          data-slot=\"copy-field-value\"\n          title={isMasked ? undefined : value}\n          aria-label={isMasked ? select('已隐藏敏感值', 'Sensitive value hidden') : value}\n          className={cn(\n            'min-w-0 flex-1 truncate font-mono',\n            compact ? 'text-xs' : 'text-[13px]',\n            isMasked\n              ? 'select-none tracking-wider text-gray-500 dark:text-gray-400'\n              : 'select-all text-gray-800 dark:text-gray-100',\n            valueClassName,\n          )}\n        >\n          {displayValue}\n        </code>\n\n        <div className=\"flex shrink-0 items-center gap-0.5\">\n          {secret ? (\n            <button\n              type=\"button\"\n              disabled={disabled}\n              data-slot=\"copy-field-toggle\"\n              aria-label={\n                revealed\n                  ? select('隐藏敏感值', 'Hide sensitive value')\n                  : select('显示敏感值', 'Show sensitive value')\n              }\n              aria-pressed={revealed}\n              onClick={() => setRevealed((prev) => !prev)}\n              className={cn(\n                'inline-flex items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-200/70 hover:text-gray-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/25 disabled:pointer-events-none disabled:opacity-45 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100',\n                compact ? 'size-6' : 'size-7',\n              )}\n            >\n              {revealed ? (\n                <EyeOff className=\"size-3.5\" aria-hidden=\"true\" />\n              ) : (\n                <Eye className=\"size-3.5\" aria-hidden=\"true\" />\n              )}\n            </button>\n          ) : null}\n\n          <button\n            type=\"button\"\n            disabled={disabled}\n            data-slot=\"copy-field-copy\"\n            data-copied={copied ? 'true' : undefined}\n            aria-label={copied ? select('已复制', 'Copied') : select('复制', 'Copy')}\n            onClick={handleCopy}\n            className={cn(\n              'inline-flex items-center justify-center rounded-md transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/25 disabled:pointer-events-none disabled:opacity-45',\n              compact ? 'size-6' : 'size-7',\n              copied\n                ? 'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-400'\n                : 'text-gray-500 hover:bg-gray-200/70 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100',\n            )}\n          >\n            {copied ? (\n              <Check className=\"size-3.5\" aria-hidden=\"true\" />\n            ) : (\n              <Copy className=\"size-3.5\" aria-hidden=\"true\" />\n            )}\n          </button>\n        </div>\n      </div>\n\n      {hint ? (\n        <p data-slot=\"copy-field-hint\" className=\"text-xs leading-4 text-gray-500 dark:text-gray-400\">\n          {hint}\n        </p>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "copy-field",
+    "legacySlug": "vela-copy-field",
+    "aliases": [
+      "vela-copy-field"
+    ],
+    "version": "2.0.2",
+    "sha256": "768e58d2e24fb94c",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/copy-field.tsx",
+    "importPath": "@/components/vela/ui/copy-field",
+    "exports": [
+      "CopyField",
+      "CopyFieldLabels",
+      "CopyFieldProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "CopyFieldLabels"
+  }
+}

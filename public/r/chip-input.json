@@ -1,0 +1,73 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip-input",
+  "type": "registry:ui",
+  "title": "Chip Input",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/chip-input.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/chip-input",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-200": "#c2d6ff",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "color-brand-800": "#252dae",
+      "color-warning-400": "#fdb022",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/chip-input.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/chip-input.tsx",
+      "content": "// @vela-source: chip-input @2.0.2 sha256:54d6b97e243605ba\n'use client';\n\nimport * as React from 'react'\nimport { X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface ChipInputLabels {\n  placeholder: string\n  ariaLabel: string\n  suggestedTags: string\n  quickAdd: string\n}\n\nexport const DEFAULT_CHIP_INPUT_LABELS: ChipInputLabels = {\n  placeholder: \"Type and press Enter or comma…\",\n  ariaLabel: \"Tag chip input\",\n  suggestedTags: \"Suggested tags\",\n  quickAdd: \"Quick add:\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ChipInputLabels>> = {\n  \"Type and press Enter or comma…\": \"placeholder\",\n  \"Tag chip input\": \"ariaLabel\",\n  \"Suggested tags\": \"suggestedTags\",\n  \"Quick add:\": \"quickAdd\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ChipInputLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ChipInputProps {\n  /** 受控芯片值列表 */\n  value?: readonly string[]\n  /** 非受控默认芯片列表 */\n  defaultValue?: readonly string[]\n  /** 列表变更回调 */\n  onChange?: (chips: string[]) => void\n  /** 输入占位提示 */\n  placeholder?: string\n  /** 是否允许重复项（默认 false） */\n  allowDuplicates?: boolean\n  /** 最大芯片数量 */\n  maxChips?: number\n  /** 自定义单项校验，返回错误文案时阻止添加 */\n  validate?: (chip: string) => string | null\n  /** 重复或超限时触发的提示回调 */\n  onReject?: (reason: string, chip: string) => void\n  /** 可选下方快捷推荐芯片 */\n  suggestions?: readonly string[]\n  disabled?: boolean\n  readOnly?: boolean\n  id?: string\n  'aria-label'?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ChipInputLabels>\n}\n\nfunction splitBatch(raw: string): string[] {\n  return raw\n    .split(/[,，;\\n]+/)\n    .map((part) => part.trim())\n    .filter(Boolean)\n}\n\n/**\n * 标签/成员芯片输入框：按 Enter 或逗号自动生成可删芯片，支持粘贴逗号分隔列表批量拆分、\n * 重复项校验、退格删除与推荐快捷追加。\n */\nexport function ChipInput({\n  value: controlledValue,\n  defaultValue = [],\n  onChange,\n  placeholder,\n  allowDuplicates = false,\n  maxChips,\n  validate,\n  onReject,\n  suggestions = [],\n  disabled = false,\n  readOnly = false,\n  id,\n  'aria-label': ariaLabel,\n  className,\n labels, }: ChipInputProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedPlaceholder =\n    placeholder ?? select('输入后按回车或逗号添加…', 'Type and press Enter or comma…')\n  const resolvedAriaLabel = ariaLabel ?? select('标签芯片输入', 'Tag chip input')\n  const [internal, setInternal] = React.useState<string[]>(() => [...defaultValue])\n  const [inputVal, setInputVal] = React.useState('')\n  const [feedback, setFeedback] = React.useState<string | null>(null)\n  const inputRef = React.useRef<HTMLInputElement | null>(null)\n\n  const chips = controlledValue !== undefined ? [...controlledValue] : internal\n\n  const updateChips = (next: string[]) => {\n    if (controlledValue === undefined) {\n      setInternal(next)\n    }\n    onChange?.(next)\n  }\n\n  const addCandidates = (candidates: string[]) => {\n    if (disabled || readOnly || candidates.length === 0) return\n    const next = [...chips]\n    let rejectMsg: string | null = null\n\n    for (const raw of candidates) {\n      const item = raw.trim()\n      if (!item) continue\n\n      if (maxChips !== undefined && next.length >= maxChips) {\n        rejectMsg = select(`最多支持添加 ${maxChips} 项`, `Maximum ${maxChips} items allowed`)\n        onReject?.(rejectMsg, item)\n        break\n      }\n\n      if (!allowDuplicates && next.some((existing) => existing.toLowerCase() === item.toLowerCase())) {\n        rejectMsg = select(`「${item}」已存在`, `\"${item}\" already exists`)\n        onReject?.(rejectMsg, item)\n        continue\n      }\n\n      const customErr = validate?.(item) ?? null\n      if (customErr) {\n        rejectMsg = customErr\n        onReject?.(customErr, item)\n        continue\n      }\n\n      next.push(item)\n    }\n\n    setFeedback(rejectMsg)\n    if (next.length !== chips.length) {\n      updateChips(next)\n    }\n  }\n\n  const removeAt = (index: number) => {\n    if (disabled || readOnly) return\n    const next = chips.filter((_, i) => i !== index)\n    setFeedback(null)\n    updateChips(next)\n  }\n\n  const commitCurrentInput = () => {\n    const trimmed = inputVal.trim()\n    if (!trimmed) return\n    addCandidates(splitBatch(trimmed))\n    setInputVal('')\n  }\n\n  const handleKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => {\n    if (event.key === 'Enter' || event.key === ',' || event.key === '，') {\n      event.preventDefault()\n      commitCurrentInput()\n      return\n    }\n    if (event.key === 'Backspace' && inputVal === '' && chips.length > 0) {\n      event.preventDefault()\n      removeAt(chips.length - 1)\n    }\n  }\n\n  const handlePaste: React.ClipboardEventHandler<HTMLInputElement> = (event) => {\n    const pasted = event.clipboardData?.getData('text') ?? ''\n    if (/[,，;\\n]/.test(pasted)) {\n      event.preventDefault()\n      addCandidates(splitBatch(pasted))\n    }\n  }\n\n  const availableSuggestions = suggestions.filter(\n    (s) => allowDuplicates || !chips.some((c) => c.toLowerCase() === s.toLowerCase()),\n  )\n\n  return (\n    <div data-slot=\"chip-input\" className={cn('flex flex-col gap-1.5', className)}>\n      <div\n        onClick={() => inputRef.current?.focus()}\n        className={cn(\n          'flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border bg-white px-2.5 py-1.5 shadow-theme-xs transition-colors focus-within:ring-3 dark:bg-gray-900',\n          feedback\n            ? 'border-warning-400 focus-within:border-warning-500 focus-within:ring-warning-500/15'\n            : 'border-gray-300 focus-within:border-brand-400 focus-within:ring-brand-500/15 dark:border-gray-700 dark:focus-within:border-brand-600',\n          disabled && 'cursor-not-allowed bg-gray-100 opacity-55 dark:bg-gray-800',\n        )}\n      >\n        {chips.map((chip, idx) => (\n          <span\n            key={`${chip}-${idx}`}\n            data-slot=\"chip-item\"\n            className=\"inline-flex max-w-full items-center gap-1 rounded-md border border-brand-200/80 bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 transition-colors dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300\"\n          >\n            <span className=\"truncate\">{chip}</span>\n            {!disabled && !readOnly ? (\n              <button\n                type=\"button\"\n                aria-label={select(`移除 ${chip}`, `Remove ${chip}`)}\n                onClick={(e) => {\n                  e.stopPropagation()\n                  removeAt(idx)\n                }}\n                className=\"inline-flex size-3.5 shrink-0 items-center justify-center rounded-full text-brand-600/80 transition-colors hover:bg-brand-200/70 hover:text-brand-800 dark:text-brand-300 dark:hover:bg-brand-500/30\"\n              >\n                <X className=\"size-3\" aria-hidden=\"true\" />\n              </button>\n            ) : null}\n          </span>\n        ))}\n\n        <input\n          ref={inputRef}\n          id={id}\n          type=\"text\"\n          aria-label={resolvedAriaLabel}\n          disabled={disabled}\n          readOnly={readOnly}\n          value={inputVal}\n          placeholder={chips.length === 0 ? resolvedPlaceholder : ''}\n          onChange={(e) => {\n            const val = e.target.value\n            if (/[,，]/.test(val)) {\n              addCandidates(splitBatch(val))\n              setInputVal('')\n            } else {\n              setInputVal(val)\n              if (feedback) setFeedback(null)\n            }\n          }}\n          onKeyDown={handleKeyDown}\n          onPaste={handlePaste}\n          onBlur={() => {\n            if (inputVal.trim()) commitCurrentInput()\n          }}\n          className=\"min-w-28 flex-1 bg-transparent py-0.5 text-sm text-gray-900 outline-hidden placeholder:text-gray-400 disabled:cursor-not-allowed dark:text-white/90 dark:placeholder:text-gray-500\"\n        />\n      </div>\n\n      {feedback ? (\n        <p role=\"status\" data-slot=\"chip-feedback\" className=\"text-xs text-warning-600 dark:text-warning-400\">\n          {feedback}\n        </p>\n      ) : null}\n\n      {availableSuggestions.length > 0 && !disabled && !readOnly ? (\n        <div className=\"flex flex-wrap items-center gap-1.5\" aria-label={select('推荐标签', 'Suggested tags')}>\n          <span className=\"text-[11px] text-gray-400 dark:text-gray-500\">\n            {select('快捷添加：', 'Quick add:')}\n          </span>\n          {availableSuggestions.map((item) => (\n            <button\n              key={item}\n              type=\"button\"\n              onClick={() => addCandidates([item])}\n              className=\"rounded-md border border-dashed border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-600 transition-colors hover:border-brand-300 hover:bg-brand-50/70 hover:text-brand-700 dark:border-gray-700 dark:text-gray-300 dark:hover:border-brand-500/40 dark:hover:bg-brand-500/10 dark:hover:text-brand-300\"\n            >\n              + {item}\n            </button>\n          ))}\n        </div>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "chip-input",
+    "legacySlug": "vela-chip-input",
+    "aliases": [
+      "vela-chip-input"
+    ],
+    "version": "2.0.2",
+    "sha256": "54d6b97e243605ba",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/chip-input.tsx",
+    "importPath": "@/components/vela/ui/chip-input",
+    "exports": [
+      "ChipInput",
+      "ChipInputLabels",
+      "ChipInputProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ChipInputLabels"
+  }
+}

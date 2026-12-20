@@ -1,0 +1,97 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-button",
+  "type": "registry:ui",
+  "title": "Icon Button",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/icon-button.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/icon-button",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-fg": "var(--v-danger-fg)",
+      "color-v-success": "var(--v-success)",
+      "color-v-success-fg": "var(--v-success-fg)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-warning": "var(--v-warning)",
+      "color-v-warning-fg": "var(--v-warning-fg)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-fg": "oklch(0.992 0.002 260)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-success-fg": "oklch(0.992 0.002 260)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-warning": "oklch(0.715 0.155 72)",
+      "v-warning-fg": "oklch(0.195 0.020 62)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-fg": "oklch(0.145 0.015 24)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-success-fg": "oklch(0.145 0.015 152)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-warning": "oklch(0.785 0.145 72)",
+      "v-warning-fg": "oklch(0.155 0.020 65)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/icon-button.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/icon-button.tsx",
+      "content": "// @vela-source: icon-button @2.0.2 sha256:ba08237d9375dff9\n'use client';\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { X } from \"lucide-react\";\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\nimport { Button, type ButtonProps } from '@/components/vela/ui/button'\n\nexport interface IconButtonProps extends Omit<ButtonProps, \"size\"> {\n  \"aria-label\": string;\n  size?: \"xs\" | \"sm\" | \"md\" | \"lg\" | \"icon\";\n  rounded?: \"default\" | \"full\";\n  /** Optional bouncing notification dot or unread count badge */\n  notificationDot?: boolean | number;\n  /** Semantic color of the notification dot */\n  notificationTone?: \"accent\" | \"danger\" | \"success\" | \"warning\";\n}\n\nconst DOT_TONES = {\n  accent: \"bg-v-accent text-v-accent-fg\",\n  danger: \"bg-v-danger text-v-danger-fg\",\n  success: \"bg-v-success text-v-success-fg\",\n  warning: \"bg-v-warning text-v-warning-fg\",\n} as const;\n\nconst IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(\n  (\n    {\n      className,\n      size = \"icon\",\n      rounded = \"default\",\n      notificationDot = false,\n      notificationTone = \"danger\",\n      children,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe();\n    const iconSizeClass = {\n      xs: \"size-8\",\n      sm: \"size-9\",\n      md: \"size-10\",\n      lg: \"size-11\",\n      icon: \"size-10\",\n    }[size];\n\n    const showDot =\n      typeof notificationDot === \"number\" ? notificationDot > 0 : Boolean(notificationDot);\n    const dotText =\n      typeof notificationDot === \"number\"\n        ? notificationDot > 99\n          ? \"99+\"\n          : String(notificationDot)\n        : null;\n\n    return (\n      <Button\n        ref={ref}\n        size=\"icon\"\n        data-slot=\"icon-button\"\n        data-has-dot={showDot ? \"true\" : \"false\"}\n        className={cn(\"relative\", iconSizeClass, rounded === \"full\" && \"rounded-full\", className)}\n        {...props}\n      >\n        {children}\n        <AnimatePresence initial={false}>\n          {showDot ? (\n            <motion.span\n              key={dotText ?? \"dot\"}\n              data-slot=\"icon-button-dot\"\n              aria-hidden=\"true\"\n              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}\n              animate={{ opacity: 1, scale: 1 }}\n              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}\n              transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.bouncy}\n              className={cn(\n                \"pointer-events-none absolute -top-0.5 -right-0.5 inline-flex items-center justify-center rounded-full ring-2 ring-v-surface tabular-nums\",\n                dotText ? \"h-4 min-w-4 px-1 text-[10px] font-semibold leading-none\" : \"size-2.5\",\n                DOT_TONES[notificationTone],\n              )}\n            >\n              {dotText}\n            </motion.span>\n          ) : null}\n        </AnimatePresence>\n      </Button>\n    );\n  },\n);\nIconButton.displayName = \"IconButton\";\n\nexport interface CloseButtonProps extends Omit<IconButtonProps, \"aria-label\"> {\n  \"aria-label\"?: string;\n}\n\nconst CloseButton = React.forwardRef<HTMLButtonElement, CloseButtonProps>(\n  ({ children, variant = \"ghost\", \"aria-label\": ariaLabel = \"Close\", ...props }, ref) => (\n    <IconButton ref={ref} aria-label={ariaLabel} variant={variant} {...props}>\n      {children ?? <X />}\n    </IconButton>\n  ),\n);\nCloseButton.displayName = \"CloseButton\";\n\nexport { CloseButton, IconButton };\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "icon-button",
+    "legacySlug": "vela-icon-button",
+    "aliases": [
+      "vela-icon-button"
+    ],
+    "version": "2.0.2",
+    "sha256": "ba08237d9375dff9",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/icon-button.tsx",
+    "importPath": "@/components/vela/ui/icon-button",
+    "exports": [
+      "CloseButton",
+      "CloseButtonProps",
+      "IconButton",
+      "IconButtonProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-icon-button"
+  }
+}

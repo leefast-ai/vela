@@ -1,0 +1,89 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "saas-marketing-site",
+  "type": "registry:page",
+  "title": "Vela SaaS 现代营销官网",
+  "description": "专为现代 SaaS 产品打造的高转化 6 页免费营销官网模板，直接基于 Free 级 @vela/growth 与 @vela/ui 构建，涵盖首页 Hero + 信任 Logo 墙 + Bento 特性、多 Tab 产品特性演示、月付/年付切换定价表与权益对比矩阵 + FAQ、客户案例行业筛选与详情抽屉、博客阅读抽屉及预约演示表单。",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "template",
+    "marketing"
+  ],
+  "docs": "https://vela.leefast.com/templates/saas-marketing-site",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/card.json",
+    "https://vela.leefast.com/r/comparison-table.json",
+    "https://vela.leefast.com/r/drawer-sheet.json",
+    "https://vela.leefast.com/r/faq-accordion.json",
+    "https://vela.leefast.com/r/feature-grid.json",
+    "https://vela.leefast.com/r/growth-cta-banner.json",
+    "https://vela.leefast.com/r/growth-pricing-table.json",
+    "https://vela.leefast.com/r/hero-section.json",
+    "https://vela.leefast.com/r/input.json",
+    "https://vela.leefast.com/r/label.json",
+    "https://vela.leefast.com/r/select.json",
+    "https://vela.leefast.com/r/sheet.json",
+    "https://vela.leefast.com/r/tabs.json",
+    "https://vela.leefast.com/r/toast.json"
+  ],
+  "files": [
+    {
+      "path": "registry/templates/saas-marketing-site/src/App.tsx",
+      "type": "registry:page",
+      "target": "src/App.tsx",
+      "content": "// @vela-source: saas-marketing-site @2.0.2 sha256:befe2a0d03c240b8\n'use client';\n\nimport { useState } from 'react'\nimport { Button } from '@/components/vela/ui/button'\nimport { HomePage } from './pages/HomePage'\nimport { FeaturesPage } from './pages/FeaturesPage'\nimport { PricingPage } from './pages/PricingPage'\nimport { CustomersPage } from './pages/CustomersPage'\nimport { BlogPage } from './pages/BlogPage'\nimport { DemoPage } from './pages/DemoPage'\n\ntype MarketingTab = 'home' | 'features' | 'pricing' | 'customers' | 'blog' | 'demo'\n\nexport function SaasMarketingApp() {\n  const [page, setPage] = useState<MarketingTab>('home')\n  return (\n    <div className=\"min-h-screen bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100\">\n      <header className=\"flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-6 py-3 dark:border-gray-800\">\n        <span className=\"text-sm font-semibold\">Vela Launch</span>\n        <nav className=\"flex flex-wrap gap-1.5\">\n          {(['home', 'features', 'pricing', 'customers', 'blog', 'demo'] as const).map((id) => (\n            <Button key={id} size=\"xs\" variant={page === id ? 'primary' : 'ghost'} onClick={() => setPage(id)}>{id}</Button>\n          ))}\n        </nav>\n      </header>\n      <main className=\"p-6\">\n        {page === 'home' && <HomePage onGoPricing={() => setPage('pricing')} onGoDemo={() => setPage('demo')} />}\n        {page === 'features' && <FeaturesPage />}\n        {page === 'pricing' && <PricingPage />}\n        {page === 'customers' && <CustomersPage />}\n        {page === 'blog' && <BlogPage />}\n        {page === 'demo' && <DemoPage />}\n      </main>\n    </div>\n  )\n}\n\nexport default SaasMarketingApp\n"
+    },
+    {
+      "path": "registry/templates/saas-marketing-site/src/pages/HomePage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/HomePage.tsx",
+      "content": "// @vela-source: saas-marketing-site @2.0.2 sha256:a920fd3243578163\nimport { Code2, Layers, Lock } from 'lucide-react'\nimport { CtaBanner } from '@/components/vela/growth/cta-banner'\nimport { FeatureGrid } from '@/components/vela/growth/feature-grid'\nimport { HeroSection } from '@/components/vela/growth/hero-section'\n\nexport function HomePage({ onGoPricing, onGoDemo }: { onGoPricing: () => void; onGoDemo: () => void }) {\n  return (\n    <div className=\"space-y-6\">\n      <HeroSection\n        badge=\"React 19 + Tailwind v4\"\n        title=\"Ship High-Converting SaaS Sites in Record Time\"\n        subtitle=\"Unified design tokens, accessible forms, and full-app templates owned in your repository.\"\n        primaryAction={{ label: 'Book a Demo', onClick: onGoDemo }}\n        secondaryAction={{ label: 'View Pricing', onClick: onGoPricing }}\n      />\n      <FeatureGrid\n        columns={3}\n        items={[\n          { icon: <Layers className=\"size-4\" />, title: 'Unified Tokens', description: 'Share one CSS variable layer across marketing & app UI.' },\n          { icon: <Code2 className=\"size-4\" />, title: 'Source Ownership', description: 'Zero black-box lock-in; customize every line cleanly.' },\n          { icon: <Lock className=\"size-4\" />, title: 'WCAG AA Ready', description: 'Keyboard focus management and calibrated dark contrast.' },\n        ]}\n      />\n      <CtaBanner title=\"Ready to launch faster?\" primaryAction={{ label: 'Book a Demo', onClick: onGoDemo }} />\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/templates/saas-marketing-site/src/pages/FeaturesPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/FeaturesPage.tsx",
+      "content": "// @vela-source: saas-marketing-site @2.0.2 sha256:9c85110da69a2252\nimport {\n  Tabs,\n  TabsContent,\n  TabsList,\n  TabsTrigger,\n} from '@/components/vela/ui/tabs'\n\nexport function FeaturesPage() {\n  return (\n    <Tabs defaultValue=\"tokens\" variant=\"pills\" contained>\n      <TabsList>\n        <TabsTrigger value=\"tokens\">Design Tokens</TabsTrigger>\n        <TabsTrigger value=\"ai\">AI &amp; MCP</TabsTrigger>\n        <TabsTrigger value=\"security\">Security</TabsTrigger>\n      </TabsList>\n      <TabsContent value=\"tokens\" className=\"p-5 text-sm\">Zero-runtime CSS variable themes for light &amp; dark mode.</TabsContent>\n      <TabsContent value=\"ai\" className=\"p-5 text-sm\">Structured catalog metadata for hallucination-free AI scaffolding.</TabsContent>\n      <TabsContent value=\"security\" className=\"p-5 text-sm\">SOC 2 Type II, SAML SSO, and air-gapped private registry support.</TabsContent>\n    </Tabs>\n  )\n}\n"
+    },
+    {
+      "path": "registry/templates/saas-marketing-site/src/pages/PricingPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/PricingPage.tsx",
+      "content": "// @vela-source: saas-marketing-site @2.0.2 sha256:a26918d450fab90f\n'use client';\n\nimport { useState } from 'react'\nimport { ComparisonTable } from '@/components/vela/growth/comparison-table'\nimport { FaqAccordion } from '@/components/vela/growth/faq-accordion'\nimport {\n  PricingTable,\n  type PricingBillingCycle,\n} from '@/components/vela/growth/pricing-table'\nimport { toast } from '@/lib/vela/toast'\n\nexport function PricingPage() {\n  const [cycle, setCycle] = useState<PricingBillingCycle>('yearly')\n  return (\n    <div className=\"space-y-8\">\n      <PricingTable\n        title=\"Simple, Transparent Pricing\"\n        billingCycle={cycle}\n        onBillingCycleChange={setCycle}\n        yearlySavingsBadge=\"Save 20%\"\n        plans={[\n          { id: 'free', name: 'Starter', monthlyPrice: '$0', yearlyPrice: '$0', features: ['Core UI', 'MIT License'], ctaLabel: 'Start Free', onSelect: () => toast.success('Selected Starter') },\n          { id: 'pro', name: 'Pro', highlighted: true, badge: 'Popular', monthlyPrice: '$49', yearlyPrice: '$39', features: ['All Templates', 'Perpetual Source'], ctaLabel: 'Upgrade Pro', onSelect: () => toast.success('Selected Pro') },\n        ]}\n      />\n      <ComparisonTable\n        title=\"Compare Plans\"\n        columns={[{ id: 'free', label: 'Starter' }, { id: 'pro', label: 'Pro', highlighted: true }]}\n        rows={[{ feature: 'Core UI Primitives', values: { free: true, pro: true } }, { feature: 'Pro Templates & CLI', values: { free: false, pro: true } }]}\n      />\n      <FaqAccordion\n        title=\"FAQ\"\n        withSchema={false}\n        items={[{ id: 'q1', question: 'Do we keep permanent source ownership?', answer: 'Yes, every pulled component remains permanently yours.' }]}\n      />\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/templates/saas-marketing-site/src/pages/CustomersPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/CustomersPage.tsx",
+      "content": "// @vela-source: saas-marketing-site @2.0.2 sha256:4bada2e926a8b2ce\n'use client';\n\nimport { useState } from 'react'\nimport { Building2 } from 'lucide-react'\nimport { Button } from '@/components/vela/ui/button'\nimport {\n  Card,\n  CardContent,\n  CardHeader,\n  CardTitle,\n} from '@/components/vela/ui/card'\nimport { DrawerBody, DrawerHeader, DrawerSheet } from '@/components/vela/ui/drawer-sheet'\nimport { SheetTitle } from '@/components/vela/ui/sheet'\nimport { SimpleSelect } from '@/components/vela/ui/select'\n\nexport function CustomersPage() {\n  const [industry, setIndustry] = useState('all')\n  const [open, setOpen] = useState(false)\n  return (\n    <div className=\"space-y-4\">\n      <SimpleSelect compact size=\"sm\" value={industry} onValueChange={setIndustry} options={[{ value: 'all', label: 'All Industries' }, { value: 'fintech', label: 'FinTech' }]} />\n      <Card>\n        <CardHeader><CardTitle>Meridian Pay · 3.4x Faster Shipping</CardTitle></CardHeader>\n        <CardContent><Button size=\"xs\" variant=\"outline\" onClick={() => setOpen(true)}>Read Case Study</Button></CardContent>\n      </Card>\n      <DrawerSheet open={open} onOpenChange={setOpen}>\n        <DrawerHeader icon={Building2} tone=\"brand\"><SheetTitle>Meridian Pay Case Study</SheetTitle></DrawerHeader>\n        <DrawerBody><p className=\"text-xs leading-6\">Unified 14 product lines with 78% fewer UI regressions.</p></DrawerBody>\n      </DrawerSheet>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/templates/saas-marketing-site/src/pages/BlogPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/BlogPage.tsx",
+      "content": "// @vela-source: saas-marketing-site @2.0.2 sha256:a199efa26ba44a0d\n'use client';\n\nimport { useState } from 'react'\nimport { BookOpen } from 'lucide-react'\nimport { Button } from '@/components/vela/ui/button'\nimport {\n  Card,\n  CardContent,\n  CardHeader,\n  CardTitle,\n} from '@/components/vela/ui/card'\nimport { DrawerBody, DrawerHeader, DrawerSheet } from '@/components/vela/ui/drawer-sheet'\nimport { SheetTitle } from '@/components/vela/ui/sheet'\n\nexport function BlogPage() {\n  const [open, setOpen] = useState(false)\n  return (\n    <>\n      <Card>\n        <CardHeader><CardTitle>Why Modern SaaS Teams Choose Source Ownership</CardTitle></CardHeader>\n        <CardContent><Button size=\"xs\" variant=\"outline\" onClick={() => setOpen(true)}>Read Article</Button></CardContent>\n      </Card>\n      <DrawerSheet open={open} onOpenChange={setOpen}>\n        <DrawerHeader icon={BookOpen} tone=\"info\"><SheetTitle>Source Ownership Architecture</SheetTitle></DrawerHeader>\n        <DrawerBody><p className=\"text-xs leading-6\">Delivering clean TypeScript source eliminates lock-in while preserving upgrades.</p></DrawerBody>\n      </DrawerSheet>\n    </>\n  )\n}\n"
+    },
+    {
+      "path": "registry/templates/saas-marketing-site/src/pages/DemoPage.tsx",
+      "type": "registry:page",
+      "target": "src/pages/DemoPage.tsx",
+      "content": "// @vela-source: saas-marketing-site @2.0.2 sha256:d2211bfdd5825cd8\n'use client';\n\nimport { useState } from 'react'\nimport { Button } from '@/components/vela/ui/button'\nimport {\n  Card,\n  CardContent,\n  CardHeader,\n  CardTitle,\n} from '@/components/vela/ui/card'\nimport { Input } from '@/components/vela/ui/input'\nimport { Label } from '@/components/vela/ui/label'\nimport { SimpleSelect } from '@/components/vela/ui/select'\nimport { toast } from '@/lib/vela/toast'\n\nexport function DemoPage() {\n  const [email, setEmail] = useState('')\n  const [size, setSize] = useState('10-50')\n  return (\n    <Card>\n      <CardHeader><CardTitle>Book a Live Demo</CardTitle></CardHeader>\n      <CardContent className=\"space-y-3\">\n        <div className=\"space-y-1\"><Label>Work Email *</Label><Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder=\"name@company.com\" /></div>\n        <div className=\"space-y-1\"><Label>Team Size</Label><SimpleSelect value={size} onValueChange={setSize} options={[{ value: '1-10', label: '1-10' }, { value: '10-50', label: '10-50' }]} /></div>\n        <Button size=\"sm\" onClick={() => toast.success('Demo request confirmed')}>Confirm Demo</Button>\n      </CardContent>\n    </Card>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "saas-marketing-site",
+    "version": "2.0.2",
+    "sha256": "e923a5a578abdfce",
+    "layer": "template",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/site",
+    "needsUseClient": true,
+    "usesProse": false
+  }
+}

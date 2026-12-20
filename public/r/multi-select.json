@@ -1,0 +1,122 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "multi-select",
+  "type": "registry:ui",
+  "title": "Multi Select",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/multi-select.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/multi-select",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/checkbox.json",
+    "https://vela.leefast.com/r/chip.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/popover.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/multi-select.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/multi-select.tsx",
+      "content": "// @vela-source: multi-select @2.0.2 sha256:dce79ba66e50af20\n'use client';\n\nimport { useMemo, useState, type ReactNode } from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { ChevronDown, Search, X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\nimport { Popover, PopoverContent, PopoverTrigger } from '@/components/vela/ui/popover'\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Chip } from '@/components/vela/ui/chip'\nimport { Checkbox } from '@/components/vela/ui/checkbox'\n\nexport interface MultiSelectLabels {\n  placeholder: string\n  searchPlaceholder: string\n  selectAllLabel: string\n  emptyText: string\n  label: string\n  clearAllSelected: string\n  clearSearch: string\n  multiSelectOptions: string\n}\n\nexport const DEFAULT_MULTI_SELECT_LABELS: MultiSelectLabels = {\n  placeholder: \"Select one or more…\",\n  searchPlaceholder: \"Search options…\",\n  selectAllLabel: \"Select all matching\",\n  emptyText: \"No matching options\",\n  label: \", \",\n  clearAllSelected: \"Clear all selected\",\n  clearSearch: \"Clear search\",\n  multiSelectOptions: \"Multi-select options\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof MultiSelectLabels>> = {\n  \"Select one or more…\": \"placeholder\",\n  \"Search options…\": \"searchPlaceholder\",\n  \"Select all matching\": \"selectAllLabel\",\n  \"No matching options\": \"emptyText\",\n  \", \": \"label\",\n  \"Clear all selected\": \"clearAllSelected\",\n  \"Clear search\": \"clearSearch\",\n  \"Multi-select options\": \"multiSelectOptions\",\n}\nfunction _useStandaloneLocale(labels?: Partial<MultiSelectLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface MultiSelectOption {\n  value: string\n  label: string\n  description?: string\n  disabled?: boolean\n}\n\nexport interface MultiSelectGroup {\n  label: string\n  items: readonly MultiSelectOption[]\n}\n\nexport interface MultiSelectProps {\n  id?: string\n  options?: readonly (string | MultiSelectOption)[]\n  groups?: readonly MultiSelectGroup[]\n  value?: readonly string[]\n  defaultValue?: readonly string[]\n  onChange?: (values: string[]) => void\n  placeholder?: string\n  searchPlaceholder?: string\n  searchable?: boolean\n  showSelectAll?: boolean\n  selectAllLabel?: string\n  display?: 'chip' | 'comma'\n  maxSelectedLabels?: number\n  selectedItemsLabel?: (count: number) => string\n  clearable?: boolean\n  disabled?: boolean\n  invalid?: boolean\n  emptyText?: ReactNode\n  className?: string\n  'aria-label'?: string\n  'aria-invalid'?: boolean | 'true' | 'false'\n  'aria-describedby'?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<MultiSelectLabels>\n}\n\nfunction normalizeOptions(\n  options?: readonly (string | MultiSelectOption)[],\n): MultiSelectOption[] {\n  if (!options) return []\n  return options.map((opt) => (typeof opt === 'string' ? { value: opt, label: opt } : opt))\n}\n\nexport function MultiSelect({\n  id,\n  options,\n  groups,\n  value: controlledValue,\n  defaultValue = [],\n  onChange,\n  placeholder,\n  searchPlaceholder,\n  searchable = true,\n  showSelectAll = true,\n  selectAllLabel,\n  display = 'chip',\n  maxSelectedLabels = 3,\n  selectedItemsLabel,\n  clearable = true,\n  disabled = false,\n  invalid = false,\n  emptyText,\n  className,\n  'aria-label': ariaLabel,\n  'aria-invalid': ariaInvalid,\n  'aria-describedby': ariaDescribedBy,\n labels, }: MultiSelectProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const resolvedPlaceholder = placeholder ?? select('请选择一项或多项…', 'Select one or more…')\n  const resolvedSearchPlaceholder = searchPlaceholder ?? select('检索筛选项…', 'Search options…')\n  const resolvedSelectAllLabel = selectAllLabel ?? select('全选当前筛选项', 'Select all matching')\n  const resolvedSelectedItemsLabel =\n    selectedItemsLabel ?? ((count: number) => select(`已选 ${count} 项`, `${count} selected`))\n  const resolvedEmptyText = emptyText ?? select('无匹配候选项', 'No matching options')\n  const [open, setOpen] = useState(false)\n  const [query, setQuery] = useState('')\n  const [internalValue, setInternalValue] = useState<string[]>(() => [...defaultValue])\n\n  const selected = controlledValue ? [...controlledValue] : internalValue\n  const selectedSet = useMemo(() => new Set(selected), [selected])\n  const isInvalid = Boolean(invalid || ariaInvalid === true || ariaInvalid === 'true')\n\n  const resolvedGroups = useMemo<MultiSelectGroup[]>(() => {\n    if (groups && groups.length > 0) return [...groups]\n    return [{ label: '', items: normalizeOptions(options) }]\n  }, [groups, options])\n\n  const allItems = useMemo(\n    () => resolvedGroups.flatMap((g) => g.items),\n    [resolvedGroups],\n  )\n\n  const optionMap = useMemo(() => {\n    const m = new Map<string, MultiSelectOption>()\n    for (const item of allItems) m.set(item.value, item)\n    return m\n  }, [allItems])\n\n  const filteredGroups = useMemo(() => {\n    const q = query.trim().toLowerCase()\n    if (!q) return resolvedGroups\n    return resolvedGroups\n      .map((g) => ({\n        ...g,\n        items: g.items.filter(\n          (item) =>\n            item.label.toLowerCase().includes(q) ||\n            item.value.toLowerCase().includes(q) ||\n            (item.description?.toLowerCase().includes(q) ?? false),\n        ),\n      }))\n      .filter((g) => g.items.length > 0)\n  }, [query, resolvedGroups])\n\n  const enabledVisible = useMemo(\n    () => filteredGroups.flatMap((g) => g.items).filter((i) => !i.disabled),\n    [filteredGroups],\n  )\n\n  const allVisibleSelected =\n    enabledVisible.length > 0 && enabledVisible.every((i) => selectedSet.has(i.value))\n  const someVisibleSelected =\n    !allVisibleSelected && enabledVisible.some((i) => selectedSet.has(i.value))\n\n  const commit = (next: string[]) => {\n    if (controlledValue === undefined) setInternalValue(next)\n    onChange?.(next)\n  }\n\n  const toggleItem = (val: string) => {\n    if (selectedSet.has(val)) {\n      commit(selected.filter((v) => v !== val))\n    } else {\n      commit([...selected, val])\n    }\n  }\n\n  const toggleAllVisible = () => {\n    if (allVisibleSelected) {\n      const visibleKeys = new Set(enabledVisible.map((i) => i.value))\n      commit(selected.filter((v) => !visibleKeys.has(v)))\n    } else {\n      const merged = new Set(selected)\n      for (const item of enabledVisible) merged.add(item.value)\n      commit(Array.from(merged))\n    }\n  }\n\n  const collapsed = selected.length > maxSelectedLabels\n\n  return (\n    <Popover open={open} onOpenChange={(next) => !disabled && setOpen(next)}>\n      <PopoverTrigger asChild>\n        <div\n          id={id}\n          role=\"combobox\"\n          tabIndex={disabled ? -1 : 0}\n          aria-expanded={open}\n          aria-haspopup=\"listbox\"\n          aria-label={ariaLabel}\n          aria-invalid={isInvalid || undefined}\n          aria-describedby={ariaDescribedBy}\n          aria-disabled={disabled || undefined}\n          data-slot=\"multi-select\"\n          data-reduced-motion={reducedMotion ? 'true' : 'false'}\n          onKeyDown={(e) => {\n            if (disabled) return\n            if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {\n              e.preventDefault()\n              setOpen(true)\n            }\n          }}\n          className={cn(\n            'flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-v-surface px-3 py-1.5 text-sm text-v-fg shadow-v-btn-secondary backdrop-blur-[var(--v-glass-blur,0px)] transition-colors focus-visible:outline-hidden focus-visible:ring-2',\n            disabled && 'pointer-events-none cursor-not-allowed bg-v-muted opacity-50',\n            isInvalid\n              ? 'border-v-danger focus-visible:ring-v-danger/30'\n              : open\n                ? 'border-v-accent ring-2 ring-v-accent-ring'\n                : 'border-v-border-strong hover:border-v-fg-subtle/50 focus-visible:ring-v-accent-ring',\n            className,\n          )}\n        >\n          <div className=\"flex min-w-0 flex-1 flex-wrap items-center gap-1.5\">\n            {selected.length === 0 ? (\n              <span className=\"truncate text-v-fg-subtle\">{resolvedPlaceholder}</span>\n            ) : collapsed ? (\n              <span className=\"inline-flex items-center gap-2\">\n                <Badge color=\"primary\" variant=\"light\" size=\"sm\">\n                  {resolvedSelectedItemsLabel(selected.length)}\n                </Badge>\n                <span className=\"truncate text-xs text-v-fg-muted\">\n                  {selected\n                    .slice(0, maxSelectedLabels)\n                    .map((v) => optionMap.get(v)?.label ?? v)\n                    .join(select('、', ', '))}\n                  …\n                </span>\n              </span>\n            ) : display === 'comma' ? (\n              <span className=\"truncate text-v-fg\">\n                {selected.map((v) => optionMap.get(v)?.label ?? v).join(select('、', ', '))}\n              </span>\n            ) : (\n              <AnimatePresence initial={false}>\n                {selected.map((val) => {\n                  const label = optionMap.get(val)?.label ?? val\n                  return (\n                    <motion.span\n                      key={val}\n                      layout={!reducedMotion}\n                      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}\n                      animate={{ opacity: 1, scale: 1 }}\n                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}\n                      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                      className=\"inline-flex\"\n                    >\n                      <Chip\n                        size=\"sm\"\n                        color=\"brand\"\n                        removable={!disabled}\n                        onRemove={() => toggleItem(val)}\n                      >\n                        {label}\n                      </Chip>\n                    </motion.span>\n                  )\n                })}\n              </AnimatePresence>\n            )}\n          </div>\n\n          <span className=\"flex shrink-0 items-center gap-1\">\n            {clearable && selected.length > 0 && !disabled ? (\n              <button\n                type=\"button\"\n                aria-label={select('清空全部已选', 'Clear all selected')}\n                onClick={(e) => {\n                  e.stopPropagation()\n                  commit([])\n                }}\n                className=\"inline-flex size-5 cursor-pointer items-center justify-center rounded-md text-v-fg-subtle hover:bg-v-hover-tint hover:text-v-fg\"\n              >\n                <X className=\"size-3.5\" />\n              </button>\n            ) : null}\n            <ChevronDown\n              className={cn(\n                'size-4 text-v-fg-subtle transition-transform duration-150',\n                open && 'rotate-180 text-v-accent-text',\n              )}\n            />\n          </span>\n        </div>\n      </PopoverTrigger>\n\n      <PopoverContent align=\"start\" className=\"w-[var(--radix-popover-trigger-width)] min-w-64 p-0\">\n        {(searchable || showSelectAll) && (\n          <div className=\"space-y-2 border-b border-v-border-hairline p-2.5\">\n            {searchable ? (\n              <div className=\"relative\">\n                <Search className=\"pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-v-fg-subtle\" />\n                <input\n                  type=\"text\"\n                  aria-label={resolvedSearchPlaceholder}\n                  placeholder={resolvedSearchPlaceholder}\n                  value={query}\n                  onChange={(e) => setQuery(e.target.value)}\n                  className=\"h-8 w-full rounded-lg border border-v-border-strong bg-v-subtle pl-8 pr-7 text-xs text-v-fg placeholder:text-v-fg-subtle focus:border-v-accent focus:bg-v-surface focus:outline-hidden\"\n                />\n                {query ? (\n                  <button\n                    type=\"button\"\n                    aria-label={select('清除搜索词', 'Clear search')}\n                    onClick={() => setQuery('')}\n                    className=\"absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-v-fg-subtle hover:text-v-fg\"\n                  >\n                    <X className=\"size-3.5\" />\n                  </button>\n                ) : null}\n              </div>\n            ) : null}\n\n            {showSelectAll && enabledVisible.length > 0 ? (\n              <div className=\"flex items-center justify-between px-1 text-xs\">\n                <label className=\"inline-flex cursor-pointer items-center gap-2 font-medium text-v-fg\">\n                  <Checkbox\n                    aria-label={resolvedSelectAllLabel}\n                    checked={\n                      someVisibleSelected ? 'indeterminate' : allVisibleSelected\n                    }\n                    onCheckedChange={() => toggleAllVisible()}\n                  />\n                  <span>{resolvedSelectAllLabel}</span>\n                </label>\n                <span className=\"font-mono text-[11px] tabular-nums text-v-fg-subtle\">\n                  {selected.length}/{allItems.length}\n                </span>\n              </div>\n            ) : null}\n          </div>\n        )}\n\n        <div\n          role=\"listbox\"\n          aria-multiselectable=\"true\"\n          aria-label={ariaLabel ?? select('多选列表', 'Multi-select options')}\n          className=\"custom-scrollbar max-h-60 overflow-y-auto p-1.5\"\n        >\n          {filteredGroups.length === 0 ? (\n            <div className=\"py-6 text-center text-xs text-gray-400\">{resolvedEmptyText}</div>\n          ) : (\n            filteredGroups.map((group, gIdx) => (\n              <div key={group.label || gIdx} className=\"mb-1 last:mb-0\">\n                {group.label ? (\n                  <div className=\"px-2.5 py-1 text-[11px] font-semibold tracking-wide text-gray-400 uppercase\">\n                    {group.label}\n                  </div>\n                ) : null}\n                {group.items.map((item) => {\n                  const isChecked = selectedSet.has(item.value)\n                  return (\n                    <div\n                      key={item.value}\n                      role=\"option\"\n                      aria-selected={isChecked}\n                      aria-disabled={item.disabled || undefined}\n                      onClick={() => {\n                        if (!item.disabled) toggleItem(item.value)\n                      }}\n                      className={cn(\n                        'flex cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors',\n                        item.disabled\n                          ? 'cursor-not-allowed opacity-45'\n                          : isChecked\n                            ? 'bg-v-accent-soft text-v-accent-text'\n                            : 'text-v-fg hover:bg-v-hover-tint',\n                      )}\n                    >\n                      <Checkbox\n                        tabIndex={-1}\n                        aria-label={select(`选择 ${item.label}`, `Select ${item.label}`)}\n                        disabled={item.disabled}\n                        checked={isChecked}\n                        onClick={(e) => e.stopPropagation()}\n                        onCheckedChange={() => {\n                          if (!item.disabled) toggleItem(item.value)\n                        }}\n                        className=\"mt-0.5\"\n                      />\n                      <div className=\"min-w-0 flex-1\">\n                        <div className=\"truncate font-medium\">{item.label}</div>\n                        {item.description ? (\n                          <div className=\"mt-0.5 truncate text-[11px] text-gray-500 dark:text-gray-400\">\n                            {item.description}\n                          </div>\n                        ) : null}\n                      </div>\n                    </div>\n                  )\n                })}\n              </div>\n            ))\n          )}\n        </div>\n      </PopoverContent>\n    </Popover>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "multi-select",
+    "legacySlug": "vela-multi-select",
+    "aliases": [
+      "vela-multi-select"
+    ],
+    "version": "2.0.2",
+    "sha256": "dce79ba66e50af20",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/multi-select.tsx",
+    "importPath": "@/components/vela/ui/multi-select",
+    "exports": [
+      "MultiSelect",
+      "MultiSelectGroup",
+      "MultiSelectLabels",
+      "MultiSelectOption",
+      "MultiSelectProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "MultiSelectLabels"
+  }
+}

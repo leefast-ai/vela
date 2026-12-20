@@ -1,0 +1,118 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-picker",
+  "type": "registry:ui",
+  "title": "Date Picker",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/date-picker.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/date-picker",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/popover.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-primary": "var(--v-shadow-btn-primary)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 -1px 1px 0 oklch(0 0 0 / 0.14), 0 1px 2px 0 oklch(0.15 0.02 264 / 0.16), 0 4px 10px -2px oklch(0.15 0.02 264 / 0.12)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 1px 0 oklch(0 0 0 / 0.20), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 4px 12px -2px oklch(0 0 0 / 0.40)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/date-picker.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/date-picker.tsx",
+      "content": "// @vela-source: date-picker @2.0.2 sha256:504730ed0e1f307c\n'use client';\n\nimport { useEffect, useMemo, useState, type AriaAttributes } from 'react'\nimport { motion } from 'motion/react'\nimport {\n  Calendar,\n  ChevronLeft,\n  ChevronRight,\n  ChevronsLeft,\n  ChevronsRight,\n  X,\n} from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\nimport { Popover, PopoverContent, PopoverTrigger } from '@/components/vela/ui/popover'\n\nexport interface DatePickerLabels {\n  placeholder: string\n  clearSelection: string\n  previousYear: string\n  previousMonth: string\n  nextMonth: string\n  nextYear: string\n  today: string\n  clear: string\n}\n\nexport const DEFAULT_DATE_PICKER_LABELS: DatePickerLabels = {\n  placeholder: \"Select date\",\n  clearSelection: \"Clear selection\",\n  previousYear: \"Previous year\",\n  previousMonth: \"Previous month\",\n  nextMonth: \"Next month\",\n  nextYear: \"Next year\",\n  today: \"Today\",\n  clear: \"Clear\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof DatePickerLabels>> = {\n  \"Select date\": \"placeholder\",\n  \"Clear selection\": \"clearSelection\",\n  \"Previous year\": \"previousYear\",\n  \"Previous month\": \"previousMonth\",\n  \"Next month\": \"nextMonth\",\n  \"Next year\": \"nextYear\",\n  \"Today\": \"today\",\n  \"Clear\": \"clear\",\n}\nfunction _useStandaloneLocale(labels?: Partial<DatePickerLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nconst WEEKDAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'] as const\nconst WEEKDAYS_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const\nconst MONTHS_ZH = [\n  '1月', '2月', '3月', '4月', '5月', '6月',\n  '7月', '8月', '9月', '10月', '11月', '12月',\n] as const\nconst MONTHS_EN = [\n  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',\n  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',\n] as const\n\nfunction pad2(n: number): string {\n  return String(n).padStart(2, '0')\n}\n\nfunction formatYMD(d: Date): string {\n  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`\n}\n\nfunction parseYMD(value?: string): Date | null {\n  if (!value) return null\n  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value.trim())\n  if (!m) return null\n  const y = Number(m[1])\n  const mo = Number(m[2]) - 1\n  const da = Number(m[3])\n  const d = new Date(y, mo, da)\n  if (d.getFullYear() !== y || d.getMonth() !== mo || d.getDate() !== da) return null\n  return d\n}\n\nfunction buildCalendarDays(year: number, month: number): { date: Date; ymd: string; inMonth: boolean }[] {\n  const first = new Date(year, month, 1)\n  const startOffset = first.getDay()\n  const gridStart = new Date(year, month, 1 - startOffset)\n  const cells: { date: Date; ymd: string; inMonth: boolean }[] = []\n  for (let i = 0; i < 42; i++) {\n    const cur = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i)\n    cells.push({\n      date: cur,\n      ymd: formatYMD(cur),\n      inMonth: cur.getMonth() === month && cur.getFullYear() === year,\n    })\n  }\n  return cells\n}\n\nexport type DatePickerProps = AriaAttributes & {\n  id?: string\n  name?: string\n  value?: string\n  defaultValue?: string\n  onChange?: (value: string) => void\n  placeholder?: string\n  min?: string\n  max?: string\n  disabled?: boolean\n  clearable?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<DatePickerLabels>\n}\n\n/**\n * DatePicker — custom OKLCH + Motion calendar date picker (zero native `<input type=\"date\">`).\n */\nexport function DatePicker({\n  id,\n  name,\n  value: valueProp,\n  defaultValue = '',\n  onChange,\n  placeholder,\n  min,\n  max,\n  disabled,\n  clearable = true,\n  className,\n  labels, ...ariaProps\n}: DatePickerProps) {\n  const { select, isEn } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const resolvedPlaceholder = placeholder ?? select('请选择日期', 'Select date')\n  const weekdays = isEn ? WEEKDAYS_EN : WEEKDAYS_ZH\n  const months = isEn ? MONTHS_EN : MONTHS_ZH\n  const isControlled = valueProp !== undefined\n  const [inner, setInner] = useState(defaultValue)\n  const value = isControlled ? valueProp : inner\n  const parsed = useMemo(() => parseYMD(value), [value])\n  const todayYmd = formatYMD(new Date())\n\n  const [open, setOpen] = useState(false)\n  const [pickingMonth, setPickingMonth] = useState(false)\n  const [view, setView] = useState(() => {\n    const base = parsed ?? new Date()\n    return { year: base.getFullYear(), month: base.getMonth() }\n  })\n\n  useEffect(() => {\n    if (open) {\n      const base = parseYMD(value) ?? new Date()\n      setView({ year: base.getFullYear(), month: base.getMonth() })\n      setPickingMonth(false)\n    }\n  }, [open, value])\n\n  const commit = (next: string) => {\n    if (!isControlled) setInner(next)\n    onChange?.(next)\n  }\n\n  const stepMonth = (delta: number) => {\n    const next = new Date(view.year, view.month + delta, 1)\n    setView({ year: next.getFullYear(), month: next.getMonth() })\n  }\n\n  const days = useMemo(() => buildCalendarDays(view.year, view.month), [view.year, view.month])\n  const isDisabledDay = (ymd: string) => Boolean((min && ymd < min) || (max && ymd > max))\n  const monthHeading = isEn\n    ? `${MONTHS_EN[view.month]} ${view.year}`\n    : `${view.year}年 ${view.month + 1}月`\n  const hasValue = Boolean(value)\n\n  return (\n    <Popover open={open} onOpenChange={setOpen}>\n      {name ? <input type=\"hidden\" name={name} value={value} /> : null}\n      <div\n        data-slot=\"date-picker\"\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn('relative w-full', className)}\n      >\n        <PopoverTrigger asChild>\n          <button\n            id={id}\n            type=\"button\"\n            disabled={disabled}\n            {...ariaProps}\n            className={cn(\n              'flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-v-border-strong bg-v-surface px-3.5 text-left text-sm text-v-fg shadow-v-btn-secondary backdrop-blur-[var(--v-glass-blur,0px)] transition-colors hover:border-v-fg-subtle/50 focus-visible:border-v-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring disabled:cursor-not-allowed disabled:bg-v-muted disabled:opacity-45',\n              clearable && hasValue && !disabled && 'pr-9',\n            )}\n          >\n            <span className=\"shrink-0 text-v-fg-subtle\">\n              <Calendar className=\"size-4\" aria-hidden=\"true\" />\n            </span>\n            <span\n              className={cn(\n                'min-w-0 flex-1 truncate tabular-nums',\n                hasValue ? 'text-v-fg' : 'text-v-fg-subtle',\n              )}\n            >\n              {hasValue ? value : resolvedPlaceholder}\n            </span>\n          </button>\n        </PopoverTrigger>\n        {clearable && hasValue && !disabled ? (\n          <button\n            type=\"button\"\n            aria-label={select('清空选择', 'Clear selection')}\n            onClick={(e) => {\n              e.stopPropagation()\n              commit('')\n            }}\n            className=\"absolute right-2.5 top-1/2 inline-flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-v-fg-subtle transition-colors hover:bg-v-hover-tint hover:text-v-fg\"\n          >\n            <X className=\"size-3.5\" aria-hidden=\"true\" />\n          </button>\n        ) : null}\n      </div>\n\n      <PopoverContent\n        align=\"start\"\n        collisionPadding={8}\n        className=\"w-72 p-3.5\"\n        onCloseAutoFocus={(e) => e.preventDefault()}\n      >\n        <div className=\"mb-3 flex items-center justify-between gap-1\">\n          <div className=\"flex items-center gap-0.5\">\n            <button\n              type=\"button\"\n              aria-label={select('上一年', 'Previous year')}\n              onClick={() => setView((v) => ({ year: v.year - 1, month: v.month }))}\n              className=\"inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg\"\n            >\n              <ChevronsLeft className=\"size-4\" />\n            </button>\n            <button\n              type=\"button\"\n              aria-label={select('上一月', 'Previous month')}\n              onClick={() => stepMonth(-1)}\n              className=\"inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg\"\n            >\n              <ChevronLeft className=\"size-4\" />\n            </button>\n          </div>\n          <button\n            type=\"button\"\n            onClick={() => setPickingMonth((v) => !v)}\n            className={cn(\n              'cursor-pointer rounded-md px-2.5 py-1 text-sm font-semibold transition-colors',\n              pickingMonth\n                ? 'bg-v-accent-soft text-v-accent-text'\n                : 'text-v-fg hover:bg-v-hover-tint',\n            )}\n          >\n            {monthHeading}\n          </button>\n          <div className=\"flex items-center gap-0.5\">\n            <button\n              type=\"button\"\n              aria-label={select('下一月', 'Next month')}\n              onClick={() => stepMonth(1)}\n              className=\"inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg\"\n            >\n              <ChevronRight className=\"size-4\" />\n            </button>\n            <button\n              type=\"button\"\n              aria-label={select('下一年', 'Next year')}\n              onClick={() => setView((v) => ({ year: v.year + 1, month: v.month }))}\n              className=\"inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg\"\n            >\n              <ChevronsRight className=\"size-4\" />\n            </button>\n          </div>\n        </div>\n\n        {pickingMonth ? (\n          <div className=\"grid grid-cols-3 gap-1.5 py-1\">\n            {months.map((label, idx) => {\n              const isCurrent = view.month === idx\n              return (\n                <button\n                  key={label}\n                  type=\"button\"\n                  aria-label={isEn ? `${label} ${view.year}` : `${view.year}年${label}`}\n                  onClick={() => {\n                    setView((prev) => ({ ...prev, month: idx }))\n                    setPickingMonth(false)\n                  }}\n                  className={cn(\n                    'h-9 cursor-pointer rounded-lg text-xs font-medium transition-colors',\n                    isCurrent\n                      ? 'bg-v-accent text-v-accent-fg shadow-v-btn-primary'\n                      : 'text-v-fg hover:bg-v-hover-tint',\n                  )}\n                >\n                  {label}\n                </button>\n              )\n            })}\n          </div>\n        ) : (\n          <>\n            <div className=\"mb-1 grid grid-cols-7 text-center text-xs font-medium text-v-fg-subtle\">\n              {weekdays.map((w) => (\n                <span key={w} className=\"py-1\">\n                  {w}\n                </span>\n              ))}\n            </div>\n            <div className=\"grid grid-cols-7 gap-0.5\">\n              {days.map((d) => {\n                const selected = d.ymd === value\n                const isToday = d.ymd === todayYmd\n                const blocked = isDisabledDay(d.ymd)\n                return (\n                  <motion.button\n                    key={d.ymd}\n                    type=\"button\"\n                    disabled={blocked}\n                    aria-label={d.ymd}\n                    aria-pressed={selected}\n                    whileTap={blocked || reducedMotion ? undefined : { scale: 0.92 }}\n                    transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                    onClick={() => {\n                      commit(d.ymd)\n                      setOpen(false)\n                    }}\n                    className={cn(\n                      'flex size-9 cursor-pointer items-center justify-center rounded-lg text-xs tabular-nums transition-colors',\n                      selected\n                        ? 'bg-v-accent font-semibold text-v-accent-fg shadow-v-btn-primary'\n                        : isToday\n                          ? 'font-semibold text-v-accent-text ring-1 ring-inset ring-v-accent/40 hover:bg-v-accent-soft'\n                          : d.inMonth\n                            ? 'text-v-fg hover:bg-v-hover-tint'\n                            : 'text-v-fg-subtle/60 hover:bg-v-hover-tint',\n                      blocked && 'pointer-events-none opacity-35',\n                    )}\n                  >\n                    {d.date.getDate()}\n                  </motion.button>\n                )\n              })}\n            </div>\n          </>\n        )}\n\n        <div className=\"mt-3 flex items-center justify-between border-t border-v-border-hairline pt-2.5\">\n          <button\n            type=\"button\"\n            disabled={isDisabledDay(todayYmd)}\n            onClick={() => {\n              commit(todayYmd)\n              setOpen(false)\n            }}\n            className=\"cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-v-accent-text hover:bg-v-accent-soft disabled:opacity-40\"\n          >\n            {select('今天', 'Today')}\n          </button>\n          <button\n            type=\"button\"\n            onClick={() => {\n              commit('')\n              setOpen(false)\n            }}\n            className=\"cursor-pointer rounded-md px-2 py-1 text-xs text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg\"\n          >\n            {select('清空', 'Clear')}\n          </button>\n        </div>\n      </PopoverContent>\n    </Popover>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "date-picker",
+    "legacySlug": "vela-date-picker",
+    "aliases": [
+      "vela-date-picker"
+    ],
+    "version": "2.0.2",
+    "sha256": "504730ed0e1f307c",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/date-picker.tsx",
+    "importPath": "@/components/vela/ui/date-picker",
+    "exports": [
+      "DatePicker",
+      "DatePickerLabels",
+      "DatePickerProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "DatePickerLabels",
+    "aliasedFrom": "vela-date-picker"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-viewport-remaining-height",
+  "type": "registry:lib",
+  "title": "Use Viewport Remaining Height",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/use-viewport-remaining-height.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/lib/vela/use-viewport-remaining-height.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/use-viewport-remaining-height.ts",
+      "content": "// @vela-source: use-viewport-remaining-height @2.0.2 sha256:34527e1c0ba6a30b\n'use client';\n\nimport { useEffect, useLayoutEffect, useState, type RefObject } from 'react'\n\nconst useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect\n\nexport interface UseViewportRemainingHeightOptions {\n  /** 是否启用动态剩余视口高度计算 */\n  enabled: boolean\n  /** 底部需要扣除高度的容器引用（如底部分页栏） */\n  footerRef?: RefObject<HTMLElement | null>\n  /** 页面底部额外留白（默认 24px，确保无多余外层滚动条） */\n  bottomGap?: number\n  /** 最小可用高度下限（默认 220px） */\n  minHeight?: number\n  /** 触发重新测量的外部依赖（如数据条数、筛选条件、横幅显隐） */\n  deps?: readonly unknown[]\n}\n\n/**\n * 基于 `ResizeObserver` + `getBoundingClientRect().top` 动态计算元素至视口底部的剩余可用高度。\n * - 仅用于设置 `maxHeight`（不强制设置 `height`），使短列表/空态自然随内容收缩，长列表精确封顶并内部滚动。\n */\nexport function useViewportRemainingHeight(\n  targetRef: RefObject<HTMLElement | null>,\n  {\n    enabled,\n    footerRef,\n    bottomGap = 24,\n    minHeight = 220,\n    deps = [],\n  }: UseViewportRemainingHeightOptions,\n): number | undefined {\n  const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined)\n\n  useIsomorphicLayoutEffect(() => {\n    if (!enabled || typeof window === 'undefined') {\n      setMaxHeight(undefined)\n      return\n    }\n\n    const measure = () => {\n      const el = targetRef.current\n      if (!el) return\n      const viewportHeight = window.innerHeight || document.documentElement.clientHeight\n      if (!viewportHeight) return\n      const rect = el.getBoundingClientRect()\n      const footerHeight = footerRef?.current\n        ? footerRef.current.getBoundingClientRect().height\n        : 0\n      const remaining = Math.floor(viewportHeight - rect.top - footerHeight - bottomGap)\n      const clamped = Math.max(minHeight, remaining)\n      setMaxHeight((prev) => (prev === clamped ? prev : clamped))\n    }\n\n    measure()\n\n    const handleResize = () => measure()\n    window.addEventListener('resize', handleResize)\n\n    let ro: ResizeObserver | null = null\n    if (typeof ResizeObserver !== 'undefined') {\n      ro = new ResizeObserver(() => measure())\n      const targets = new Set<Element>()\n      const el = targetRef.current\n      if (el?.parentElement) targets.add(el.parentElement)\n      const closestSection = el?.closest('[data-slot=\"data-list\"]')\n      if (closestSection) targets.add(closestSection)\n      const closestMain = el?.closest('main')\n      if (closestMain) targets.add(closestMain)\n      if (footerRef?.current) targets.add(footerRef.current)\n      if (document.body) targets.add(document.body)\n      for (const node of targets) {\n        ro.observe(node)\n      }\n    }\n\n    return () => {\n      window.removeEventListener('resize', handleResize)\n      ro?.disconnect()\n    }\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [enabled, bottomGap, minHeight, targetRef, footerRef, ...deps])\n\n  return enabled ? maxHeight : undefined\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "use-viewport-remaining-height",
+    "legacySlug": "vela-use-viewport-remaining-height",
+    "aliases": [
+      "vela-use-viewport-remaining-height"
+    ],
+    "version": "2.0.2",
+    "sha256": "34527e1c0ba6a30b",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/use-viewport-remaining-height.ts",
+    "importPath": "@/lib/vela/use-viewport-remaining-height",
+    "exports": [
+      "UseViewportRemainingHeightOptions",
+      "useViewportRemainingHeight"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

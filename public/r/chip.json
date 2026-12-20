@@ -1,0 +1,98 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chip",
+  "type": "registry:ui",
+  "title": "Chip",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/chip.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/chip",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-blue-light-300": "#7cd4fd",
+      "color-blue-light-400": "#36bffa",
+      "color-blue-light-50": "#f0f9ff",
+      "color-blue-light-500": "#0ba5ec",
+      "color-blue-light-600": "#0086c9",
+      "color-blue-light-700": "#026aa2",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "color-error-300": "#fda29b",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-error-700": "#b42318",
+      "color-success-300": "#6ce9a6",
+      "color-success-400": "#32d583",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-600": "#039855",
+      "color-success-700": "#027a48",
+      "color-theme-purple-500": "#7a5af8",
+      "color-warning-300": "#fec84b",
+      "color-warning-400": "#fdb022",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803",
+      "color-warning-700": "#b54708"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/chip.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/chip.tsx",
+      "content": "// @vela-source: chip @2.0.2 sha256:95187cece1ec55ad\n'use client';\n\nimport * as React from 'react'\nimport { cva, type VariantProps } from 'class-variance-authority'\nimport { X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface ChipLabels {\n  remove: string\n}\n\nexport const DEFAULT_CHIP_LABELS: ChipLabels = {\n  remove: \"Remove\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ChipLabels>> = {\n  \"Remove\": \"remove\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ChipLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nconst chipVariants = cva(\n  'inline-flex items-center gap-1.5 font-medium transition-colors select-none',\n  {\n    variants: {\n      variant: {\n        subtle: '',\n        outline: 'border bg-transparent',\n        solid: '',\n      },\n      color: {\n        default: '',\n        brand: '',\n        info: '',\n        success: '',\n        warning: '',\n        danger: '',\n        violet: '',\n      },\n      size: {\n        sm: 'h-6 px-2 text-xs',\n        md: 'h-7 px-2.5 text-xs',\n      },\n      shape: {\n        pill: 'rounded-full',\n        rounded: 'rounded-lg',\n      },\n    },\n    compoundVariants: [\n      {\n        variant: 'subtle',\n        color: 'default',\n        className: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-200',\n      },\n      {\n        variant: 'subtle',\n        color: 'brand',\n        className: 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300',\n      },\n      {\n        variant: 'subtle',\n        color: 'info',\n        className:\n          'bg-blue-light-50 text-blue-light-700 dark:bg-blue-light-500/15 dark:text-blue-light-300',\n      },\n      {\n        variant: 'subtle',\n        color: 'success',\n        className: 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-300',\n      },\n      {\n        variant: 'subtle',\n        color: 'warning',\n        className: 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-300',\n      },\n      {\n        variant: 'subtle',\n        color: 'danger',\n        className: 'bg-error-50 text-error-700 dark:bg-error-500/15 dark:text-error-300',\n      },\n      {\n        variant: 'subtle',\n        color: 'violet',\n        className:\n          'bg-theme-purple-500/12 text-theme-purple-500 dark:bg-theme-purple-500/20 dark:text-purple-300',\n      },\n      {\n        variant: 'outline',\n        color: 'default',\n        className: 'border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-300',\n      },\n      {\n        variant: 'outline',\n        color: 'brand',\n        className: 'border-brand-300 text-brand-600 dark:border-brand-500/50 dark:text-brand-300',\n      },\n      {\n        variant: 'outline',\n        color: 'info',\n        className:\n          'border-blue-light-300 text-blue-light-600 dark:border-blue-light-500/50 dark:text-blue-light-300',\n      },\n      {\n        variant: 'outline',\n        color: 'success',\n        className:\n          'border-success-300 text-success-600 dark:border-success-500/50 dark:text-success-300',\n      },\n      {\n        variant: 'outline',\n        color: 'warning',\n        className:\n          'border-warning-300 text-warning-600 dark:border-warning-500/50 dark:text-warning-300',\n      },\n      {\n        variant: 'outline',\n        color: 'danger',\n        className: 'border-error-300 text-error-600 dark:border-error-500/50 dark:text-error-300',\n      },\n      {\n        variant: 'outline',\n        color: 'violet',\n        className: 'border-theme-purple-500/50 text-theme-purple-500 dark:text-purple-300',\n      },\n      { variant: 'solid', color: 'default', className: 'bg-gray-700 text-white dark:bg-gray-600' },\n      { variant: 'solid', color: 'brand', className: 'bg-brand-500 text-white' },\n      { variant: 'solid', color: 'info', className: 'bg-blue-light-500 text-white' },\n      { variant: 'solid', color: 'success', className: 'bg-success-500 text-white' },\n      { variant: 'solid', color: 'warning', className: 'bg-warning-500 text-white' },\n      { variant: 'solid', color: 'danger', className: 'bg-error-500 text-white' },\n      { variant: 'solid', color: 'violet', className: 'bg-theme-purple-500 text-white' },\n    ],\n    defaultVariants: {\n      variant: 'subtle',\n      color: 'default',\n      size: 'md',\n      shape: 'pill',\n    },\n  },\n)\n\nexport type ChipColor = NonNullable<VariantProps<typeof chipVariants>['color']>\nexport type ChipVariant = NonNullable<VariantProps<typeof chipVariants>['variant']>\n\nconst DOT_COLORS: Record<ChipColor, string> = {\n  default: 'bg-gray-400 dark:bg-gray-400',\n  brand: 'bg-brand-500 dark:bg-brand-400',\n  info: 'bg-blue-light-500 dark:bg-blue-light-400',\n  success: 'bg-success-500 dark:bg-success-400',\n  warning: 'bg-warning-500 dark:bg-warning-400',\n  danger: 'bg-error-500 dark:bg-error-400',\n  violet: 'bg-theme-purple-500',\n}\n\nexport interface ChipProps\n  extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'color'>,\n    VariantProps<typeof chipVariants> {\n  label?: React.ReactNode\n  icon?: React.ReactNode\n  avatar?: React.ReactNode\n  image?: string\n  dot?: boolean\n  removable?: boolean\n  closable?: boolean\n  onRemove?: () => void\n  removeAriaLabel?: string\n  disabled?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ChipLabels>\n}\n\nexport function Chip({\n  label,\n  children,\n  icon,\n  avatar,\n  image,\n  dot,\n  variant,\n  color = 'default',\n  size,\n  shape = 'pill',\n  removable,\n  closable,\n  onRemove,\n  removeAriaLabel,\n  disabled,\n  className,\n  labels, ...props\n}: ChipProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const canRemove = Boolean((removable ?? closable) && !disabled)\n  const content = label ?? children\n  const textLabel = typeof content === 'string' ? content : undefined\n\n  return (\n    <span\n      className={cn(\n        chipVariants({ variant, color, size, shape }),\n        (avatar || image) && 'pl-1',\n        canRemove && 'pr-1',\n        disabled && 'opacity-50 pointer-events-none',\n        className,\n      )}\n      {...props}\n    >\n      {image ? (\n        <img\n          src={image}\n          alt=\"\"\n          className=\"size-4.5 shrink-0 rounded-full object-cover\"\n        />\n      ) : avatar ? (\n        <span className=\"inline-flex size-4.5 shrink-0 items-center justify-center overflow-hidden rounded-full text-[10px]\">\n          {avatar}\n        </span>\n      ) : dot ? (\n        <i\n          aria-hidden=\"true\"\n          className={cn(\n            'size-1.5 shrink-0 rounded-full',\n            variant === 'solid' ? 'bg-white/90' : DOT_COLORS[color ?? 'default'],\n          )}\n        />\n      ) : icon ? (\n        <span className=\"inline-flex shrink-0 items-center [&_svg]:size-3.5\">{icon}</span>\n      ) : null}\n      <span className=\"min-w-0 truncate\">{content}</span>\n      {canRemove ? (\n        <button\n          type=\"button\"\n          aria-label={\n            removeAriaLabel ??\n            (textLabel\n              ? select(`移除 ${textLabel}`, `Remove ${textLabel}`)\n              : select('移除', 'Remove'))\n          }\n          onClick={(e) => {\n            e.stopPropagation()\n            onRemove?.()\n          }}\n          className=\"inline-flex size-4 shrink-0 items-center justify-center rounded-full opacity-70 transition-opacity hover:bg-black/10 hover:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:hover:bg-white/15\"\n        >\n          <X className=\"size-3\" />\n        </button>\n      ) : null}\n    </span>\n  )\n}\n\nexport interface TagProps extends Omit<ChipProps, 'shape' | 'color'> {\n  severity?: ChipColor\n  color?: ChipColor\n  rounded?: boolean\n  bordered?: boolean\n  onClose?: () => void\n}\n\nexport function Tag({\n  severity,\n  color,\n  rounded = false,\n  bordered = false,\n  variant,\n  onClose,\n  onRemove,\n  closable,\n  removable,\n  ...props\n}: TagProps) {\n  return (\n    <Chip\n      color={color ?? severity ?? 'brand'}\n      variant={variant ?? (bordered ? 'outline' : 'subtle')}\n      shape={rounded ? 'pill' : 'rounded'}\n      closable={closable ?? removable ?? Boolean(onClose || onRemove)}\n      onRemove={onRemove ?? onClose}\n      {...props}\n    />\n  )\n}\n\nexport { chipVariants }\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "chip",
+    "legacySlug": "vela-chip",
+    "aliases": [
+      "vela-chip"
+    ],
+    "version": "2.0.2",
+    "sha256": "95187cece1ec55ad",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/chip.tsx",
+    "importPath": "@/components/vela/ui/chip",
+    "exports": [
+      "Chip",
+      "ChipColor",
+      "ChipLabels",
+      "ChipProps",
+      "ChipVariant",
+      "Tag",
+      "TagProps",
+      "chipVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ChipLabels"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Textarea",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/textarea.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/textarea",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-success": "var(--v-success)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/textarea.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/textarea.tsx",
+      "content": "// @vela-source: textarea @2.0.2 sha256:b4dcb3af98bdd3b9\n'use client';\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nconst textareaVariants = cva(\n  \"flex w-full resize-y rounded-lg border bg-v-surface px-4 py-3 text-sm text-v-fg shadow-v-btn-secondary backdrop-blur-[var(--v-glass-blur,0px)] transition-[background-color,border-color,box-shadow] duration-150 placeholder:text-v-fg-subtle focus-visible:outline-hidden disabled:cursor-not-allowed disabled:bg-v-muted disabled:opacity-45\",\n  {\n    variants: {\n      variant: {\n        default:\n          \"border-v-border-strong focus-visible:border-v-accent focus-visible:ring-2 focus-visible:ring-v-accent-ring\",\n        error:\n          \"border-v-danger focus-visible:border-v-danger focus-visible:ring-2 focus-visible:ring-v-danger/30\",\n        success:\n          \"border-v-success focus-visible:border-v-success focus-visible:ring-2 focus-visible:ring-v-success/30\",\n      },\n      autosize: {\n        true: \"resize-none overflow-hidden\",\n        false: \"min-h-[120px]\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n      autosize: false,\n    },\n  },\n);\n\nconst LINE_HEIGHT_PX = 20;\nconst VERTICAL_PADDING_PX = 24;\n\nexport interface TextareaProps\n  extends React.ComponentProps<\"textarea\">,\n    VariantProps<typeof textareaVariants> {\n  autosize?: boolean;\n  minRows?: number;\n  maxRows?: number;\n  showCount?: boolean;\n}\n\nfunction resizeTextarea(\n  element: HTMLTextAreaElement,\n  minRows: number,\n  maxRows?: number,\n) {\n  element.style.height = \"auto\";\n  const minHeight = minRows * LINE_HEIGHT_PX + VERTICAL_PADDING_PX;\n  const maxHeight = maxRows ? maxRows * LINE_HEIGHT_PX + VERTICAL_PADDING_PX : undefined;\n  const nextHeight = Math.max(minHeight, element.scrollHeight);\n  element.style.height = `${maxHeight ? Math.min(nextHeight, maxHeight) : nextHeight}px`;\n  element.style.overflowY = maxHeight && nextHeight > maxHeight ? \"auto\" : \"hidden\";\n}\n\nconst Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(\n  (\n    {\n      className,\n      variant,\n      autosize = false,\n      minRows = 3,\n      maxRows,\n      showCount = false,\n      maxLength,\n      onChange,\n      value,\n      defaultValue,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe();\n    const innerRef = React.useRef<HTMLTextAreaElement | null>(null);\n    const [charCount, setCharCount] = React.useState<number>(() =>\n      String(value ?? defaultValue ?? \"\").length,\n    );\n\n    const setRefs = React.useCallback(\n      (node: HTMLTextAreaElement | null) => {\n        innerRef.current = node;\n        if (typeof ref === \"function\") {\n          ref(node);\n        } else if (ref) {\n          ref.current = node;\n        }\n      },\n      [ref],\n    );\n\n    React.useEffect(() => {\n      if (value !== undefined) {\n        setCharCount(String(value).length);\n      }\n      if (!autosize || !innerRef.current) return;\n      resizeTextarea(innerRef.current, minRows, maxRows);\n    }, [autosize, minRows, maxRows, value, defaultValue]);\n\n    const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {\n      if (autosize) {\n        resizeTextarea(event.currentTarget, minRows, maxRows);\n      }\n      setCharCount(event.currentTarget.value.length);\n      onChange?.(event);\n    };\n\n    const textareaEl = (\n      <textarea\n        data-slot=\"textarea\"\n        data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n        className={cn(\n          textareaVariants({ variant, autosize }),\n          reducedMotion && \"transition-none\",\n          className,\n        )}\n        ref={setRefs}\n        rows={autosize ? minRows : undefined}\n        maxLength={maxLength}\n        value={value}\n        defaultValue={defaultValue}\n        onChange={handleChange}\n        {...props}\n      />\n    );\n\n    if (!showCount) {\n      return textareaEl;\n    }\n\n    return (\n      <div className=\"relative w-full\">\n        {textareaEl}\n        <span\n          data-slot=\"textarea-count\"\n          className=\"mt-1 flex justify-end font-mono text-[11px] tabular-nums text-v-fg-subtle\"\n        >\n          {maxLength !== undefined ? `${charCount} / ${maxLength}` : charCount}\n        </span>\n      </div>\n    );\n  },\n);\nTextarea.displayName = \"Textarea\";\n\nexport { Textarea, textareaVariants };\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "textarea",
+    "legacySlug": "vela-textarea",
+    "aliases": [
+      "vela-textarea"
+    ],
+    "version": "2.0.2",
+    "sha256": "b4dcb3af98bdd3b9",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/textarea.tsx",
+    "importPath": "@/components/vela/ui/textarea",
+    "exports": [
+      "Textarea",
+      "TextareaProps",
+      "textareaVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-textarea"
+  }
+}

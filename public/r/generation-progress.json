@@ -1,0 +1,121 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "generation-progress",
+  "type": "registry:component",
+  "title": "Generation Progress",
+  "description": "Standalone @vela/ai module (ai/src/chat/generation-progress.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/generation-progress",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/drawn-check.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/generation-progress.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/generation-progress.tsx",
+      "content": "// @vela-source: generation-progress @2.0.2 sha256:0086c32c726d96cb\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { AlertCircle } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { DrawnCheck } from '@/lib/vela/drawn-check'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport type GenerationStageStatus = 'pending' | 'active' | 'done' | 'error'\n\nexport interface GenerationStage {\n  id: string\n  label: string\n  detail?: string\n  status: GenerationStageStatus\n}\n\nexport interface GenerationProgressProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {\n  /** Ordered list of pipeline stages */\n  stages: readonly GenerationStage[]\n  /** Optional headline */\n  title?: React.ReactNode\n  /** Optional elapsed time string (e.g. \"2.4s\") */\n  elapsed?: string\n}\n\n/**\n * GenerationProgress — multi-stage AI progress rail with animated OKLCH progress bar,\n * breathing active node, and `<DrawnCheck />` completed stages.\n */\nexport const GenerationProgress = React.forwardRef<HTMLDivElement, GenerationProgressProps>(\n  ({ stages, title, elapsed, className, ...props }, ref) => {\n    const reducedMotion = useReducedMotionSafe()\n    const total = Math.max(1, stages.length)\n    const completedCount = stages.filter((s) => s.status === 'done').length\n    const activeCount = stages.filter((s) => s.status === 'active').length\n    const progressRatio = Math.min(1, (completedCount + activeCount * 0.5) / total)\n\n    return (\n      <div\n        ref={ref}\n        role=\"region\"\n        aria-label={typeof title === 'string' ? title : 'Generation progress'}\n        data-slot=\"generation-progress\"\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn(\n          'rounded-2xl border border-v-border-card bg-v-surface p-4 text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          className,\n        )}\n        {...props}\n      >\n        {(title || elapsed) ? (\n          <div className=\"mb-3 flex items-center justify-between gap-2 text-xs\">\n            {title ? <span className=\"font-semibold text-v-fg\">{title}</span> : <span />}\n            {elapsed ? (\n              <span className=\"font-mono text-[11px] tabular-nums text-v-fg-muted\">\n                {elapsed}\n              </span>\n            ) : null}\n          </div>\n        ) : null}\n\n        {/* Progress rail */}\n        <div\n          role=\"progressbar\"\n          aria-valuemin={0}\n          aria-valuemax={100}\n          aria-valuenow={Math.round(progressRatio * 100)}\n          className=\"mb-3.5 h-1.5 w-full overflow-hidden rounded-full bg-v-track\"\n        >\n          <motion.div\n            initial={false}\n            animate={{ scaleX: progressRatio }}\n            transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n            style={{ transformOrigin: 'left center' }}\n            className=\"h-full w-full rounded-full bg-v-accent\"\n          />\n        </div>\n\n        {/* Stage list */}\n        <ol className=\"space-y-2.5\">\n          {stages.map((stage) => {\n            const isDone = stage.status === 'done'\n            const isActive = stage.status === 'active'\n            const isError = stage.status === 'error'\n            return (\n              <li\n                key={stage.id}\n                data-slot=\"generation-stage\"\n                data-status={stage.status}\n                className=\"flex items-center gap-2.5 text-xs\"\n              >\n                <span\n                  className={cn(\n                    'relative inline-flex size-5 shrink-0 items-center justify-center rounded-full',\n                    isDone && 'bg-v-success-soft text-v-success-text',\n                    isActive && 'bg-v-accent-soft text-v-accent-text',\n                    isError && 'bg-v-danger-soft text-v-danger-text',\n                    stage.status === 'pending' && 'bg-v-muted text-v-fg-subtle',\n                  )}\n                >\n                  {isDone ? (\n                    <DrawnCheck size={12} strokeWidth={2.5} />\n                  ) : isError ? (\n                    <AlertCircle className=\"size-3.5\" aria-hidden=\"true\" />\n                  ) : isActive ? (\n                    <>\n                      {!reducedMotion ? (\n                        <motion.span\n                          aria-hidden=\"true\"\n                          animate={{ scale: [1, 1.8, 1], opacity: [0.65, 0, 0.65] }}\n                          transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}\n                          className=\"absolute inset-0 rounded-full bg-v-accent/40\"\n                        />\n                      ) : null}\n                      <span className=\"relative size-2 rounded-full bg-v-accent\" />\n                    </>\n                  ) : (\n                    <span className=\"size-1.5 rounded-full bg-current opacity-60\" />\n                  )}\n                </span>\n\n                <span\n                  className={cn(\n                    'min-w-0 flex-1 truncate',\n                    isActive\n                      ? 'font-semibold text-v-fg'\n                      : isDone\n                        ? 'text-v-fg-muted'\n                        : isError\n                          ? 'font-medium text-v-danger-text'\n                          : 'text-v-fg-subtle',\n                  )}\n                >\n                  {stage.label}\n                </span>\n\n                {stage.detail ? (\n                  <span className=\"shrink-0 font-mono text-[11px] tabular-nums text-v-fg-subtle\">\n                    {stage.detail}\n                  </span>\n                ) : null}\n              </li>\n            )\n          })}\n        </ol>\n      </div>\n    )\n  },\n)\nGenerationProgress.displayName = 'GenerationProgress'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "generation-progress",
+    "legacySlug": "vela-generation-progress",
+    "aliases": [
+      "vela-generation-progress"
+    ],
+    "version": "2.0.2",
+    "sha256": "0086c32c726d96cb",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/generation-progress.tsx",
+    "importPath": "@/components/vela/ai/generation-progress",
+    "exports": [
+      "GenerationProgress",
+      "GenerationProgressProps",
+      "GenerationStage",
+      "GenerationStageStatus"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feature-grid",
+  "type": "registry:component",
+  "title": "Feature Grid",
+  "description": "Standalone @vela/growth module (growth/src/sections/feature-grid.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/feature-grid",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/growth-theme.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "shadow-theme-sm": "0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06)",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/growth/feature-grid.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/feature-grid.tsx",
+      "content": "// @vela-source: feature-grid @2.0.2 sha256:2ae6b25aa4985267\nimport type { ReactNode } from 'react'\nimport { cn } from '@/lib/vela/utils'\nimport { Badge } from '@/components/vela/ui/badge'\n\nexport interface FeatureItem {\n  id?: string\n  icon?: ReactNode\n  title: string\n  description: ReactNode\n  badge?: string\n  href?: string\n}\n\nexport interface FeatureGridProps {\n  eyebrow?: ReactNode\n  title?: ReactNode\n  subtitle?: ReactNode\n  items: readonly FeatureItem[]\n  /** 桌面端网格列数（2 / 3 / 4，默认 3） */\n  columns?: 2 | 3 | 4\n  align?: 'left' | 'center'\n  className?: string\n}\n\nconst GRID_COLUMNS_CLASS: Record<2 | 3 | 4, string> = {\n  2: 'grid-cols-1 sm:grid-cols-2',\n  3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',\n  4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',\n}\n\nexport function FeatureGrid({\n  eyebrow,\n  title,\n  subtitle,\n  items,\n  columns = 3,\n  align = 'left',\n  className,\n}: FeatureGridProps) {\n  return (\n    <section data-slot=\"feature-grid\" data-columns={columns} className={cn('space-y-6', className)}>\n      {eyebrow || title || subtitle ? (\n        <div className={cn('space-y-2', align === 'center' && 'mx-auto max-w-2xl text-center')}>\n          {eyebrow ? (\n            <p className=\"text-xs font-semibold tracking-wider text-brand-600 uppercase dark:text-brand-400\">\n              {eyebrow}\n            </p>\n          ) : null}\n          {title ? (\n            <h2 className=\"text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl dark:text-white\">\n              {title}\n            </h2>\n          ) : null}\n          {subtitle ? (\n            <p className=\"text-sm leading-6 text-gray-500 dark:text-gray-400\">{subtitle}</p>\n          ) : null}\n        </div>\n      ) : null}\n\n      <div className={cn('grid gap-4', GRID_COLUMNS_CLASS[columns])}>\n        {items.map((item, idx) => {\n          const cardContent = (\n            <div className=\"flex h-full flex-col gap-3 rounded-[var(--growth-radius-card,0.875rem)] border border-gray-200 bg-white p-5 shadow-theme-xs transition-all hover:border-brand-300 hover:shadow-theme-sm dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-500/40\">\n              <div className=\"flex items-start justify-between gap-2\">\n                {item.icon ? (\n                  <span className=\"flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300\">\n                    {item.icon}\n                  </span>\n                ) : null}\n                {item.badge ? (\n                  <Badge size=\"xs\" color=\"primary\" variant=\"light\">\n                    {item.badge}\n                  </Badge>\n                ) : null}\n              </div>\n              <div className=\"space-y-1.5\">\n                <h3 className=\"text-sm font-semibold text-gray-900 dark:text-white\">\n                  {item.title}\n                </h3>\n                <p className=\"text-xs leading-5 text-gray-600 dark:text-gray-400\">\n                  {item.description}\n                </p>\n              </div>\n            </div>\n          )\n\n          if (item.href) {\n            return (\n              <a\n                key={item.id ?? `${item.title}-${idx}`}\n                href={item.href}\n                className=\"block min-w-0 max-w-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/40\"\n              >\n                {cardContent}\n              </a>\n            )\n          }\n\n          return <div key={item.id ?? `${item.title}-${idx}`} className=\"min-w-0 max-w-full\">{cardContent}</div>\n        })}\n      </div>\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "feature-grid",
+    "legacySlug": "vela-feature-grid",
+    "aliases": [
+      "vela-feature-grid"
+    ],
+    "version": "2.0.2",
+    "sha256": "2ae6b25aa4985267",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/sections/feature-grid.tsx",
+    "importPath": "@/components/vela/growth/feature-grid",
+    "exports": [
+      "FeatureGrid",
+      "FeatureGridProps",
+      "FeatureItem"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

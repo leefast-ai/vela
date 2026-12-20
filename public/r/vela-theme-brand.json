@@ -1,0 +1,56 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-brand",
+  "type": "registry:ui",
+  "title": "Theme Brand",
+  "description": "Standalone @vela/ui module (ui/src/layouts/theme-brand.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/theme-brand",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/components/vela/ui/theme-brand.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/theme-brand.tsx",
+      "content": "// @vela-source: theme-brand @2.0.2 sha256:63d92c7a1bf397e0\n'use client';\n\nimport { useEffect, type HTMLAttributes } from 'react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface ThemeBrandLogoProps extends HTMLAttributes<HTMLSpanElement> {\n  /** 浅色主题下使用的品牌 Logo 地址 */\n  lightSrc: string\n  /** 深色主题下使用的品牌 Logo 地址（未传时回退至 lightSrc） */\n  darkSrc?: string\n  /** Logo 无障碍替代文本 */\n  alt?: string\n  /** 内部 img 的自定义类名 */\n  imgClassName?: string\n  /** 强制使用深色背景反白版本（如深色登录页左侧英雄区） */\n  inverse?: boolean\n  width?: number | string\n  height?: number | string\n}\n\n/**\n * 浅/深色自适应品牌 Logo 组件，随根节点 `.dark` 类平滑切换。\n */\nexport function ThemeBrandLogo({\n  lightSrc,\n  darkSrc,\n  alt = '',\n  className,\n  imgClassName,\n  inverse = false,\n  width,\n  height,\n  ...props\n}: ThemeBrandLogoProps) {\n  const resolvedDarkSrc = darkSrc ?? lightSrc\n  const sharedImgClass = cn('size-full object-contain transition-opacity duration-150', imgClassName)\n\n  return (\n    <span\n      data-slot=\"theme-brand-logo\"\n      className={cn('inline-flex shrink-0 items-center justify-center', className)}\n      {...props}\n    >\n      {inverse || !darkSrc ? (\n        <img\n          src={inverse ? resolvedDarkSrc : lightSrc}\n          alt={alt}\n          width={width}\n          height={height}\n          className={sharedImgClass}\n        />\n      ) : (\n        <>\n          <img\n            src={lightSrc}\n            alt={alt}\n            width={width}\n            height={height}\n            data-theme-variant=\"light\"\n            className={cn(sharedImgClass, 'dark:hidden')}\n          />\n          <img\n            src={resolvedDarkSrc}\n            alt={alt}\n            width={width}\n            height={height}\n            data-theme-variant=\"dark\"\n            className={cn(sharedImgClass, 'hidden dark:block')}\n          />\n        </>\n      )}\n    </span>\n  )\n}\n\nfunction isDarkThemeActive(mediaQuery: MediaQueryList | null): boolean {\n  if (typeof document === 'undefined') return false\n  const root = document.documentElement\n  if (root.classList.contains('dark')) return true\n  if (root.classList.contains('light')) return false\n  return Boolean(mediaQuery?.matches)\n}\n\n/**\n * 监听 `document.documentElement` 的 `.dark` 类及系统 `prefers-color-scheme`，\n * 自动同步浏览器标签页 `<link rel=\"icon\">` 地址。\n */\nexport function useThemeFavicon(lightHref: string, darkHref?: string) {\n  useEffect(() => {\n    if (typeof document === 'undefined' || !lightHref) return\n\n    const mediaQuery =\n      typeof window !== 'undefined' && typeof window.matchMedia === 'function'\n        ? window.matchMedia('(prefers-color-scheme: dark)')\n        : null\n\n    const syncFavicon = () => {\n      const dark = isDarkThemeActive(mediaQuery)\n      const targetHref = dark && darkHref ? darkHref : lightHref\n\n      let link = document.head.querySelector<HTMLLinkElement>('link[rel=\"icon\"]')\n      if (!link) {\n        link = document.createElement('link')\n        link.rel = 'icon'\n        document.head.appendChild(link)\n      }\n      if (link.getAttribute('href') !== targetHref) {\n        link.setAttribute('href', targetHref)\n      }\n    }\n\n    syncFavicon()\n\n    const observer =\n      typeof MutationObserver !== 'undefined'\n        ? new MutationObserver(() => syncFavicon())\n        : null\n    observer?.observe(document.documentElement, {\n      attributes: true,\n      attributeFilter: ['class'],\n    })\n\n    const onMediaChange = () => syncFavicon()\n    if (mediaQuery) {\n      if (typeof mediaQuery.addEventListener === 'function') {\n        mediaQuery.addEventListener('change', onMediaChange)\n      } else if (typeof mediaQuery.addListener === 'function') {\n        mediaQuery.addListener(onMediaChange)\n      }\n    }\n\n    return () => {\n      observer?.disconnect()\n      if (mediaQuery) {\n        if (typeof mediaQuery.removeEventListener === 'function') {\n          mediaQuery.removeEventListener('change', onMediaChange)\n        } else if (typeof mediaQuery.removeListener === 'function') {\n          mediaQuery.removeListener(onMediaChange)\n        }\n      }\n    }\n  }, [lightHref, darkHref])\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "theme-brand",
+    "legacySlug": "vela-theme-brand",
+    "aliases": [
+      "vela-theme-brand"
+    ],
+    "version": "2.0.2",
+    "sha256": "63d92c7a1bf397e0",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/layouts/theme-brand.tsx",
+    "importPath": "@/components/vela/ui/theme-brand",
+    "exports": [
+      "ThemeBrandLogo",
+      "ThemeBrandLogoProps",
+      "useThemeFavicon"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-theme-brand"
+  }
+}

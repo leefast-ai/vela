@@ -1,0 +1,84 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radar-chart-card",
+  "type": "registry:component",
+  "title": "Radar Chart Card",
+  "description": "Standalone @vela/charts module (charts/src/radar-chart-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/radar-chart-card",
+  "dependencies": [
+    "motion"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/apex-chart.json",
+    "https://vela.leefast.com/r/chart-card.json",
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/series.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8"
+    },
+    "light": {
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/radar-chart-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/radar-chart-card.tsx",
+      "content": "// @vela-source: radar-chart-card @2.0.2 sha256:b8c74bd7b289285c\n'use client';\n\nimport { useMemo, useState, type ReactNode } from 'react'\nimport type { ApexOptions } from '@/components/vela/charts/chart-theme'\nimport { ApexChart } from '@/components/vela/charts/apex-chart'\nimport { ChartCard, type ChartTrendBadge } from '@/components/vela/charts/chart-card'\nimport {\n  getChartThemeTokens,\n  resolveSeriesColor,\n  useIsDarkTheme,\n  type ChartPaletteName,\n} from '@/components/vela/charts/chart-theme'\nimport { formatChartValue } from '@/components/vela/charts/series'\nimport { motion } from 'motion/react'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface RadarChartSeries {\n  id?: string\n  label: string\n  color?: string\n  data: readonly number[]\n}\n\nexport interface RadarChartCardProps {\n  title: string\n  description?: string\n  categories: readonly string[]\n  series: readonly RadarChartSeries[]\n  max?: number\n  unit?: string\n  palette?: ChartPaletteName\n  height?: number\n  trend?: ChartTrendBadge\n  status?: ReactNode\n  actions?: ReactNode\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  expandable?: boolean\n  className?: string\n}\n\nexport function RadarChartCard({\n  title,\n  description,\n  categories,\n  series,\n  max,\n  unit = '',\n  palette = 'brand',\n  height = 280,\n  trend,\n  status,\n  actions,\n  loading = false,\n  error,\n  onRetry,\n  expandable = false,\n  className,\n}: RadarChartCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const isDark = useIsDarkTheme()\n  const tokens = useMemo(() => getChartThemeTokens(isDark, palette), [isDark, palette])\n  const [solo, setSolo] = useState<string | null>(null)\n\n  const normalized = useMemo(\n    () =>\n      series.map((s, i) => ({\n        ...s,\n        resolvedId: s.id ?? `${s.label}-${i}`,\n        resolvedColor: resolveSeriesColor(tokens, i, s.color),\n      })),\n    [series, tokens],\n  )\n\n  const active = useMemo(\n    () =>\n      normalized.some((s) => s.resolvedId === solo)\n        ? normalized.filter((s) => s.resolvedId === solo)\n        : normalized,\n    [normalized, solo],\n  )\n\n  const options = useMemo<ApexOptions>(\n    () => ({\n      chart: {\n        type: 'radar',\n        background: 'transparent',\n        fontFamily: tokens.fontFamily,\n        toolbar: { show: false },\n      },\n      colors: active.map((s) => s.resolvedColor),\n      legend: { show: false },\n      stroke: { width: 2 },\n      fill: { opacity: isDark ? 0.2 : 0.18 },\n      markers: {\n        size: 3.5,\n        strokeColors: tokens.surface,\n        strokeWidth: 1.5,\n      },\n      xaxis: {\n        categories: [...categories],\n        labels: {\n          style: {\n            colors: categories.map(() => tokens.muted),\n            fontSize: '11px',\n          },\n        },\n      },\n      yaxis: {\n        show: false,\n        max,\n      },\n      plotOptions: {\n        radar: {\n          polygons: {\n            strokeColors: tokens.border,\n            connectorColors: tokens.border,\n            fill: { colors: ['transparent'] },\n          },\n        },\n      },\n      tooltip: {\n        enabled: true,\n        theme: isDark ? 'dark' : 'light',\n        y: {\n          formatter: (val: number | null | undefined) =>\n            typeof val === 'number' && Number.isFinite(val)\n              ? `${formatChartValue(val)}${unit ? ' ' + unit : ''}`\n              : '—',\n        },\n      },\n    }),\n    [active, categories, isDark, max, tokens, unit],\n  )\n\n  const apexSeries = useMemo(\n    () => active.map((s) => ({ name: s.label, data: [...s.data] })),\n    [active],\n  )\n\n  return (\n    <motion.div data-slot=\"chart-motion-shell\" data-reduced-motion={reducedMotion ? 'true' : 'false'} className=\"min-w-0 text-[var(--v-fg)]\">\n    <ChartCard\n      title={title}\n      description={description}\n      trend={trend}\n      status={status}\n      actions={actions}\n      loading={loading}\n      error={error}\n      onRetry={onRetry}\n      empty={series.length === 0 || categories.length === 0}\n      expandable={expandable}\n      className={className}\n    >\n      <div className=\"mb-1 flex flex-wrap items-center gap-2\">\n        {normalized.map((s) => {\n          const isSolo = solo === s.resolvedId\n          return (\n            <button\n              type=\"button\"\n              key={s.resolvedId}\n              aria-pressed={isSolo}\n              onClick={() => setSolo((prev) => (prev === s.resolvedId ? null : s.resolvedId))}\n              className={\n                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ' +\n                (isSolo\n                  ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-300'\n                  : 'border-v-border-hairline bg-v-surface text-v-fg-muted hover:bg-v-subtle ')\n              }\n            >\n              <i className=\"size-2 rounded-full\" style={{ backgroundColor: s.resolvedColor }} />\n              <span>{s.label}</span>\n            </button>\n          )\n        })}\n      </div>\n      <ApexChart type=\"radar\" height={height} series={apexSeries} options={options} />\n    </ChartCard>\n    </motion.div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "radar-chart-card",
+    "legacySlug": "vela-radar-chart-card",
+    "aliases": [
+      "vela-radar-chart-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "b8c74bd7b289285c",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/radar-chart-card.tsx",
+    "importPath": "@/components/vela/charts/radar-chart-card",
+    "exports": [
+      "RadarChartCard",
+      "RadarChartCardProps",
+      "RadarChartSeries"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

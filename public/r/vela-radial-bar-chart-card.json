@@ -1,0 +1,79 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radial-bar-chart-card",
+  "type": "registry:component",
+  "title": "Radial Bar Chart Card",
+  "description": "Standalone @vela/charts module (charts/src/radial-bar-chart-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/radial-bar-chart-card",
+  "dependencies": [
+    "motion"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/apex-chart.json",
+    "https://vela.leefast.com/r/chart-card.json",
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-subtle": "var(--v-subtle)"
+    },
+    "light": {
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-subtle": "oklch(0.966 0.004 260)"
+    },
+    "dark": {
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-subtle": "oklch(0.195 0.009 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/radial-bar-chart-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/radial-bar-chart-card.tsx",
+      "content": "// @vela-source: radial-bar-chart-card @2.0.2 sha256:d5b6399d8b0a5ef8\n'use client';\n\nimport { useMemo, type ReactNode } from 'react'\nimport type { ApexOptions } from '@/components/vela/charts/chart-theme'\n\nimport { ApexChart } from '@/components/vela/charts/apex-chart'\nimport { ChartCard, type ChartTrendBadge } from '@/components/vela/charts/chart-card'\nimport { motion } from 'motion/react'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport {\n  getChartThemeTokens,\n  resolveSeriesColor,\n  useIsDarkTheme,\n  type ChartPaletteName,\n} from '@/components/vela/charts/chart-theme'\n\nexport interface RadialBarChartCardLabels {\n  overall: string\n}\n\nexport const DEFAULT_RADIAL_BAR_CHART_CARD_LABELS: RadialBarChartCardLabels = {\n  overall: \"Overall\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof RadialBarChartCardLabels>> = {\n  \"Overall\": \"overall\",\n}\nfunction _useStandaloneLocale(labels?: Partial<RadialBarChartCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface RadialBarRing {\n  label: string\n  value: number\n  color?: string\n  displayValue?: string\n}\n\nexport interface RadialBarChartCardProps {\n  title: string\n  description?: string\n  rings: readonly RadialBarRing[]\n  variant?: 'circle' | 'gauge'\n  semiCircle?: boolean\n  centerLabel?: string\n  centerValue?: ReactNode\n  palette?: ChartPaletteName\n  height?: number\n  trend?: ChartTrendBadge\n  status?: ReactNode\n  actions?: ReactNode\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  expandable?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<RadialBarChartCardLabels>\n}\n\nexport function RadialBarChartCard({\n  title,\n  description,\n  rings,\n  variant = 'circle',\n  semiCircle = false,\n  centerLabel,\n  centerValue,\n  palette = 'brand',\n  height = 240,\n  trend,\n  status,\n  actions,\n  loading = false,\n  error,\n  onRetry,\n  expandable = false,\n  className,\n labels, }: RadialBarChartCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const isDark = useIsDarkTheme()\n  const tokens = useMemo(() => getChartThemeTokens(isDark, palette), [isDark, palette])\n  const isSemi = semiCircle || variant === 'gauge'\n\n  const percentages = useMemo(\n    () =>\n      rings.map((r) =>\n        Number.isFinite(r.value) ? Math.min(100, Math.max(0, Number(r.value.toFixed(1)))) : 0,\n      ),\n    [rings],\n  )\n\n  const colors = useMemo(\n    () => rings.map((r, i) => resolveSeriesColor(tokens, i, r.color)),\n    [rings, tokens],\n  )\n\n  const avgValue = useMemo(\n    () =>\n      percentages.length\n        ? Math.round((percentages.reduce((a, b) => a + b, 0) / percentages.length) * 10) / 10\n        : 0,\n    [percentages],\n  )\n\n  const options = useMemo<ApexOptions>(\n    () => ({\n      chart: {\n        type: 'radialBar',\n        background: 'transparent',\n        fontFamily: tokens.fontFamily,\n        sparkline: { enabled: isSemi },\n        toolbar: { show: false },\n      },\n      colors,\n      labels: rings.map((r) => r.label),\n      stroke: { lineCap: 'round' },\n      plotOptions: {\n        radialBar: {\n          startAngle: isSemi ? -90 : 0,\n          endAngle: isSemi ? 90 : 360,\n          hollow: {\n            size: rings.length > 1 ? '48%' : '68%',\n          },\n          track: {\n            background: tokens.track,\n            strokeWidth: '96%',\n            margin: rings.length > 1 ? 5 : 0,\n          },\n          dataLabels: {\n            show: false,\n          },\n        },\n      },\n      tooltip: {\n        enabled: true,\n        theme: isDark ? 'dark' : 'light',\n      },\n    }),\n    [colors, isDark, isSemi, rings, tokens.fontFamily, tokens.track],\n  )\n\n  return (\n    <motion.div data-slot=\"chart-motion-shell\" data-reduced-motion={reducedMotion ? 'true' : 'false'} className=\"min-w-0 text-[var(--v-fg)]\">\n    <ChartCard\n      title={title}\n      description={description}\n      trend={trend}\n      status={status}\n      actions={actions}\n      loading={loading}\n      error={error}\n      onRetry={onRetry}\n      empty={rings.length === 0}\n      expandable={expandable}\n      className={className}\n    >\n      <div className=\"flex flex-col items-center gap-4\">\n        <div className=\"relative flex w-full items-center justify-center\">\n          <ApexChart\n            type=\"radialBar\"\n            height={height}\n            series={percentages}\n            options={options}\n          />\n          <div\n            className={\n              'pointer-events-none absolute flex flex-col items-center justify-center text-center ' +\n              (isSemi ? 'bottom-4' : 'inset-0')\n            }\n          >\n            <span className=\"ark-caption\">\n              {centerLabel ?? (rings.length === 1 ? rings[0].label : text('综合水位', 'Overall'))}\n            </span>\n            <strong className=\"mt-0.5 font-mono text-2xl font-semibold tabular-nums text-v-fg \">\n              {centerValue ?? `${rings.length === 1 ? percentages[0] : avgValue}%`}\n            </strong>\n          </div>\n        </div>\n\n        <ul className=\"grid w-full gap-2 sm:grid-cols-2\">\n          {rings.map((ring, idx) => (\n            <li\n              key={ring.label}\n              className=\"flex items-center justify-between gap-2 rounded-lg border border-v-border-hairline bg-v-subtle/60 px-3 py-2 text-xs \"\n            >\n              <span className=\"inline-flex min-w-0 items-center gap-2\">\n                <i\n                  className=\"size-2.5 shrink-0 rounded-full\"\n                  style={{ backgroundColor: colors[idx] }}\n                />\n                <span className=\"truncate text-v-fg-muted \">{ring.label}</span>\n              </span>\n              <strong className=\"font-mono font-semibold tabular-nums text-v-fg \">\n                {ring.displayValue ?? `${percentages[idx]}%`}\n              </strong>\n            </li>\n          ))}\n        </ul>\n      </div>\n    </ChartCard>\n    </motion.div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "radial-bar-chart-card",
+    "legacySlug": "vela-radial-bar-chart-card",
+    "aliases": [
+      "vela-radial-bar-chart-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "d5b6399d8b0a5ef8",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/radial-bar-chart-card.tsx",
+    "importPath": "@/components/vela/charts/radial-bar-chart-card",
+    "exports": [
+      "RadialBarChartCard",
+      "RadialBarChartCardLabels",
+      "RadialBarChartCardProps",
+      "RadialBarRing"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "RadialBarChartCardLabels",
+    "aliasedFrom": "vela-radial-bar-chart-card"
+  }
+}

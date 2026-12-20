@@ -1,0 +1,71 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "anchor-nav",
+  "type": "registry:ui",
+  "title": "Anchor Nav",
+  "description": "Standalone @vela/ui module (ui/src/ui/navigation/anchor-nav.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/anchor-nav",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8",
+      "color-error-500": "#f04438",
+      "color-success-400": "#32d583",
+      "color-success-500": "#12b76a",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/anchor-nav.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/anchor-nav.tsx",
+      "content": "// @vela-source: anchor-nav @2.0.2 sha256:626ec558d9b39951\n'use client';\n\nimport { useEffect, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react'\nimport { CheckCircle2 } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface AnchorNavLabels {\n  onThisPage: string\n  pageAnchorNavigation: string\n  completed: string\n}\n\nexport const DEFAULT_ANCHOR_NAV_LABELS: AnchorNavLabels = {\n  onThisPage: \"On this page\",\n  pageAnchorNavigation: \"Page anchor navigation\",\n  completed: \"Completed\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof AnchorNavLabels>> = {\n  \"On this page\": \"onThisPage\",\n  \"Page anchor navigation\": \"pageAnchorNavigation\",\n  \"Completed\": \"completed\",\n}\nfunction _useStandaloneLocale(labels?: Partial<AnchorNavLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface AnchorNavItem {\n  id: string\n  title: ReactNode\n  subtitle?: ReactNode\n  badge?: ReactNode\n  errorCount?: number\n  status?: 'complete' | 'error' | 'pending'\n  children?: readonly AnchorNavItem[]\n}\n\nexport interface AnchorNavProps extends Omit<HTMLAttributes<HTMLElement>, 'onSelect'> {\n  items: readonly AnchorNavItem[]\n  activeId?: string\n  defaultActiveId?: string\n  onSelect?: (id: string, item: AnchorNavItem) => void\n  heading?: ReactNode\n  offsetTop?: number\n  sticky?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<AnchorNavLabels>\n}\n\nfunction flattenItems(\n  items: readonly AnchorNavItem[],\n  depth = 0,\n): { item: AnchorNavItem; depth: number }[] {\n  const out: { item: AnchorNavItem; depth: number }[] = []\n  for (const item of items) {\n    out.push({ item, depth })\n    if (item.children?.length) {\n      out.push(...flattenItems(item.children, depth + 1))\n    }\n  }\n  return out\n}\n\nexport function AnchorNav({\n  items,\n  activeId: controlledActive,\n  defaultActiveId,\n  onSelect,\n  heading,\n  offsetTop = 96,\n  sticky = true,\n  className,\n  labels, ...props\n}: AnchorNavProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedHeading = heading !== undefined ? heading : select('章节导航', 'On this page')\n  const flat = useMemo(() => flattenItems(items), [items])\n  const [internalActive, setInternalActive] = useState(\n    () => defaultActiveId ?? flat[0]?.item.id ?? '',\n  )\n  const currentId = controlledActive ?? internalActive\n\n  useEffect(() => {\n    if (controlledActive !== undefined || typeof document === 'undefined') return\n    const ids = flat.map((f) => f.item.id)\n    if (ids.length === 0) return\n\n    const onScroll = () => {\n      let bestId = ids[0]\n      for (const id of ids) {\n        const el = document.getElementById(id)\n        if (!el) continue\n        const rect = el.getBoundingClientRect()\n        if (rect.top <= offsetTop + 24) {\n          bestId = id\n        }\n      }\n      setInternalActive(bestId)\n    }\n\n    window.addEventListener('scroll', onScroll, { passive: true })\n    return () => window.removeEventListener('scroll', onScroll)\n  }, [controlledActive, flat, offsetTop])\n\n  const handleClick = (item: AnchorNavItem) => {\n    if (controlledActive === undefined) setInternalActive(item.id)\n    onSelect?.(item.id, item)\n    if (typeof document !== 'undefined') {\n      const target = document.getElementById(item.id)\n      target?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })\n    }\n  }\n\n  return (\n    <nav\n      aria-label={typeof resolvedHeading === 'string' ? resolvedHeading : select('页面目录锚点', 'Page anchor navigation')}\n      data-slot=\"anchor-nav\"\n      className={cn(\n        'rounded-2xl border border-gray-200 bg-white p-3.5 shadow-theme-xs dark:border-gray-800 dark:bg-gray-900',\n        sticky && 'sticky top-20',\n        className,\n      )}\n      {...props}\n    >\n      {resolvedHeading ? (\n        <div className=\"mb-2 px-2 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400\">\n          {resolvedHeading}\n        </div>\n      ) : null}\n\n      <ul className=\"relative space-y-0.5 border-l border-gray-200 dark:border-gray-800\">\n        {flat.map(({ item, depth }) => {\n          const isActive = item.id === currentId\n          const hasError = (item.errorCount ?? 0) > 0 || item.status === 'error'\n          const isComplete = !hasError && item.status === 'complete'\n\n          return (\n            <li key={item.id}>\n              <button\n                type=\"button\"\n                aria-current={isActive ? 'location' : undefined}\n                onClick={() => handleClick(item)}\n                style={{ paddingLeft: `${depth * 12 + 12}px` }}\n                className={cn(\n                  '-ml-px flex w-full items-center justify-between gap-2 rounded-r-lg border-l-2 py-1.5 pr-2.5 text-left text-xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30',\n                  isActive\n                    ? 'border-brand-500 bg-brand-50/70 font-semibold text-brand-700 dark:border-brand-400 dark:bg-brand-500/15 dark:text-brand-300'\n                    : 'border-transparent font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.04] dark:hover:text-gray-200',\n                )}\n              >\n                <span className=\"min-w-0 truncate\">{item.title}</span>\n\n                <span className=\"flex shrink-0 items-center gap-1.5\">\n                  {item.badge}\n                  {hasError ? (\n                    <span\n                      data-slot=\"anchor-error-badge\"\n                      className=\"inline-flex min-w-4.5 items-center justify-center rounded-full bg-error-500 px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-white\"\n                    >\n                      {item.errorCount ?? '!'}\n                    </span>\n                  ) : isComplete ? (\n                    <CheckCircle2\n                      aria-label={select('已完成', 'Completed')}\n                      className=\"size-3.5 text-success-500 dark:text-success-400\"\n                    />\n                  ) : null}\n                </span>\n              </button>\n            </li>\n          )\n        })}\n      </ul>\n    </nav>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "anchor-nav",
+    "legacySlug": "vela-anchor-nav",
+    "aliases": [
+      "vela-anchor-nav"
+    ],
+    "version": "2.0.2",
+    "sha256": "626ec558d9b39951",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/navigation/anchor-nav.tsx",
+    "importPath": "@/components/vela/ui/anchor-nav",
+    "exports": [
+      "AnchorNav",
+      "AnchorNavItem",
+      "AnchorNavLabels",
+      "AnchorNavProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "AnchorNavLabels"
+  }
+}

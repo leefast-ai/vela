@@ -1,0 +1,94 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "Standalone @vela/ui module (ui/src/ui/overlays/tooltip.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/tooltip",
+  "dependencies": [
+    "@radix-ui/react-tooltip",
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-inverse-fg": "var(--v-inverse-fg)",
+      "color-v-raised": "var(--v-raised)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-inverse-fg": "oklch(0.992 0.002 260)",
+      "v-raised": "oklch(1.000 0.000 0)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)"
+    },
+    "dark": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-glass-blur": "0px",
+      "v-inverse-fg": "oklch(0.165 0.008 265)",
+      "v-raised": "oklch(0.258 0.012 265)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/tooltip.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/tooltip.tsx",
+      "content": "// @vela-source: tooltip @2.0.2 sha256:3a7e75224463c757\n'use client';\n\nimport * as React from \"react\";\nimport * as TooltipPrimitive from \"@radix-ui/react-tooltip\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nconst tooltipContentVariants = cva(\n  \"z-[100025] overflow-hidden rounded-lg px-3.5 py-2 text-xs font-medium shadow-v-overlay backdrop-blur-[var(--v-glass-blur,0px)]\",\n  {\n    variants: {\n      variant: {\n        default: \"border border-v-border-card bg-v-raised text-v-fg\",\n        inverted: \"border border-v-border-strong bg-v-fg text-v-inverse-fg\",\n        minimal: \"bg-v-raised text-v-fg shadow-v-overlay\",\n      },\n    },\n    defaultVariants: { variant: \"default\" },\n  },\n);\n\nconst TooltipProvider = TooltipPrimitive.Provider;\n\ntype TooltipDismissContextValue = {\n  dismiss: () => void;\n};\n\nconst TooltipDismissContext = React.createContext<TooltipDismissContextValue | null>(null);\n\nexport type TooltipProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>;\n\n/**\n * 增强型 Tooltip Root：在触发器被点击（onPointerDown）时立即收起提示层，\n * 避免与 Popover / DropdownMenu 等点击弹层产生悬停遮挡冲突。\n */\nfunction Tooltip({ open: controlledOpen, defaultOpen = false, onOpenChange, ...props }: TooltipProps) {\n  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);\n  const isControlled = controlledOpen !== undefined;\n  const open = isControlled ? controlledOpen : uncontrolledOpen;\n\n  const handleOpenChange = React.useCallback(\n    (next: boolean) => {\n      if (!isControlled) {\n        setUncontrolledOpen(next);\n      }\n      onOpenChange?.(next);\n    },\n    [isControlled, onOpenChange],\n  );\n\n  const dismiss = React.useCallback(() => {\n    handleOpenChange(false);\n  }, [handleOpenChange]);\n\n  const ctx = React.useMemo(() => ({ dismiss }), [dismiss]);\n\n  return (\n    <TooltipDismissContext.Provider value={ctx}>\n      <TooltipPrimitive.Root open={open} onOpenChange={handleOpenChange} {...props} />\n    </TooltipDismissContext.Provider>\n  );\n}\nTooltip.displayName = TooltipPrimitive.Root.displayName ?? \"Tooltip\";\n\nconst TooltipTrigger = React.forwardRef<\n  React.ElementRef<typeof TooltipPrimitive.Trigger>,\n  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger>\n>(({ onPointerDown, onClick, ...props }, ref) => {\n  const ctx = React.useContext(TooltipDismissContext);\n  return (\n    <TooltipPrimitive.Trigger\n      ref={ref}\n      onPointerDown={(event) => {\n        ctx?.dismiss();\n        onPointerDown?.(event);\n      }}\n      onClick={(event) => {\n        ctx?.dismiss();\n        onClick?.(event);\n      }}\n      {...props}\n    />\n  );\n});\nTooltipTrigger.displayName = TooltipPrimitive.Trigger.displayName;\n\nconst TooltipContent = React.forwardRef<\n  React.ElementRef<typeof TooltipPrimitive.Content>,\n  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content> &\n    VariantProps<typeof tooltipContentVariants> & {\n      showArrow?: boolean;\n    }\n>(({ className, variant, sideOffset = 6, showArrow, children, ...props }, ref) => {\n  const reducedMotion = useReducedMotionSafe();\n  const arrowOn = showArrow ?? variant !== \"minimal\";\n\n  return (\n    <TooltipPrimitive.Portal>\n      <TooltipPrimitive.Content\n        ref={ref}\n        data-slot=\"tooltip-content\"\n        data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n        sideOffset={sideOffset}\n        className={cn(\n          tooltipContentVariants({ variant }),\n          !reducedMotion &&\n            \"animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95\",\n          className,\n        )}\n        {...props}\n      >\n        {children}\n        {arrowOn ? (\n          <TooltipPrimitive.Arrow\n            className={cn(\n              variant === \"inverted\" ? \"fill-v-fg\" : \"fill-v-raised\",\n            )}\n          />\n        ) : null}\n      </TooltipPrimitive.Content>\n    </TooltipPrimitive.Portal>\n  );\n});\nTooltipContent.displayName = TooltipPrimitive.Content.displayName;\n\nexport { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, tooltipContentVariants };\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "tooltip",
+    "legacySlug": "vela-tooltip",
+    "aliases": [
+      "vela-tooltip"
+    ],
+    "version": "2.0.2",
+    "sha256": "3a7e75224463c757",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/overlays/tooltip.tsx",
+    "importPath": "@/components/vela/ui/tooltip",
+    "exports": [
+      "Tooltip",
+      "TooltipContent",
+      "TooltipProps",
+      "TooltipProvider",
+      "TooltipTrigger",
+      "tooltipContentVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

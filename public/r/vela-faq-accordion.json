@@ -1,0 +1,62 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "faq-accordion",
+  "type": "registry:component",
+  "title": "Faq Accordion",
+  "description": "Standalone @vela/growth module (growth/src/seo/faq-accordion.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/faq-accordion",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/accordion.json",
+    "https://vela.leefast.com/r/growth-theme.json",
+    "https://vela.leefast.com/r/json-ld.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/growth/faq-accordion.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/faq-accordion.tsx",
+      "content": "// @vela-source: faq-accordion @2.0.2 sha256:4367e16878cc6afd\nimport type { ReactNode } from 'react'\nimport { Accordion, type AccordionVariant } from '@/components/vela/ui/accordion'\nimport { cn } from '@/lib/vela/utils'\nimport { JsonLd } from '@/components/vela/growth/json-ld'\n\nexport interface FaqItem {\n  id?: string\n  question: string\n  answer: ReactNode\n  /** 当 answer 为富文本 JSX 时，提供纯文本答案用于 FAQPage JSON-LD */\n  schemaAnswer?: string\n}\n\nexport interface FaqAccordionProps {\n  title?: ReactNode\n  subtitle?: ReactNode\n  items: readonly FaqItem[]\n  /** 是否同步输出 Schema.org FAQPage JSON-LD（默认 true） */\n  withSchema?: boolean\n  /** 单选展开或多选展开 */\n  type?: 'single' | 'multiple'\n  /** 默认展开项 ID */\n  defaultOpen?: string | string[]\n  /** 视觉变体 */\n  variant?: AccordionVariant\n  className?: string\n}\n\nexport function buildFaqSchema(items: readonly FaqItem[]): Record<string, unknown> {\n  return {\n    '@context': 'https://schema.org',\n    '@type': 'FAQPage',\n    mainEntity: items.map((item) => ({\n      '@type': 'Question',\n      name: item.question,\n      acceptedAnswer: {\n        '@type': 'Answer',\n        text:\n          item.schemaAnswer ??\n          (typeof item.answer === 'string' || typeof item.answer === 'number'\n            ? String(item.answer)\n            : item.question),\n      },\n    })),\n  }\n}\n\nexport function FaqAccordion({\n  title,\n  subtitle,\n  items,\n  withSchema = true,\n  type = 'single',\n  defaultOpen,\n  variant = 'bordered',\n  className,\n}: FaqAccordionProps) {\n  const accordionEntries = items.map((item, idx) => ({\n    value: item.id ?? `faq-${idx}`,\n    title: item.question,\n    content: (\n      <div className=\"text-sm leading-6 text-gray-600 dark:text-gray-300\">{item.answer}</div>\n    ),\n  }))\n\n  return (\n    <section data-slot=\"faq-accordion\" className={cn('space-y-4', className)}>\n      {title || subtitle ? (\n        <div className=\"space-y-1.5\">\n          {title ? (\n            <h2 className=\"text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl dark:text-white\">\n              {title}\n            </h2>\n          ) : null}\n          {subtitle ? (\n            <p className=\"text-sm text-gray-500 dark:text-gray-400\">{subtitle}</p>\n          ) : null}\n        </div>\n      ) : null}\n\n      <Accordion\n        type={type}\n        collapsible\n        defaultValue={defaultOpen}\n        variant={variant}\n        items={accordionEntries}\n      />\n\n      {withSchema && items.length > 0 ? <JsonLd data={buildFaqSchema(items)} /> : null}\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "faq-accordion",
+    "legacySlug": "vela-faq-accordion",
+    "aliases": [
+      "vela-faq-accordion"
+    ],
+    "version": "2.0.2",
+    "sha256": "4367e16878cc6afd",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/seo/faq-accordion.tsx",
+    "importPath": "@/components/vela/growth/faq-accordion",
+    "exports": [
+      "FaqAccordion",
+      "FaqAccordionProps",
+      "FaqItem",
+      "buildFaqSchema"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-faq-accordion"
+  }
+}

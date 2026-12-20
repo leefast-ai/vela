@@ -1,0 +1,68 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scope-switcher-bar",
+  "type": "registry:ui",
+  "title": "Scope Switcher Bar",
+  "description": "Standalone @vela/ui module (ui/src/ui/navigation/scope-switcher-bar.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/scope-switcher-bar",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/select.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/scope-switcher-bar.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/scope-switcher-bar.tsx",
+      "content": "// @vela-source: scope-switcher-bar @2.0.2 sha256:0f117d511c948bab\n'use client';\n\nimport { Fragment, type ReactNode } from 'react'\nimport { ChevronRight } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from '@/components/vela/ui/select'\n\nexport interface ScopeSwitcherBarLabels {\n  scopeSwitcher: string\n}\n\nexport const DEFAULT_SCOPE_SWITCHER_BAR_LABELS: ScopeSwitcherBarLabels = {\n  scopeSwitcher: \"Scope switcher\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ScopeSwitcherBarLabels>> = {\n  \"Scope switcher\": \"scopeSwitcher\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ScopeSwitcherBarLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ScopeOption {\n  value: string\n  label: string\n  badge?: string\n  disabled?: boolean\n}\n\nexport interface ScopeDimension {\n  id: string\n  label: string\n  icon?: ReactNode\n  value: string\n  options: readonly ScopeOption[]\n  onChange: (value: string) => void\n  placeholder?: string\n  disabled?: boolean\n}\n\nexport interface ScopeSwitcherBarProps {\n  dimensions: readonly ScopeDimension[]\n  trailing?: ReactNode\n  variant?: 'bar' | 'compact'\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ScopeSwitcherBarLabels>\n}\n\nexport function ScopeSwitcherBar({\n  dimensions,\n  trailing,\n  variant = 'bar',\n  className,\n labels, }: ScopeSwitcherBarProps) {\n  const { select } = _useStandaloneLocale(labels)\n  return (\n    <div\n      role=\"group\"\n      aria-label={select('作用域切换', 'Scope switcher')}\n      data-slot=\"scope-switcher-bar\"\n      className={cn(\n        'flex flex-wrap items-center gap-2',\n        variant === 'bar'\n          ? 'rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-theme-xs dark:border-gray-800 dark:bg-gray-900'\n          : 'inline-flex',\n        className,\n      )}\n    >\n      <div className=\"flex flex-wrap items-center gap-1.5\">\n        {dimensions.map((dim, idx) => (\n          <Fragment key={dim.id}>\n            {idx > 0 ? (\n              <ChevronRight\n                className=\"size-3.5 shrink-0 text-gray-300 dark:text-gray-600\"\n                aria-hidden=\"true\"\n              />\n            ) : null}\n            <div className=\"inline-flex items-center gap-1.5 rounded-lg bg-gray-50/90 pl-2.5 pr-1 py-0.5 ring-1 ring-inset ring-gray-200/80 dark:bg-white/[0.04] dark:ring-gray-700/80\">\n              {dim.icon ? (\n                <span className=\"text-brand-500 [&_svg]:size-3.5\" aria-hidden=\"true\">\n                  {dim.icon}\n                </span>\n              ) : null}\n              <span className=\"text-[11px] font-medium text-gray-500 dark:text-gray-400\">\n                {dim.label}\n              </span>\n              <Select\n                value={dim.value}\n                onValueChange={dim.onChange}\n                disabled={dim.disabled}\n              >\n                <SelectTrigger\n                  aria-label={select(`选择${dim.label}`, `Select ${dim.label}`)}\n                  className=\"h-7 w-auto min-w-24 border-0 bg-transparent px-2 py-0 text-xs font-semibold text-gray-800 shadow-none focus:ring-2 focus:ring-brand-500/20 dark:bg-transparent dark:text-white/95\"\n                >\n                  <SelectValue\n                    placeholder={\n                      dim.placeholder ?? select(`选择${dim.label}`, `Select ${dim.label}`)\n                    }\n                  />\n                </SelectTrigger>\n                <SelectContent align=\"start\">\n                  {dim.options.map((opt) => (\n                    <SelectItem\n                      key={opt.value === '' ? '__empty__' : opt.value}\n                      value={opt.value}\n                      disabled={opt.disabled}\n                    >\n                      <span className=\"inline-flex items-center gap-2\">\n                        <span>{opt.label}</span>\n                        {opt.badge ? (\n                          <span className=\"rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[10px] text-gray-600 dark:bg-white/10 dark:text-gray-300\">\n                            {opt.badge}\n                          </span>\n                        ) : null}\n                      </span>\n                    </SelectItem>\n                  ))}\n                </SelectContent>\n              </Select>\n            </div>\n          </Fragment>\n        ))}\n      </div>\n\n      {trailing ? (\n        <div className=\"ml-auto flex shrink-0 items-center gap-2\">{trailing}</div>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "scope-switcher-bar",
+    "legacySlug": "vela-scope-switcher-bar",
+    "aliases": [
+      "vela-scope-switcher-bar"
+    ],
+    "version": "2.0.2",
+    "sha256": "0f117d511c948bab",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/navigation/scope-switcher-bar.tsx",
+    "importPath": "@/components/vela/ui/scope-switcher-bar",
+    "exports": [
+      "ScopeDimension",
+      "ScopeOption",
+      "ScopeSwitcherBar",
+      "ScopeSwitcherBarLabels",
+      "ScopeSwitcherBarProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ScopeSwitcherBarLabels",
+    "aliasedFrom": "vela-scope-switcher-bar"
+  }
+}

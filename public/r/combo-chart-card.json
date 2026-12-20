@@ -1,0 +1,86 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "combo-chart-card",
+  "type": "registry:component",
+  "title": "Combo Chart Card",
+  "description": "Standalone @vela/charts module (charts/src/combo-chart-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/combo-chart-card",
+  "dependencies": [
+    "motion"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/apex-chart.json",
+    "https://vela.leefast.com/r/chart-card.json",
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/series.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8"
+    },
+    "light": {
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/combo-chart-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/combo-chart-card.tsx",
+      "content": "// @vela-source: combo-chart-card @2.0.2 sha256:19e1c9e9fb9e60a9\n'use client';\n\nimport { useMemo, useRef, useState, type ReactNode } from 'react'\nimport type { ApexOptions } from '@/components/vela/charts/chart-theme'\n\nimport { ApexChart } from '@/components/vela/charts/apex-chart'\nimport { ChartCard, type ChartTrendBadge } from '@/components/vela/charts/chart-card'\nimport {\n  getChartThemeTokens,\n  resolveSeriesColor,\n  useIsDarkTheme,\n  type ChartPaletteName,\n} from '@/components/vela/charts/chart-theme'\nimport { formatChartValue } from '@/components/vela/charts/series'\nimport { motion } from 'motion/react'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface ComboChartCardLabels {\n  right: string\n}\n\nexport const DEFAULT_COMBO_CHART_CARD_LABELS: ComboChartCardLabels = {\n  right: \"Right\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ComboChartCardLabels>> = {\n  \"Right\": \"right\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ComboChartCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ComboChartSeries {\n  id?: string\n  label: string\n  type: 'bar' | 'line' | 'area'\n  yAxis?: 'left' | 'right'\n  color?: string\n  data: readonly (number | null)[]\n}\n\nexport interface ComboChartCardProps {\n  title?: string\n  description?: string\n  categories: readonly string[]\n  series: readonly ComboChartSeries[]\n  leftAxisLabel?: string\n  rightAxisLabel?: string\n  leftUnit?: string\n  rightUnit?: string\n  palette?: ChartPaletteName\n  height?: number\n  trend?: ChartTrendBadge\n  status?: ReactNode\n  actions?: ReactNode\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  expandable?: boolean\n  /** 强制启用暗色图表主题 */\n  forceDark?: boolean\n  /** 嵌入式模式：去除外层边框与重复标题栏 */\n  embedded?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ComboChartCardLabels>\n}\n\nexport function ComboChartCard({\n  title = '',\n  description,\n  categories,\n  series,\n  leftAxisLabel,\n  rightAxisLabel,\n  leftUnit = '',\n  rightUnit = '',\n  palette = 'brand',\n  height = 264,\n  trend,\n  status,\n  actions,\n  loading = false,\n  error,\n  onRetry,\n  expandable = false,\n  forceDark,\n  embedded = false,\n  className,\n labels, }: ComboChartCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const containerRef = useRef<HTMLDivElement>(null)\n  const isDark = useIsDarkTheme({ containerRef, forceDark })\n  const tokens = useMemo(() => getChartThemeTokens(isDark, palette), [isDark, palette])\n  const [solo, setSolo] = useState<string | null>(null)\n\n  const normalized = useMemo(\n    () =>\n      series.map((s, i) => ({\n        ...s,\n        resolvedId: s.id ?? `${s.label}-${i}`,\n        resolvedColor: resolveSeriesColor(tokens, i, s.color),\n      })),\n    [series, tokens],\n  )\n\n  const active = useMemo(\n    () =>\n      normalized.some((s) => s.resolvedId === solo)\n        ? normalized.filter((s) => s.resolvedId === solo)\n        : normalized,\n    [normalized, solo],\n  )\n\n  const hasData = useMemo(\n    () => active.some((s) => s.data.some((v) => v !== null && Number.isFinite(v))),\n    [active],\n  )\n\n  const hasRightAxis = useMemo(() => active.some((s) => s.yAxis === 'right'), [active])\n\n  const options = useMemo<ApexOptions>(\n    () => ({\n      chart: {\n        type: 'line',\n        stacked: false,\n        background: 'transparent',\n        fontFamily: tokens.fontFamily,\n        height,\n        parentHeightOffset: 0,\n        toolbar: { show: false },\n        zoom: { enabled: false },\n      },\n      colors: active.map((s) => s.resolvedColor),\n      dataLabels: { enabled: false },\n      legend: { show: false },\n      stroke: {\n        width: active.map((s) => (s.type === 'bar' ? 0 : 2.5)),\n        curve: 'smooth',\n      },\n      fill: {\n        opacity: active.map((s) => (s.type === 'area' ? (isDark ? 0.24 : 0.3) : 1)),\n      },\n      plotOptions: {\n        bar: {\n          columnWidth: categories.length > 14 ? '62%' : '46%',\n          borderRadius: 4,\n          borderRadiusApplication: 'end',\n        },\n      },\n      grid: {\n        borderColor: tokens.grid,\n        strokeDashArray: 4,\n        padding: { left: 6, right: 12, top: 4, bottom: 0 },\n      },\n      xaxis: {\n        categories: [...categories],\n        axisBorder: { show: false },\n        axisTicks: { show: false },\n        labels: { style: { colors: tokens.muted, fontSize: '11px' } },\n      },\n      yaxis: hasRightAxis\n        ? active.map((s, idx) => {\n            const isRight = s.yAxis === 'right'\n            const firstLeftIdx = active.findIndex((item) => item.yAxis !== 'right')\n            const firstRightIdx = active.findIndex((item) => item.yAxis === 'right')\n            const primaryIdx = isRight ? firstRightIdx : firstLeftIdx\n            const isPrimary = idx === primaryIdx\n            const primaryLabel = active[primaryIdx]?.label ?? s.label\n            const axisTitle = isRight ? rightAxisLabel : leftAxisLabel\n            const unitStr = isRight ? rightUnit : leftUnit\n\n            return {\n              seriesName: primaryLabel,\n              opposite: isRight,\n              show: isPrimary,\n              ...(isPrimary && axisTitle\n                ? {\n                    title: {\n                      text: axisTitle,\n                      style: { color: tokens.muted, fontWeight: 500 },\n                    },\n                  }\n                : {}),\n              labels: {\n                style: { colors: tokens.muted, fontSize: '11px' },\n                formatter: (v: number | null | undefined) =>\n                  typeof v === 'number' && Number.isFinite(v) ? `${formatChartValue(v)}${unitStr}` : '',\n              },\n            }\n          })\n        : {\n            ...(leftAxisLabel\n              ? {\n                  title: {\n                    text: leftAxisLabel,\n                    style: { color: tokens.muted, fontWeight: 500 },\n                  },\n                }\n              : {}),\n            labels: {\n              style: { colors: tokens.muted, fontSize: '11px' },\n              formatter: (v: number | null | undefined) =>\n                typeof v === 'number' && Number.isFinite(v) ? `${formatChartValue(v)}${leftUnit}` : '',\n            },\n          },\n      tooltip: {\n        enabled: true,\n        shared: true,\n        intersect: false,\n        theme: isDark ? 'dark' : 'light',\n        y: {\n          formatter: (val: number | null | undefined, opts) => {\n            if (typeof val !== 'number' || !Number.isFinite(val)) return '—'\n            const s = active[opts?.seriesIndex ?? 0]\n            const u = s?.yAxis === 'right' ? rightUnit : leftUnit\n            return `${formatChartValue(val)}${u ? ' ' + u : ''}`\n          },\n        },\n      },\n    }),\n    [\n      active,\n      categories,\n      hasRightAxis,\n      height,\n      isDark,\n      leftAxisLabel,\n      leftUnit,\n      rightAxisLabel,\n      rightUnit,\n      tokens,\n    ],\n  )\n\n  const apexSeries = useMemo(\n    () =>\n      active.map((s) => ({\n        name: s.label,\n        type: s.type === 'bar' ? ('column' as const) : s.type,\n        data: [...s.data],\n      })),\n    [active],\n  )\n\n  return (\n    <motion.div ref={containerRef} data-reduced-motion={reducedMotion ? 'true' : 'false'} className=\"min-w-0 text-[var(--v-fg)]\">\n      <ChartCard\n        title={title}\n        description={description}\n        trend={trend}\n        status={status}\n        actions={actions}\n        loading={loading}\n        error={error}\n        onRetry={onRetry}\n        empty={!hasData}\n        expandable={expandable}\n        embedded={embedded}\n        forceDark={forceDark}\n        className={className}\n      >\n        <div className=\"mb-2 flex flex-wrap items-center gap-2\">\n          {normalized.map((s) => {\n            const isSolo = solo === s.resolvedId\n            return (\n              <button\n                type=\"button\"\n                key={s.resolvedId}\n                aria-pressed={isSolo}\n                onClick={() => setSolo((prev) => (prev === s.resolvedId ? null : s.resolvedId))}\n                className={\n                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ' +\n                  (isSolo\n                    ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-300'\n                    : 'border-v-border-hairline bg-v-surface text-v-fg-muted hover:bg-v-subtle ')\n                }\n              >\n                <i\n                  className={s.type === 'bar' ? 'size-2 rounded-xs' : 'h-0.5 w-3 rounded-full'}\n                  style={{ backgroundColor: s.resolvedColor }}\n                />\n                <span>{s.label}</span>\n                {s.yAxis === 'right' ? (\n                  <small className=\"font-mono text-[10px] opacity-65\">{text('右轴', 'Right')}</small>\n                ) : null}\n              </button>\n            )\n          })}\n        </div>\n        <ApexChart\n          type=\"line\"\n          height={height}\n          series={apexSeries}\n          options={options}\n          forceDark={isDark}\n        />\n      </ChartCard>\n    </motion.div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "combo-chart-card",
+    "legacySlug": "vela-combo-chart-card",
+    "aliases": [
+      "vela-combo-chart-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "19e1c9e9fb9e60a9",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/combo-chart-card.tsx",
+    "importPath": "@/components/vela/charts/combo-chart-card",
+    "exports": [
+      "ComboChartCard",
+      "ComboChartCardLabels",
+      "ComboChartCardProps",
+      "ComboChartSeries"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ComboChartCardLabels"
+  }
+}

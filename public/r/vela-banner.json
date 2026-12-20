@@ -1,0 +1,132 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "banner",
+  "type": "registry:ui",
+  "title": "Banner",
+  "description": "Standalone @vela/ui module (ui/src/ui/feedback/banner.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/banner",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-info": "var(--v-info)",
+      "color-v-info-soft": "var(--v-info-soft)",
+      "color-v-info-text": "var(--v-info-text)",
+      "color-v-success": "var(--v-success)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-warning": "var(--v-warning)",
+      "color-v-warning-soft": "var(--v-warning-soft)",
+      "color-v-warning-text": "var(--v-warning-text)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-info": "oklch(0.540 0.155 240)",
+      "v-info-soft": "oklch(0.540 0.155 240 / 0.11)",
+      "v-info-text": "oklch(0.440 0.140 240)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-warning": "oklch(0.715 0.155 72)",
+      "v-warning-soft": "oklch(0.715 0.155 72 / 0.14)",
+      "v-warning-text": "oklch(0.450 0.120 62)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-info": "oklch(0.735 0.135 240)",
+      "v-info-soft": "oklch(0.735 0.135 240 / 0.16)",
+      "v-info-text": "oklch(0.830 0.110 240)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-warning": "oklch(0.785 0.145 72)",
+      "v-warning-soft": "oklch(0.785 0.145 72 / 0.16)",
+      "v-warning-text": "oklch(0.855 0.125 74)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/banner.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/banner.tsx",
+      "content": "// @vela-source: banner @2.0.2 sha256:08e7c598497891ee\n'use client';\n\nimport { useState, type HTMLAttributes, type ReactNode } from 'react'\nimport { motion } from 'motion/react'\nimport { CircleAlert, CircleCheck, Info, Megaphone, TriangleAlert, X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface BannerLabels {\n  closeLabel: string\n  announcementBanner: string\n}\n\nexport const DEFAULT_BANNER_LABELS: BannerLabels = {\n  closeLabel: \"Dismiss banner\",\n  announcementBanner: \"Announcement banner\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof BannerLabels>> = {\n  \"Dismiss banner\": \"closeLabel\",\n  \"Announcement banner\": \"announcementBanner\",\n}\nfunction _useStandaloneLocale(labels?: Partial<BannerLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type BannerSeverity = 'brand' | 'info' | 'success' | 'warning' | 'error'\n\nexport interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {\n  severity?: BannerSeverity\n  title?: ReactNode\n  description?: ReactNode\n  icon?: ReactNode\n  action?: ReactNode\n  closable?: boolean\n  closeLabel?: string\n  /** Optional localStorage key to persist dismissal across page reloads */\n  storageKey?: string\n  onClose?: () => void\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<BannerLabels>\n}\n\nconst severityStyles: Record<BannerSeverity, { bar: string; icon: string }> = {\n  brand: {\n    bar: 'border-v-accent/30 bg-v-accent-soft text-v-fg',\n    icon: 'text-v-accent-text',\n  },\n  info: {\n    bar: 'border-v-info/30 bg-v-info-soft text-v-fg',\n    icon: 'text-v-info-text',\n  },\n  success: {\n    bar: 'border-v-success/30 bg-v-success-soft text-v-fg',\n    icon: 'text-v-success-text',\n  },\n  warning: {\n    bar: 'border-v-warning/35 bg-v-warning-soft text-v-fg',\n    icon: 'text-v-warning-text',\n  },\n  error: {\n    bar: 'border-v-danger/30 bg-v-danger-soft text-v-fg',\n    icon: 'text-v-danger-text',\n  },\n}\n\nconst defaultIcons: Record<BannerSeverity, typeof Info> = {\n  brand: Megaphone,\n  info: Info,\n  success: CircleCheck,\n  warning: TriangleAlert,\n  error: CircleAlert,\n}\n\nfunction readDismissed(storageKey?: string): boolean {\n  if (!storageKey || typeof window === 'undefined') return false\n  try {\n    return window.localStorage.getItem(`vela:banner:${storageKey}`) === 'dismissed'\n  } catch {\n    return false\n  }\n}\n\nexport function Banner({\n  severity = 'brand',\n  title,\n  description,\n  icon,\n  action,\n  closable = true,\n  closeLabel,\n  storageKey,\n  onClose,\n  className,\n  children,\n  labels, ...props\n}: BannerProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const resolvedCloseLabel = closeLabel ?? select('关闭横幅公告', 'Dismiss banner')\n  const [dismissed, setDismissed] = useState(() => readDismissed(storageKey))\n  if (dismissed) return null\n\n  const DefaultIcon = defaultIcons[severity]\n  const palette = severityStyles[severity]\n\n  const handleClose = () => {\n    setDismissed(true)\n    if (storageKey && typeof window !== 'undefined') {\n      try {\n        window.localStorage.setItem(`vela:banner:${storageKey}`, 'dismissed')\n      } catch {\n        // Ignore storage quota / privacy mode errors\n      }\n    }\n    onClose?.()\n  }\n\n  return (\n    <motion.div\n      role=\"region\"\n      aria-label={typeof title === 'string' ? title : select('系统通告横幅', 'Announcement banner')}\n      data-slot=\"banner\"\n      data-severity={severity}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      initial={reducedMotion ? { opacity: 0.95 } : { opacity: 0, y: -4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n      className={cn(\n        'flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm backdrop-blur-[var(--v-glass-blur,0px)]',\n        palette.bar,\n        className,\n      )}\n      {...(props as Record<string, unknown>)}\n    >\n      <div className=\"flex min-w-0 flex-1 items-center gap-2.5\">\n        <span className={cn('inline-flex shrink-0 [&_svg]:size-4', palette.icon)}>\n          {icon ?? <DefaultIcon aria-hidden=\"true\" />}\n        </span>\n        <div className=\"flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5\">\n          {title ? <strong className=\"font-semibold text-v-fg\">{title}</strong> : null}\n          {description ? <span className=\"text-v-fg-muted\">{description}</span> : null}\n          {children}\n        </div>\n      </div>\n\n      <div className=\"flex shrink-0 items-center gap-2\">\n        {action}\n        {closable ? (\n          <button\n            type=\"button\"\n            aria-label={resolvedCloseLabel}\n            onClick={handleClose}\n            className=\"inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-v-fg-muted transition-colors hover:bg-v-hover-tint hover:text-v-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\"\n          >\n            <X className=\"size-4\" />\n          </button>\n        ) : null}\n      </div>\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "banner",
+    "legacySlug": "vela-banner",
+    "aliases": [
+      "vela-banner"
+    ],
+    "version": "2.0.2",
+    "sha256": "08e7c598497891ee",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/feedback/banner.tsx",
+    "importPath": "@/components/vela/ui/banner",
+    "exports": [
+      "Banner",
+      "BannerLabels",
+      "BannerProps",
+      "BannerSeverity"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "BannerLabels",
+    "aliasedFrom": "vela-banner"
+  }
+}

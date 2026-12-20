@@ -1,0 +1,128 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-badge",
+  "type": "registry:ui",
+  "title": "Status Badge",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/status-badge.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/status-badge",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-info": "var(--v-info)",
+      "color-v-info-soft": "var(--v-info-soft)",
+      "color-v-info-text": "var(--v-info-text)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-success": "var(--v-success)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-warning": "var(--v-warning)",
+      "color-v-warning-soft": "var(--v-warning-soft)",
+      "color-v-warning-text": "var(--v-warning-text)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-info": "oklch(0.540 0.155 240)",
+      "v-info-soft": "oklch(0.540 0.155 240 / 0.11)",
+      "v-info-text": "oklch(0.440 0.140 240)",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-warning": "oklch(0.715 0.155 72)",
+      "v-warning-soft": "oklch(0.715 0.155 72 / 0.14)",
+      "v-warning-text": "oklch(0.450 0.120 62)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-info": "oklch(0.735 0.135 240)",
+      "v-info-soft": "oklch(0.735 0.135 240 / 0.16)",
+      "v-info-text": "oklch(0.830 0.110 240)",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-warning": "oklch(0.785 0.145 72)",
+      "v-warning-soft": "oklch(0.785 0.145 72 / 0.16)",
+      "v-warning-text": "oklch(0.855 0.125 74)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/status-badge.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/status-badge.tsx",
+      "content": "// @vela-source: status-badge @2.0.2 sha256:755aba64ef62a553\n'use client';\n\nimport * as React from 'react'\nimport { cva, type VariantProps } from 'class-variance-authority'\nimport { motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nfunction _useStandaloneLocale() {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    common: {\n      loading: \"Loading…\",\n      done: \"Done\",\n      failed: \"Failed\",\n      cancel: \"Cancel\",\n      confirm: \"Confirm\",\n      close: \"Close\",\n      retry: \"Retry\",\n      empty: \"No data\",\n      recommended: \"Recommended\",\n      current: \"Current\",\n      open: \"Open\",\n      expand: \"Expand\",\n      collapse: \"Collapse\",\n      noData: \"No sample data\",\n      save: \"Save\",\n      reset: \"Reset\",\n      clear: \"Clear\",\n      search: \"Search\",\n      filter: \"Filter\",\n      refresh: \"Refresh\",\n      copy: \"Copy\",\n      copied: \"Copied\",\n      delete: \"Delete\",\n      edit: \"Edit\",\n      viewAll: \"View all\",\n      back: \"Back\",\n      next: \"Next\",\n      previous: \"Previous\",\n      all: \"All\",\n      selected: \"Selected\",\n      unknown: \"Unknown\",\n    },\n    forms: {\n      selectPlaceholder: \"Select…\",\n      searchPlaceholder: \"Search…\",\n      noOptions: \"No matching options\",\n      required: \"Required\",\n      clearSelection: \"Clear selection\",\n      selectAll: \"Select all\",\n      selectedCount: \"{count} selected\",\n    },\n    datePicker: {\n      placeholder: \"Select date\",\n      startDate: \"Start date\",\n      endDate: \"End date\",\n      today: \"Today\",\n      clear: \"Clear\",\n      prevYear: \"Previous year\",\n      nextYear: \"Next year\",\n      prevMonth: \"Previous month\",\n      nextMonth: \"Next month\",\n      selectTime: \"Select time\",\n    },\n    table: {\n      empty: \"No records\",\n      totalRows: \"{total} total\",\n      selectedRows: \"{count} selected\",\n      pageOf: \"Page {page} of {total}\",\n      rowsPerPage: \"Rows per page\",\n      sortAsc: \"Sort ascending\",\n      sortDesc: \"Sort descending\",\n      columns: \"Columns\",\n    },\n    auth: {\n      signIn: \"Sign in\",\n      signUp: \"Sign up\",\n      signOut: \"Sign out\",\n      forgotPassword: \"Forgot password\",\n      resetPassword: \"Reset password\",\n      email: \"Email\",\n      password: \"Password\",\n      verificationCode: \"Verification code\",\n      rememberMe: \"Remember me\",\n    },\n    status: {\n      online: \"Online\",\n      offline: \"Offline\",\n      healthy: \"Healthy\",\n      degraded: \"Degraded\",\n      critical: \"Critical\",\n      running: \"Running\",\n      idle: \"Idle\",\n      pending: \"Pending\",\n      paused: \"Paused\",\n      completed: \"Completed\",\n      error: \"Error\",\n      planned: \"Planned\",\n      waiting: \"Waiting\",\n      needsYou: \"Needs You\",\n      done: \"Done\",\n      cooldown: \"Cooldown\",\n    },\n    actions: {\n      morphLoading: \"Working…\",\n      morphSuccess: \"Done\",\n      morphError: \"Failed\",\n      holdToConfirm: \"Hold to confirm\",\n      keepHolding: \"Keep holding…\",\n      confirmed: \"Confirmed\",\n      borderBeamLabel: \"Animated border beam card\",\n      spotlightCardLabel: \"Interactive spotlight card\",\n    },\n    ai: {\n      effortTitle: \"Effort\",\n      effortLatencyLabel: \"Time\",\n      effortCreditsLabel: \"Credits\",\n      effortRecommendedTitle: \"Recommended\",\n      effortLevels: {\n        fast: {\n          label: \"Fast\",\n          description: \"Low-latency direct answers for quick Q&A, summaries, and lightweight tasks.\",\n          tokenBudget: \"1K thinking budget\",\n        },\n        balanced: {\n          label: \"Balanced\",\n          description: \"Balances speed and accuracy with multi-step verification for daily engineering tasks.\",\n          tokenBudget: \"4K thinking budget\",\n        },\n        deep: {\n          label: \"Deep\",\n          description: \"Extended chain-of-thought and cross-file reasoning for debugging, architecture, and reviews.\",\n          tokenBudget: \"16K thinking budget\",\n        },\n        max: {\n          label: \"Max\",\n          description: \"Exhaustive search and multi-path verification for production root-cause analysis.\",\n          tokenBudget: \"32K thinking budget\",\n        },\n      },\n      promptPlaceholder: \"Ask anything, or type / for commands…\",\n      promptAriaLabel: \"AI prompt input\",\n      promptHint: \"Enter to send · Shift+Enter for newline\",\n      promptSend: \"Send\",\n      promptStop: \"Stop\",\n      promptAddTriggerAria: \"Add tools or context\",\n      promptAddMenuAria: \"Add tools menu\",\n      promptSlashMenuAria: \"Slash commands\",\n      promptSlashMenuHeader: \"Commands\",\n      promptSlashMenuHint: \"↑↓ Select · Enter to confirm\",\n      promptModelSelectorAria: \"Select model: {model}\",\n      promptModelMenuAria: \"Model selector menu\",\n      promptRemoveAttachmentAria: \"Remove attachment {label}\",\n      promptContextUsageAria: \"Context window {usage}% used\",\n      promptDemoPrompt: \"Diagnose gateway p99 latency spike and generate a root-cause report\",\n      promptDemoConnectorMeta: \"Connected\",\n      promptToolMenu: {\n        addFileLabel: \"Add file\",\n        addFileDescription: \"Attach code, logs, or PDF documents\",\n        slashCommandLabel: \"Slash commands\",\n        slashCommandDescription: \"Insert preset task & analysis templates\",\n        slashCommandMeta: \"Diagnostics\",\n        connectorLabel: \"Connectors\",\n        connectorDescription: \"Connect Prometheus / GitHub / Linear\",\n        connectorMeta: \"Connected\",\n        skillLabel: \"Skills\",\n        skillDescription: \"Enable code review and profiling skills\",\n        skillChipLabel: \"Profiler Skill\",\n      },\n      promptModelBadges: {\n        recommended: \"Recommended\",\n        deepReasoning: \"Deep reasoning\",\n        longContext: \"Long context\",\n      },\n      thinkingDefaultLabel: \"Thinking…\",\n      thinkingThoughtPrefix: \"Thought for\",\n      thinkingSummary: \"Thought for {seconds}s\",\n      thinkingShowReasoning: \"Show reasoning\",\n      thinkingHideReasoning: \"Hide reasoning\",\n      thinkingDemoSteps: [{\"label\":\"Ran 3 queries · 14 matches\",\"detail\":\"Prometheus / Trace logs\"},{\"label\":\"Compared 15m upstream pool saturation & p99 jitter\",\"detail\":\"96% confidence\"},{\"label\":\"Synthesized root cause & low-risk rollback plan\",\"detail\":\"Verified\"}],\n      thinkingDemoDetails: \"Primary bottleneck confirmed in downstream connection pool wait queue. Recommend raising the pool ceiling and enabling exponential backoff retries.\",\n      suggestionsTitle: \"Follow-ups\",\n      suggestionsAriaLabel: \"Follow-up suggestions\",\n      suggestionsEmpty: \"No follow-up suggestions\",\n      agentDockTitle: \"Background agents\",\n      agentDockRunningSummary: \"{count} agents running\",\n      agentDockRunningSummarySingular: \"{count} agent running\",\n      agentDockRunningSuffix: \"agents running\",\n      agentDockRunningSuffixSingular: \"agent running\",\n      agentDockReadySummary: \"All done\",\n      agentDockAllDone: \"All done\",\n      agentDockCollapseAria: \"Collapse agents panel\",\n      agentDockPausedPrefix: \"Paused · \",\n      agentDockDonePrefix: \"Done · \",\n      agentDockPause: \"Pause\",\n      agentDockResume: \"Resume\",\n      agentDockStop: \"Stop\",\n      agentDockOpen: \"Open\",\n      agentDockDefaultItems: [{\"name\":\"Code Review Agent\",\"step\":\"Checking concurrency lock boundaries and memory leaks…\"},{\"name\":\"Performance Agent\",\"step\":\"Analyzing gateway p99 flamegraph and pool hotspots…\"},{\"name\":\"Test Runner Agent\",\"step\":\"Running core regression suite 46/52 and coverage report…\"}],\n    },\n    charts: {\n      legendLess: \"Less\",\n      legendMore: \"More\",\n      weekdaysVisible: [\"\",\"Mon\",\"\",\"Wed\",\"\",\"Fri\",\"\"],\n      weekdaysShort: [\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\"],\n      weekdaysFull: [\"Sunday\",\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\",\"Saturday\"],\n      monthsShort: [\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"],\n      lastWeeksTotal: \"Last {weeks} weeks\",\n      lastWeeksRange: \"Last {weeks} weeks\",\n      activeDays: \"{count} active days\",\n      activeDaySingular: \"{count} active day\",\n      defaultUnit: \"runs\",\n      loadingAria: \"Chart loading\",\n      emptyText: \"No sample data\",\n      retryLoad: \"Retry\",\n      currentMetricLabel: \"Current\",\n      fullscreenAria: \"View {title} fullscreen\",\n      fullscreenTitle: \"Expand view\",\n      fullscreenDescription: \"Fullscreen expanded view\",\n      gridSummaryTotal: \"{total} total\",\n      gridSummaryRangeTo: \"{from} to {to}\",\n      gridSummaryBusiest: \"busiest day {date} ({value})\",\n    },\n    mobile: {\n      bottomNavAria: \"Bottom navigation\",\n      headerBackAria: \"Go back\",\n      actionSheetAria: \"Action menu\",\n      dragHandleAria: \"Drag down to dismiss\",\n      swipeActionsAria: \"Card actions\",\n      pullToRefresh: \"Pull to refresh\",\n      releaseToRefresh: \"Release to refresh\",\n      refreshing: \"Refreshing…\",\n      composerPlaceholder: \"Message or @mention a bot…\",\n      composerAriaLabel: \"Message input\",\n      composerSend: \"Send\",\n      composerStop: \"Stop\",\n      composerAttachAria: \"Add attachment\",\n      composerVoiceAria: \"Voice input\",\n      composerMentionAria: \"Mention bot\",\n      composerModeAria: \"Switch mode\",\n      composerHint: \"Enter to send · Shift+Enter for newline\",\n    },\n    kanban: {\n      boardAria: \"Task board\",\n      laneTabsAria: \"Board lanes\",\n      emptyLane: \"No items in this lane\",\n      laneCount: \"{count} items\",\n      lanes: {\n        planned: \"Planned\",\n        inProgress: \"In Progress\",\n        waiting: \"Waiting\",\n        needsYou: \"Needs You\",\n        done: \"Done\",\n      },\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\ntype VelaLocaleMessages = ReturnType<typeof _useStandaloneLocale>['messages']\nfunction resolveFallbackLocaleMessages(ctx: ReturnType<typeof _useStandaloneLocale>) {\n  return ctx.messages\n}\n\nexport type StatusBadgeStatus =\n  | 'planned'\n  | 'running'\n  | 'waiting'\n  | 'needs_you'\n  | 'done'\n  | 'error'\n  | 'cooldown'\n  | 'online'\n  | 'offline'\n\nexport const STATUS_BADGE_STATUSES: readonly StatusBadgeStatus[] = [\n  'planned',\n  'running',\n  'waiting',\n  'needs_you',\n  'done',\n  'error',\n  'cooldown',\n  'online',\n  'offline',\n] as const\n\nconst statusBadgeVariants = cva(\n  'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border font-medium whitespace-nowrap align-middle transition-colors',\n  {\n    variants: {\n      status: {\n        planned: 'border-v-border-hairline bg-v-muted text-v-fg-muted',\n        running: 'border-v-accent/25 bg-v-accent-soft text-v-accent-text',\n        waiting: 'border-v-info/25 bg-v-info-soft text-v-info-text',\n        needs_you: 'border-v-warning/30 bg-v-warning-soft text-v-warning-text',\n        done: 'border-v-success/25 bg-v-success-soft text-v-success-text',\n        error: 'border-v-danger/25 bg-v-danger-soft text-v-danger-text',\n        cooldown: 'border-v-warning/30 bg-v-warning-soft text-v-warning-text',\n        online: 'border-v-success/25 bg-v-success-soft text-v-success-text',\n        offline: 'border-v-border-hairline bg-v-muted text-v-fg-subtle',\n      },\n      size: {\n        xs: 'px-2 py-0.5 text-[11px] leading-4',\n        sm: 'px-2.5 py-0.5 text-xs leading-4',\n        md: 'px-3 py-1 text-xs leading-5',\n      },\n    },\n    defaultVariants: {\n      status: 'planned',\n      size: 'sm',\n    },\n  },\n)\n\nconst STATUS_DOT_STYLES: Record<StatusBadgeStatus, { dot: string; ping: string }> = {\n  planned: { dot: 'bg-v-fg-subtle', ping: 'bg-v-fg-subtle/50' },\n  running: { dot: 'bg-v-accent', ping: 'bg-v-accent/55' },\n  waiting: { dot: 'bg-v-info', ping: 'bg-v-info/55' },\n  needs_you: { dot: 'bg-v-warning', ping: 'bg-v-warning/55' },\n  done: { dot: 'bg-v-success', ping: 'bg-v-success/55' },\n  error: { dot: 'bg-v-danger', ping: 'bg-v-danger/55' },\n  cooldown: { dot: 'bg-v-warning', ping: 'bg-v-warning/55' },\n  online: { dot: 'bg-v-success', ping: 'bg-v-success/55' },\n  offline: { dot: 'bg-v-fg-subtle', ping: 'bg-v-fg-subtle/45' },\n}\n\nexport function resolveStatusBadgeLabel(\n  status: StatusBadgeStatus,\n  messages: VelaLocaleMessages,\n): string {\n  switch (status) {\n    case 'planned':\n      return messages.status.planned\n    case 'running':\n      return messages.status.running\n    case 'waiting':\n      return messages.status.waiting\n    case 'needs_you':\n      return messages.status.needsYou\n    case 'done':\n      return messages.status.done\n    case 'error':\n      return messages.status.error\n    case 'cooldown':\n      return messages.status.cooldown\n    case 'online':\n      return messages.status.online\n    case 'offline':\n      return messages.status.offline\n  }\n}\n\nexport interface StatusBadgeProps\n  extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'>,\n    Omit<VariantProps<typeof statusBadgeVariants>, 'status'> {\n  /** Semantic status value */\n  status: StatusBadgeStatus\n  /** Custom label override; defaults to the localized 15-locale status label */\n  label?: React.ReactNode\n  /** Optional children override (takes precedence after `label`) */\n  children?: React.ReactNode\n  /** Whether to render the status indicator dot (defaults to `true`) */\n  showDot?: boolean\n  /** Whether the status dot pulses; defaults to `true` for `'running'` */\n  pulse?: boolean\n  /** Optional leading icon (rendered instead of the status dot when provided) */\n  icon?: React.ReactNode\n}\n\nconst StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(\n  (\n    {\n      status,\n      label,\n      children,\n      size = 'sm',\n      showDot = true,\n      pulse,\n      icon,\n      className,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const localeCtx = _useStandaloneLocale()\n    const messages = resolveFallbackLocaleMessages(localeCtx)\n    const resolvedLabel = label ?? children ?? resolveStatusBadgeLabel(status, messages)\n    const shouldPulse = pulse ?? status === 'running'\n    const dotStyle = STATUS_DOT_STYLES[status]\n\n    return (\n      <span\n        ref={ref}\n        data-slot=\"status-badge\"\n        data-status={status}\n        data-pulse={shouldPulse ? 'true' : 'false'}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn(statusBadgeVariants({ status, size }), className)}\n        {...props}\n      >\n        {icon ? (\n          <span\n            data-slot=\"status-badge-icon\"\n            aria-hidden=\"true\"\n            className=\"inline-flex shrink-0 items-center [&_svg]:size-3\"\n          >\n            {icon}\n          </span>\n        ) : showDot ? (\n          <span\n            data-slot=\"status-badge-dot\"\n            aria-hidden=\"true\"\n            className=\"relative inline-flex size-2 shrink-0 items-center justify-center\"\n          >\n            {shouldPulse && !reducedMotion ? (\n              <motion.span\n                data-slot=\"status-badge-pulse\"\n                initial={{ scale: 0.9, opacity: 0.7 }}\n                animate={{ scale: [0.9, 1.9, 0.9], opacity: [0.7, 0, 0.7] }}\n                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}\n                className={cn(\n                  'absolute inline-flex size-full rounded-full animate-ping motion-reduce:animate-none',\n                  dotStyle.ping,\n                )}\n              />\n            ) : shouldPulse ? (\n              <span\n                data-slot=\"status-badge-pulse\"\n                className={cn(\n                  'absolute inline-flex size-full rounded-full opacity-40 motion-reduce:animate-none',\n                  dotStyle.ping,\n                )}\n              />\n            ) : null}\n            <span className={cn('relative inline-flex size-1.5 rounded-full', dotStyle.dot)} />\n          </span>\n        ) : null}\n        <span data-slot=\"status-badge-label\" className=\"truncate\">\n          {resolvedLabel}\n        </span>\n      </span>\n    )\n  },\n)\nStatusBadge.displayName = 'StatusBadge'\n\nexport { StatusBadge, statusBadgeVariants }\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "status-badge",
+    "legacySlug": "vela-status-badge",
+    "aliases": [
+      "vela-status-badge"
+    ],
+    "version": "2.0.2",
+    "sha256": "755aba64ef62a553",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/status-badge.tsx",
+    "importPath": "@/components/vela/ui/status-badge",
+    "exports": [
+      "STATUS_BADGE_STATUSES",
+      "StatusBadge",
+      "StatusBadgeProps",
+      "StatusBadgeStatus",
+      "resolveStatusBadgeLabel",
+      "statusBadgeVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true
+  }
+}

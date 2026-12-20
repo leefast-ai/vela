@@ -1,0 +1,108 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "compare-bars-card",
+  "type": "registry:component",
+  "title": "Compare Bars Card",
+  "description": "Standalone @vela/charts module (charts/src/compare-bars-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/compare-bars-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/chart-card.json",
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/chart-utils.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-700": "#b42318",
+      "color-success-400": "#32d583",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-700": "#027a48"
+    },
+    "light": {
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/compare-bars-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/compare-bars-card.tsx",
+      "content": "// @vela-source: compare-bars-card @2.0.2 sha256:2b12da5ea26a8e62\n'use client';\n\nimport { useMemo, useRef, useState } from 'react'\nimport { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { ChartCard } from '@/components/vela/charts/chart-card'\nimport { getChartThemeTokens, useIsDarkTheme } from '@/components/vela/charts/chart-theme'\nimport {\n  clamp,\n  formatValueWithUnit,\n  hexToRgba,\n  type SharedChartCardProps,\n} from '@/components/vela/charts/chart-utils'\nimport { motion } from 'motion/react'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface CompareBarsCardLabels {\n  currentLabel: string\n  previousLabel: string\n  newLabel: string\n  delta: string\n}\n\nexport const DEFAULT_COMPARE_BARS_CARD_LABELS: CompareBarsCardLabels = {\n  currentLabel: \"Current\",\n  previousLabel: \"Previous\",\n  newLabel: \"New\",\n  delta: \"Delta\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof CompareBarsCardLabels>> = {\n  \"Current\": \"currentLabel\",\n  \"Previous\": \"previousLabel\",\n  \"New\": \"newLabel\",\n  \"Delta\": \"delta\",\n}\nfunction _useStandaloneLocale(labels?: Partial<CompareBarsCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface CompareBarItem {\n  id?: string\n  label: string\n  /** 本期 / A 版本值 */\n  current: number\n  /** 上期 / B 版本值 */\n  previous: number\n  unit?: string\n  note?: string\n}\n\nexport interface CompareBarsCardProps extends SharedChartCardProps {\n  items: readonly CompareBarItem[]\n  currentLabel?: string\n  previousLabel?: string\n  /** 正向增长是否为利好（默认 true；成本/延迟可设为 false） */\n  higherIsBetter?: boolean\n  valueFormatter?: (value: number) => string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<CompareBarsCardLabels>\n}\n\nexport function CompareBarsCard({\n  title = '',\n  description,\n  items,\n  currentLabel,\n  previousLabel,\n  higherIsBetter = true,\n  metricValue,\n  metricLabel,\n  unit = '',\n  trend,\n  timeRange,\n  status,\n  actions,\n  loading = false,\n  error,\n  onRetry,\n  expandable = false,\n  forceDark,\n  embedded = false,\n  palette = 'brand',\n  valueFormatter,\n  className,\n labels, }: CompareBarsCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const resolvedCurrentLabel = currentLabel ?? text('本期', 'Current')\n  const resolvedPreviousLabel = previousLabel ?? text('上期', 'Previous')\n  const newBadgeLabel = text('新增', 'New')\n  const containerRef = useRef<HTMLDivElement>(null)\n  const isDark = useIsDarkTheme({ containerRef, forceDark })\n  const tokens = useMemo(() => getChartThemeTokens(isDark, palette), [isDark, palette])\n  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)\n\n  const currentColor = tokens.palette[0]\n  const previousColor = isDark ? '#475467' : '#cbd5e1'\n\n  const normalized = useMemo(() => {\n    const maxVal = Math.max(\n      1,\n      ...items.flatMap((item) => [\n        Number.isFinite(item.current) ? Math.abs(item.current) : 0,\n        Number.isFinite(item.previous) ? Math.abs(item.previous) : 0,\n      ]),\n    )\n\n    return items.map((item, idx) => {\n      const current = Number.isFinite(item.current) ? item.current : 0\n      const previous = Number.isFinite(item.previous) ? item.previous : 0\n      const diff = current - previous\n      const pct =\n        previous !== 0 ? (diff / Math.abs(previous)) * 100 : current === 0 ? 0 : null\n      const roundedPct = pct !== null ? Math.round(pct) : null\n      const deltaBadge =\n        roundedPct === null\n          ? newBadgeLabel\n          : roundedPct > 0\n            ? `+${roundedPct}%`\n            : roundedPct < 0\n              ? `${roundedPct}%`\n              : '0%'\n\n      const direction: 'up' | 'down' | 'flat' =\n        diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat'\n      const favorable =\n        direction === 'flat' ? undefined : higherIsBetter ? diff > 0 : diff < 0\n\n      return {\n        ...item,\n        resolvedId: item.id ?? `${item.label}-${idx}`,\n        current,\n        previous,\n        diff,\n        pct,\n        deltaBadge,\n        direction,\n        favorable,\n        currentPct: clamp((Math.abs(current) / maxVal) * 100, 2, 100),\n        previousPct: clamp((Math.abs(previous) / maxVal) * 100, 2, 100),\n        itemUnit: item.unit ?? unit,\n      }\n    })\n  }, [higherIsBetter, items, newBadgeLabel, unit])\n\n  const activeItem = hoveredIdx !== null ? normalized[hoveredIdx] : undefined\n\n  return (\n    <motion.div ref={containerRef} data-reduced-motion={reducedMotion ? 'true' : 'false'} className=\"min-w-0 text-[var(--v-fg)]\">\n      <ChartCard\n        title={title}\n        description={description}\n        metricValue={metricValue}\n        metricLabel={metricLabel}\n        unit={unit}\n        trend={trend}\n        timeRange={timeRange}\n        status={status}\n        actions={actions}\n        loading={loading}\n        error={error}\n        onRetry={onRetry}\n        empty={items.length === 0}\n        expandable={expandable}\n        embedded={embedded}\n        forceDark={forceDark}\n        className={className}\n      >\n        <div\n          data-chart-kind=\"compare-bars\"\n          data-dark-theme={isDark ? 'true' : 'false'}\n          className=\"space-y-3.5\"\n        >\n          {/* 图例与悬停提示 */}\n          <div className=\"flex flex-wrap items-center justify-between gap-2 text-xs\">\n            <div className=\"flex items-center gap-3 text-v-fg-subtle \">\n              <span className=\"inline-flex items-center gap-1.5\">\n                <i\n                  className=\"inline-block size-2.5 rounded-xs\"\n                  style={{ background: currentColor }}\n                />\n                {resolvedCurrentLabel}\n              </span>\n              <span className=\"inline-flex items-center gap-1.5\">\n                <i\n                  className=\"inline-block size-2.5 rounded-xs\"\n                  style={{ background: previousColor }}\n                />\n                {resolvedPreviousLabel}\n              </span>\n            </div>\n\n            {activeItem ? (\n              <div\n                role=\"tooltip\"\n                className=\"flex flex-wrap items-center gap-2 rounded-lg border border-v-border-hairline bg-v-surface/95 px-2.5 py-1 font-mono text-[11px] shadow-xs \"\n              >\n                <span className=\"font-sans font-medium text-v-fg \">\n                  {activeItem.label}\n                </span>\n                <span className=\"text-v-fg-muted \">\n                  {resolvedCurrentLabel}{' '}\n                  {formatValueWithUnit(activeItem.current, activeItem.itemUnit, valueFormatter)}\n                </span>\n                <span className=\"text-v-fg-subtle \">\n                  {resolvedPreviousLabel}{' '}\n                  {formatValueWithUnit(activeItem.previous, activeItem.itemUnit, valueFormatter)}\n                </span>\n                <span className=\"font-semibold text-v-fg \">\n                  {text('差值', 'Delta')} {activeItem.diff >= 0 ? '+' : ''}\n                  {formatValueWithUnit(activeItem.diff, activeItem.itemUnit, valueFormatter)}\n                </span>\n              </div>\n            ) : null}\n          </div>\n\n          {/* 对比条行 */}\n          <div className=\"space-y-3\">\n            {normalized.map((item, idx) => {\n              const isHovered = hoveredIdx === idx\n              const BadgeIcon =\n                item.direction === 'up'\n                  ? ArrowUpRight\n                  : item.direction === 'down'\n                    ? ArrowDownRight\n                    : Minus\n              const badgeClass =\n                item.favorable === undefined\n                  ? 'bg-v-muted text-v-fg-muted '\n                  : item.favorable\n                    ? 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-400'\n                    : 'bg-error-50 text-error-700 dark:bg-error-500/15 dark:text-error-400'\n\n              return (\n                <div\n                  key={item.resolvedId}\n                  tabIndex={0}\n                  onMouseEnter={() => setHoveredIdx(idx)}\n                  onMouseLeave={() => setHoveredIdx((prev) => (prev === idx ? null : prev))}\n                  onFocus={() => setHoveredIdx(idx)}\n                  onBlur={() => setHoveredIdx((prev) => (prev === idx ? null : prev))}\n                  className={cn(\n                    'rounded-xl border px-3 py-2.5 transition-colors outline-none',\n                    isHovered\n                      ? 'border-brand-300 bg-brand-50/40 dark:border-brand-500/40 dark:bg-brand-500/10'\n                      : 'border-transparent hover:bg-v-subtle/70 ',\n                  )}\n                >\n                  <div className=\"mb-2 flex items-center justify-between gap-2\">\n                    <div className=\"flex min-w-0 items-center gap-2\">\n                      <span className=\"truncate text-sm font-medium text-v-fg \">\n                        {item.label}\n                      </span>\n                      {item.note ? (\n                        <span className=\"truncate text-xs text-v-fg-subtle \">\n                          {item.note}\n                        </span>\n                      ) : null}\n                    </div>\n\n                    <span\n                      data-compare-delta={item.resolvedId}\n                      className={cn(\n                        'inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 font-mono text-xs font-semibold tabular-nums',\n                        badgeClass,\n                      )}\n                    >\n                      <BadgeIcon className=\"size-3\" />\n                      {item.deltaBadge}\n                    </span>\n                  </div>\n\n                  {/* 并排双条 */}\n                  <div className=\"space-y-1.5\">\n                    <div className=\"flex items-center gap-2.5\">\n                      <span className=\"w-12 shrink-0 truncate text-[11px] text-v-fg-subtle \">\n                        {resolvedCurrentLabel}\n                      </span>\n                      <div\n                        className=\"h-2.5 flex-1 overflow-hidden rounded-full\"\n                        style={{ background: hexToRgba(tokens.track, isDark ? 0.65 : 0.9) }}\n                      >\n                        <div\n                          data-compare-current-bar={item.resolvedId}\n                          style={{ width: `${item.currentPct}%`, background: currentColor }}\n                          className=\"h-full rounded-full transition-all duration-300\"\n                        />\n                      </div>\n                      <span className=\"w-20 shrink-0 text-right font-mono text-xs font-semibold tabular-nums text-v-fg \">\n                        {formatValueWithUnit(item.current, item.itemUnit, valueFormatter)}\n                      </span>\n                    </div>\n\n                    <div className=\"flex items-center gap-2.5\">\n                      <span className=\"w-12 shrink-0 truncate text-[11px] text-v-fg-subtle \">\n                        {resolvedPreviousLabel}\n                      </span>\n                      <div\n                        className=\"h-2.5 flex-1 overflow-hidden rounded-full\"\n                        style={{ background: hexToRgba(tokens.track, isDark ? 0.65 : 0.9) }}\n                      >\n                        <div\n                          data-compare-previous-bar={item.resolvedId}\n                          style={{ width: `${item.previousPct}%`, background: previousColor }}\n                          className=\"h-full rounded-full transition-all duration-300\"\n                        />\n                      </div>\n                      <span className=\"w-20 shrink-0 text-right font-mono text-xs tabular-nums text-v-fg-subtle \">\n                        {formatValueWithUnit(item.previous, item.itemUnit, valueFormatter)}\n                      </span>\n                    </div>\n                  </div>\n                </div>\n              )\n            })}\n          </div>\n        </div>\n      </ChartCard>\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "compare-bars-card",
+    "legacySlug": "vela-compare-bars-card",
+    "aliases": [
+      "vela-compare-bars-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "2b12da5ea26a8e62",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/compare-bars-card.tsx",
+    "importPath": "@/components/vela/charts/compare-bars-card",
+    "exports": [
+      "CompareBarItem",
+      "CompareBarsCard",
+      "CompareBarsCardLabels",
+      "CompareBarsCardProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "CompareBarsCardLabels",
+    "aliasedFrom": "vela-compare-bars-card"
+  }
+}

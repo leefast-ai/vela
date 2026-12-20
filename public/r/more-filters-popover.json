@@ -1,0 +1,70 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "more-filters-popover",
+  "type": "registry:ui",
+  "title": "More Filters Popover",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/more-filters-popover.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/more-filters-popover",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/popover.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "shadow-theme-xl": "0px 20px 24px -4px rgba(16, 24, 40, 0.08), 0px 8px 8px -4px rgba(16, 24, 40, 0.03)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/more-filters-popover.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/more-filters-popover.tsx",
+      "content": "// @vela-source: more-filters-popover @2.0.2 sha256:ffdc136dfebe1302\n'use client';\n\nimport { useState, type ReactNode } from 'react'\nimport { Filter, RotateCcw } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Popover, PopoverContent, PopoverTrigger } from '@/components/vela/ui/popover'\nimport { Button } from '@/components/vela/ui/button'\n\nexport interface MoreFiltersPopoverLabels {\n  label: string\n  resetLabel: string\n  applyLabel: string\n  cancel: string\n}\n\nexport const DEFAULT_MORE_FILTERS_POPOVER_LABELS: MoreFiltersPopoverLabels = {\n  label: \"More filters\",\n  resetLabel: \"Reset\",\n  applyLabel: \"Apply filters\",\n  cancel: \"Cancel\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof MoreFiltersPopoverLabels>> = {\n  \"More filters\": \"label\",\n  \"Reset\": \"resetLabel\",\n  \"Apply filters\": \"applyLabel\",\n  \"Cancel\": \"cancel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<MoreFiltersPopoverLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface MoreFiltersPopoverProps {\n  /** 触发按钮文案（默认“更多筛选”） */\n  label?: string\n  /** 弹出面板标题（默认跟随 label） */\n  title?: string\n  /** 当前已激活的高级筛选数量（> 0 时触发器高亮并展示数字徽章） */\n  activeCount?: number\n  /** 受控展开状态 */\n  open?: boolean\n  /** 非受控初始展开状态 */\n  defaultOpen?: boolean\n  /** 展开/收起状态变化回调 */\n  onOpenChange?: (open: boolean) => void\n  /** 一键重置回调（传入后在面板右上角渲染重置按钮） */\n  onReset?: () => void\n  /** 重置按钮文案（默认“重置”） */\n  resetLabel?: string\n  /** 底部确认按钮回调（传入后自动渲染确认操作条，点击触发回调并收起弹层） */\n  onApply?: () => void\n  /** 底部确认按钮文案（默认“应用筛选”） */\n  applyLabel?: string\n  /** 可选自定义底部插槽（覆盖默认确认条） */\n  footer?: ReactNode\n  /** 弹出对齐方式（默认 `'end'`） */\n  align?: 'start' | 'center' | 'end'\n  /** 弹出偏移像素（默认 `8`） */\n  sideOffset?: number\n  /** 是否禁用触发按钮 */\n  disabled?: boolean\n  /** 触发按钮自定义类名 */\n  triggerClassName?: string\n  /** 弹出面板自定义类名 */\n  contentClassName?: string\n  /** 筛选表单内容，支持节点或 `({ close }) => ReactNode` 渲染函数 */\n  children: ReactNode | ((ctx: { close: () => void }) => ReactNode)\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<MoreFiltersPopoverLabels>\n}\n\n/**\n * 独立紧凑「更多筛选」弹出层组件，面向自定义列表顶栏场景。\n * - 触发按钮自带 `Filter` 图标、文案与激活数量徽章；\n * - 弹出面板内置 `onOpenAutoFocus={(e) => e.preventDefault()}` 防抢焦点、浅/暗色自适应、标题、一键重置与可选确认条。\n */\nexport function MoreFiltersPopover({\n  label,\n  title,\n  activeCount = 0,\n  open: controlledOpen,\n  defaultOpen = false,\n  onOpenChange,\n  onReset,\n  resetLabel,\n  onApply,\n  applyLabel,\n  footer,\n  align = 'end',\n  sideOffset = 8,\n  disabled = false,\n  triggerClassName,\n  contentClassName,\n  children,\n labels, }: MoreFiltersPopoverProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedLabel = label ?? select('更多筛选', 'More filters')\n  const resolvedResetLabel = resetLabel ?? select('重置', 'Reset')\n  const resolvedApplyLabel = applyLabel ?? select('应用筛选', 'Apply filters')\n  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)\n  const isOpen = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen\n\n  const setOpen = (next: boolean) => {\n    if (controlledOpen === undefined) {\n      setUncontrolledOpen(next)\n    }\n    onOpenChange?.(next)\n  }\n\n  const close = () => setOpen(false)\n  const resolvedTitle = title ?? resolvedLabel\n  const hasActive = activeCount > 0\n\n  return (\n    <Popover open={isOpen} onOpenChange={setOpen}>\n      <PopoverTrigger asChild>\n        <button\n          type=\"button\"\n          disabled={disabled}\n          data-slot=\"more-filters-trigger\"\n          data-active={hasActive ? 'true' : 'false'}\n          aria-expanded={isOpen}\n          aria-label={\n            hasActive\n              ? select(\n                  `${resolvedLabel}（已启用 ${activeCount} 项）`,\n                  `${resolvedLabel} (${activeCount} active)`,\n                )\n              : resolvedLabel\n          }\n          className={cn(\n            'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/25 disabled:pointer-events-none disabled:opacity-45',\n            isOpen || hasActive\n              ? 'border-brand-300 bg-brand-50/80 text-brand-700 hover:bg-brand-50 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-300 dark:hover:bg-brand-500/20'\n              : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-gray-600 dark:hover:bg-gray-800',\n            triggerClassName,\n          )}\n        >\n          <Filter className=\"size-3.5 shrink-0\" aria-hidden=\"true\" />\n          <span className=\"whitespace-nowrap\">{resolvedLabel}</span>\n          {hasActive ? (\n            <span\n              data-slot=\"more-filters-badge\"\n              className=\"inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand-500 px-1 text-[11px] font-semibold leading-none tabular-nums text-white\"\n            >\n              {activeCount}\n            </span>\n          ) : null}\n        </button>\n      </PopoverTrigger>\n\n      <PopoverContent\n        align={align}\n        sideOffset={sideOffset}\n        data-slot=\"more-filters-popover\"\n        onOpenAutoFocus={(e) => e.preventDefault()}\n        className={cn(\n          'w-80 rounded-2xl border border-gray-200 bg-white p-3.5 text-gray-800 shadow-theme-xl sm:w-[340px] dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100',\n          contentClassName,\n        )}\n      >\n        <div\n          data-slot=\"more-filters-header\"\n          className=\"mb-3 flex items-center justify-between gap-2 border-b border-gray-100 pb-2.5 dark:border-gray-800\"\n        >\n          <div className=\"flex min-w-0 items-center gap-1.5\">\n            <span className=\"truncate text-xs font-semibold text-gray-900 dark:text-white\">\n              {resolvedTitle}\n            </span>\n            {hasActive ? (\n              <span className=\"rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-brand-600 dark:bg-brand-500/15 dark:text-brand-300\">\n                {activeCount}\n              </span>\n            ) : null}\n          </div>\n\n          {onReset ? (\n            <button\n              type=\"button\"\n              data-slot=\"more-filters-reset\"\n              onClick={onReset}\n              className=\"inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white\"\n            >\n              <RotateCcw className=\"size-3\" aria-hidden=\"true\" />\n              <span>{resolvedResetLabel}</span>\n            </button>\n          ) : null}\n        </div>\n\n        <div data-slot=\"more-filters-body\" className=\"space-y-2.5\">\n          {typeof children === 'function' ? children({ close }) : children}\n        </div>\n\n        {footer !== undefined ? (\n          <div\n            data-slot=\"more-filters-footer\"\n            className=\"mt-3 flex items-center justify-end gap-2 border-t border-gray-100 pt-2.5 dark:border-gray-800\"\n          >\n            {footer}\n          </div>\n        ) : onApply ? (\n          <div\n            data-slot=\"more-filters-footer\"\n            className=\"mt-3 flex items-center justify-end gap-2 border-t border-gray-100 pt-2.5 dark:border-gray-800\"\n          >\n            <Button type=\"button\" size=\"xs\" variant=\"outline\" onClick={close}>\n              {select('取消', 'Cancel')}\n            </Button>\n            <Button\n              type=\"button\"\n              size=\"xs\"\n              onClick={() => {\n                onApply()\n                close()\n              }}\n            >\n              {resolvedApplyLabel}\n            </Button>\n          </div>\n        ) : null}\n      </PopoverContent>\n    </Popover>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "more-filters-popover",
+    "legacySlug": "vela-more-filters-popover",
+    "aliases": [
+      "vela-more-filters-popover"
+    ],
+    "version": "2.0.2",
+    "sha256": "ffdc136dfebe1302",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/more-filters-popover.tsx",
+    "importPath": "@/components/vela/ui/more-filters-popover",
+    "exports": [
+      "MoreFiltersPopover",
+      "MoreFiltersPopoverLabels",
+      "MoreFiltersPopoverProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "MoreFiltersPopoverLabels"
+  }
+}

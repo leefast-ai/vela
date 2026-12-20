@@ -1,0 +1,123 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-inbox",
+  "type": "registry:component",
+  "title": "Agent Inbox",
+  "description": "Standalone @vela/ai module (ai/src/agents/agent-inbox.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/agent-inbox",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/agent-inbox.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/agent-inbox.tsx",
+      "content": "// @vela-source: agent-inbox @2.0.2 sha256:3e707e22a6f572f2\n'use client';\n\nimport { useMemo, useState } from 'react'\nimport { Check, CheckCircle2, Inbox, MessageSquareReply, ShieldAlert, X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface AgentInboxLabels {\n  title: string\n  unread: string\n  filterInbox: string\n  all: string\n  unread2: string\n  approvals: string\n  noPendingAgentMessages: string\n  read: string\n  approved: string\n  replied: string\n  approve: string\n  reply: string\n  dismiss: string\n  dismiss2: string\n  replyTo: string\n  replyTo2: string\n  sendReply: string\n}\n\nexport const DEFAULT_AGENT_INBOX_LABELS: AgentInboxLabels = {\n  title: \"Agent Inbox\",\n  unread: \"{count} unread\",\n  filterInbox: \"Filter inbox\",\n  all: \"All\",\n  unread2: \"Unread\",\n  approvals: \"Approvals\",\n  noPendingAgentMessages: \"No pending agent messages\",\n  read: \"Read\",\n  approved: \"Approved\",\n  replied: \"Replied\",\n  approve: \"Approve\",\n  reply: \"Reply\",\n  dismiss: \"Dismiss {title}\",\n  dismiss2: \"Dismiss\",\n  replyTo: \"Reply to {name}\",\n  replyTo2: \"Reply to {name}…\",\n  sendReply: \"Send reply\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof AgentInboxLabels>> = {\n  \"Agent Inbox\": \"title\",\n  \"{count} unread\": \"unread\",\n  \"Filter inbox\": \"filterInbox\",\n  \"All\": \"all\",\n  \"Unread\": \"unread2\",\n  \"Approvals\": \"approvals\",\n  \"No pending agent messages\": \"noPendingAgentMessages\",\n  \"Read\": \"read\",\n  \"Approved\": \"approved\",\n  \"Replied\": \"replied\",\n  \"Approve\": \"approve\",\n  \"Reply\": \"reply\",\n  \"Dismiss {title}\": \"dismiss\",\n  \"Dismiss\": \"dismiss2\",\n  \"Reply to {name}\": \"replyTo\",\n  \"Reply to {name}…\": \"replyTo2\",\n  \"Send reply\": \"sendReply\",\n}\nfunction _useStandaloneLocale(labels?: Partial<AgentInboxLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type AgentInboxKind = 'approval' | 'question' | 'report'\nexport type AgentInboxUrgency = 'urgent' | 'high' | 'normal'\n\nexport interface AgentInboxItem {\n  id: string\n  /** 来源 Agent 名称 */\n  agentName: string\n  /** 消息类型：审批请求 / 提问 / 完成汇报 */\n  kind: AgentInboxKind\n  /** 紧急度 */\n  urgency?: AgentInboxUrgency\n  /** 标题 */\n  title: string\n  /** 内容摘要 */\n  message: string\n  /** 时间标签（如 `2 分钟前`） */\n  timestamp?: string\n  /** 是否未读 */\n  unread?: boolean\n}\n\nexport interface AgentInboxProps {\n  /** 标题 */\n  title?: string\n  /** 收件箱条目 */\n  items: readonly AgentInboxItem[]\n  /** 批准回调 */\n  onApprove?: (item: AgentInboxItem) => void\n  /** 回复回调 */\n  onReply?: (item: AgentInboxItem, replyText: string) => void\n  /** 忽略回调 */\n  onDismiss?: (item: AgentInboxItem) => void\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<AgentInboxLabels>\n}\n\nconst KIND_META: Record<\n  AgentInboxKind,\n  { zh: string; en: string; color: 'warning' | 'info' | 'success' }\n> = {\n  approval: { zh: '审批请求', en: 'Approval', color: 'warning' },\n  question: { zh: '需要回复', en: 'Question', color: 'info' },\n  report: { zh: '完成汇报', en: 'Report', color: 'success' },\n}\n\nconst URGENCY_META: Record<\n  AgentInboxUrgency,\n  { zh: string; en: string; color: 'error' | 'warning' | 'light' }\n> = {\n  urgent: { zh: '紧急', en: 'Urgent', color: 'error' },\n  high: { zh: '高优先', en: 'High', color: 'warning' },\n  normal: { zh: '普通', en: 'Normal', color: 'light' },\n}\n\nexport function AgentInbox({\n  title,\n  items,\n  onApprove,\n  onReply,\n  onDismiss,\n  className,\n labels, }: AgentInboxProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const resolvedTitle = title ?? text('Agent 待办收件箱', 'Agent Inbox')\n  const [filter, setFilter] = useState<'all' | 'unread' | 'approval'>('all')\n  const [resolvedMap, setResolvedMap] = useState<Record<string, 'approved' | 'replied' | 'dismissed'>>({})\n  const [replyingId, setReplyingId] = useState<string | null>(null)\n  const [replyDraft, setReplyDraft] = useState('')\n\n  const unreadCount = useMemo(\n    () => items.filter((item) => item.unread && !resolvedMap[item.id]).length,\n    [items, resolvedMap],\n  )\n\n  const filteredItems = useMemo(() => {\n    return items.filter((item) => {\n      if (resolvedMap[item.id] === 'dismissed') return false\n      if (filter === 'unread') return Boolean(item.unread && !resolvedMap[item.id])\n      if (filter === 'approval') return item.kind === 'approval'\n      return true\n    })\n  }, [items, filter, resolvedMap])\n\n  const handleApprove = (item: AgentInboxItem) => {\n    setResolvedMap((prev) => ({ ...prev, [item.id]: 'approved' }))\n    onApprove?.(item)\n  }\n\n  const handleDismiss = (item: AgentInboxItem) => {\n    setResolvedMap((prev) => ({ ...prev, [item.id]: 'dismissed' }))\n    onDismiss?.(item)\n  }\n\n  const handleSendReply = (item: AgentInboxItem) => {\n    const text = replyDraft.trim()\n    if (!text) return\n    setResolvedMap((prev) => ({ ...prev, [item.id]: 'replied' }))\n    onReply?.(item, text)\n    setReplyDraft('')\n    setReplyingId(null)\n  }\n\n  return (\n    <motion.section\n      data-slot=\"agent-inbox\"\n      className={cn(\n        'overflow-hidden rounded-2xl border border-v-border-hairline bg-v-surface shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n        className,\n      )}\n    \n      initial={reducedMotion ? false : { opacity: 0.96, y: 4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n    >\n      <header className=\"flex flex-wrap items-center justify-between gap-2 border-b border-v-border-hairline bg-v-subtle px-4 py-3\">\n        <div className=\"flex items-center gap-2\">\n          <span className=\"flex size-7 items-center justify-center rounded-lg bg-v-accent-soft text-v-accent-text\">\n            <Inbox className=\"size-4\" aria-hidden=\"true\" />\n          </span>\n          <h3 className=\"text-sm font-semibold text-v-fg\">{resolvedTitle}</h3>\n          {unreadCount > 0 ? (\n            <Badge size=\"xs\" variant=\"solid\" color=\"primary\">\n              {text('{count} 未读', '{count} unread', { count: unreadCount })}\n            </Badge>\n          ) : null}\n        </div>\n\n        <div\n          role=\"tablist\"\n          aria-label={text('收件箱筛选', 'Filter inbox')}\n          className=\"inline-flex rounded-lg border bg-v-surface p-0.5 border-v-border-strong\"\n        >\n          {[\n            { key: 'all' as const, label: text('全部', 'All') },\n            { key: 'unread' as const, label: text('未读', 'Unread') },\n            { key: 'approval' as const, label: text('待审批', 'Approvals') },\n          ].map((tab) => (\n            <button\n              key={tab.key}\n              type=\"button\"\n              role=\"tab\"\n              aria-selected={filter === tab.key}\n              onClick={() => setFilter(tab.key)}\n              className={cn(\n                'rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors motion-reduce:transition-none',\n                filter === tab.key\n                  ? 'bg-v-accent text-v-accent-fg'\n                  : 'text-v-fg-muted hover:text-v-fg',\n              )}\n            >\n              {tab.label}\n            </button>\n          ))}\n        </div>\n      </header>\n\n      <ul className=\"divide-y divide-v-border-hairline\">\n        {filteredItems.length === 0 ? (\n          <li className=\"px-4 py-8 text-center text-xs text-v-fg-subtle\">\n            {text('当前暂无待处理的 Agent 消息', 'No pending agent messages')}\n          </li>\n        ) : (\n          filteredItems.map((item) => {\n            const kindMeta = KIND_META[item.kind]\n            const urgencyMeta = URGENCY_META[item.urgency ?? 'normal']\n            const resolved = resolvedMap[item.id]\n            const isUnread = Boolean(item.unread && !resolved)\n            const isReplying = replyingId === item.id\n\n            return (\n              <li\n                key={item.id}\n                data-slot=\"agent-inbox-item\"\n                data-unread={isUnread ? 'true' : 'false'}\n                className={cn(\n                  'px-4 py-3.5 transition-colors duration-200 motion-reduce:transition-none',\n                  isUnread\n                    ? 'bg-brand-50/30 dark:bg-brand-500/[0.06]'\n                    : 'hover:bg-v-hover-tint',\n                )}\n              >\n                <div className=\"flex flex-wrap items-start justify-between gap-2\">\n                  <div className=\"flex min-w-0 flex-1 items-start gap-2.5\">\n                    <span\n                      aria-label={isUnread ? text('未读', 'Unread') : text('已读', 'Read')}\n                      className={cn(\n                        'mt-1.5 size-2 shrink-0 rounded-full',\n                        isUnread ? 'bg-v-accent' : 'bg-transparent',\n                      )}\n                    />\n                    <div className=\"min-w-0 flex-1\">\n                      <div className=\"flex flex-wrap items-center gap-1.5\">\n                        <span className=\"text-xs font-semibold text-v-fg\">\n                          {item.title}\n                        </span>\n                        <Badge size=\"xs\" variant=\"light\" color={kindMeta.color}>\n                          {text(kindMeta.zh, kindMeta.en)}\n                        </Badge>\n                        {item.urgency && item.urgency !== 'normal' ? (\n                          <Badge size=\"xs\" variant=\"solid\" color={urgencyMeta.color}>\n                            {text(urgencyMeta.zh, urgencyMeta.en)}\n                          </Badge>\n                        ) : null}\n                      </div>\n                      <p className=\"mt-1 text-xs leading-5 text-v-fg-muted\">\n                        {item.message}\n                      </p>\n                      <div className=\"mt-1.5 flex items-center gap-2 text-[11px] text-v-fg-subtle\">\n                        <span className=\"font-medium text-v-fg-muted\">\n                          {item.agentName}\n                        </span>\n                        {item.timestamp ? <span>· {item.timestamp}</span> : null}\n                      </div>\n                    </div>\n                  </div>\n\n                  {/* 操作按钮区 */}\n                  <div className=\"flex shrink-0 items-center gap-1.5\">\n                    {resolved === 'approved' ? (\n                      <Badge size=\"xs\" variant=\"light\" color=\"success\">\n                        <CheckCircle2 className=\"size-3\" aria-hidden=\"true\" />\n                        {text('已批准', 'Approved')}\n                      </Badge>\n                    ) : resolved === 'replied' ? (\n                      <Badge size=\"xs\" variant=\"light\" color=\"info\">\n                        <Check className=\"size-3\" aria-hidden=\"true\" />\n                        {text('已回复', 'Replied')}\n                      </Badge>\n                    ) : (\n                      <>\n                        {item.kind === 'approval' ? (\n                          <Button\n                            type=\"button\"\n                            size=\"xs\"\n                            variant=\"primary\"\n                            onClick={() => handleApprove(item)}\n                            className=\"h-7 gap-1 px-2.5\"\n                          >\n                            <ShieldAlert className=\"size-3\" aria-hidden=\"true\" />\n                            <span>{text('批准', 'Approve')}</span>\n                          </Button>\n                        ) : null}\n                        <Button\n                          type=\"button\"\n                          size=\"xs\"\n                          variant=\"outline\"\n                          onClick={() => {\n                            setReplyingId(isReplying ? null : item.id)\n                            setReplyDraft('')\n                          }}\n                          className=\"h-7 gap-1 px-2.5\"\n                        >\n                          <MessageSquareReply className=\"size-3\" aria-hidden=\"true\" />\n                          <span>{text('回复', 'Reply')}</span>\n                        </Button>\n                        <Button\n                          type=\"button\"\n                          size=\"xs\"\n                          variant=\"ghost\"\n                          aria-label={text('忽略 {title}', 'Dismiss {title}', { title: item.title })}\n                          onClick={() => handleDismiss(item)}\n                          className=\"h-7 px-2 text-v-fg-muted\"\n                        >\n                          <X className=\"size-3.5\" aria-hidden=\"true\" />\n                          <span>{text('忽略', 'Dismiss')}</span>\n                        </Button>\n                      </>\n                    )}\n                  </div>\n                </div>\n\n                {/* 内联快捷回复输入 */}\n                {isReplying ? (\n                  <div className=\"mt-2.5 ml-4.5 flex items-center gap-2\">\n                    <input\n                      type=\"text\"\n                      value={replyDraft}\n                      onChange={(e) => setReplyDraft(e.target.value)}\n                      onKeyDown={(e) => {\n                        if (e.key === 'Enter') {\n                          e.preventDefault()\n                          handleSendReply(item)\n                        }\n                      }}\n                      aria-label={text('回复 {name}', 'Reply to {name}', { name: item.agentName })}\n                      placeholder={text('回复 {name}…', 'Reply to {name}…', { name: item.agentName })}\n                      className=\"flex-1 rounded-lg border bg-v-subtle px-2.5 py-1.5 text-xs text-v-fg placeholder:text-v-fg-subtle focus:border-brand-400 focus:bg-v-surface focus:outline-hidden border-v-border-strong\"\n                    />\n                    <Button\n                      type=\"button\"\n                      size=\"xs\"\n                      variant=\"primary\"\n                      disabled={!replyDraft.trim()}\n                      onClick={() => handleSendReply(item)}\n                      className=\"h-7 px-2.5\"\n                    >\n                      {text('发送回复', 'Send reply')}\n                    </Button>\n                  </div>\n                ) : null}\n              </li>\n            )\n          })\n        )}\n      </ul>\n    </motion.section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "agent-inbox",
+    "legacySlug": "vela-agent-inbox",
+    "aliases": [
+      "vela-agent-inbox"
+    ],
+    "version": "2.0.2",
+    "sha256": "3e707e22a6f572f2",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/agents/agent-inbox.tsx",
+    "importPath": "@/components/vela/ai/agent-inbox",
+    "exports": [
+      "AgentInbox",
+      "AgentInboxItem",
+      "AgentInboxKind",
+      "AgentInboxLabels",
+      "AgentInboxProps",
+      "AgentInboxUrgency"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "AgentInboxLabels",
+    "aliasedFrom": "vela-agent-inbox"
+  }
+}

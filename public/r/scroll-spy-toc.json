@@ -1,0 +1,64 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-spy-toc",
+  "type": "registry:ui",
+  "title": "Scroll Spy Toc",
+  "description": "Standalone @vela/ui module (ui/src/ui/navigation/scroll-spy-toc.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/scroll-spy-toc",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/scroll-spy-toc.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/scroll-spy-toc.tsx",
+      "content": "// @vela-source: scroll-spy-toc @2.0.2 sha256:9c6b1759667c7834\n'use client';\n\nimport * as React from 'react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface ScrollSpyTocLabels {\n  onThisPage: string\n  tableOfContents: string\n}\n\nexport const DEFAULT_SCROLL_SPY_TOC_LABELS: ScrollSpyTocLabels = {\n  onThisPage: \"On this page\",\n  tableOfContents: \"Table of contents\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ScrollSpyTocLabels>> = {\n  \"On this page\": \"onThisPage\",\n  \"Table of contents\": \"tableOfContents\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ScrollSpyTocLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ScrollSpyTocItem {\n  id: string\n  label: string\n  /** 标题层级（1 为一级，2/3 为缩进子级，默认 1） */\n  level?: 1 | 2 | 3\n}\n\nexport interface ScrollSpyTocProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onSelect' | 'title'> {\n  /** 目录条目列表 */\n  items: readonly ScrollSpyTocItem[]\n  /** 受控当前高亮章节 ID */\n  activeId?: string\n  /** 非受控默认高亮章节 ID */\n  defaultActiveId?: string\n  /** 章节点击或切换回调 */\n  onActiveChange?: (id: string, item: ScrollSpyTocItem) => void\n  /** 目录标题（默认 `'本页目录'`） */\n  title?: React.ReactNode\n  /** 滚动判定顶部偏移量（px，默认 100） */\n  offsetTop?: number\n  /** 是否开启右侧粘性吸顶（默认 true） */\n  sticky?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ScrollSpyTocLabels>\n}\n\n/**\n * 页内目录滚动追踪：右侧粘性目录导航条，自动或受控高亮当前章节，\n * 并通过平滑移动的左侧指示竖条标识当前阅读位置。\n */\nexport function ScrollSpyToc({\n  items,\n  activeId: controlledActiveId,\n  defaultActiveId,\n  onActiveChange,\n  title,\n  offsetTop = 100,\n  sticky = true,\n  className,\n  labels, ...props\n}: ScrollSpyTocProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedTitle = title !== undefined ? title : select('本页目录', 'On this page')\n  const [internalId, setInternalId] = React.useState<string>(\n    () => defaultActiveId ?? items[0]?.id ?? '',\n  )\n  const currentId = controlledActiveId ?? internalId\n  const listRef = React.useRef<HTMLUListElement | null>(null)\n  const itemRefs = React.useRef<Record<string, HTMLButtonElement | null>>({})\n  const [indicator, setIndicator] = React.useState<{ top: number; height: number } | null>(null)\n\n  React.useEffect(() => {\n    if (controlledActiveId !== undefined || typeof document === 'undefined' || items.length === 0) {\n      return\n    }\n\n    const handleScroll = () => {\n      let best = items[0].id\n      for (const item of items) {\n        const el = document.getElementById(item.id)\n        if (!el) continue\n        const rect = el.getBoundingClientRect()\n        if (rect.top <= offsetTop + 24) {\n          best = item.id\n        }\n      }\n      setInternalId(best)\n    }\n\n    window.addEventListener('scroll', handleScroll, { passive: true })\n    return () => window.removeEventListener('scroll', handleScroll)\n  }, [controlledActiveId, items, offsetTop])\n\n  React.useEffect(() => {\n    const activeButton = itemRefs.current[currentId]\n    if (!activeButton) {\n      setIndicator(null)\n      return\n    }\n    const top = activeButton.offsetTop\n    const height = activeButton.offsetHeight || 28\n    setIndicator({ top, height })\n  }, [currentId, items])\n\n  const handleSelect = (item: ScrollSpyTocItem) => {\n    if (controlledActiveId === undefined) {\n      setInternalId(item.id)\n    }\n    onActiveChange?.(item.id, item)\n    if (typeof document !== 'undefined') {\n      const target = document.getElementById(item.id)\n      target?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })\n    }\n  }\n\n  return (\n    <nav\n      aria-label={typeof resolvedTitle === 'string' ? resolvedTitle : select('页内目录', 'Table of contents')}\n      data-slot=\"scroll-spy-toc\"\n      data-active-id={currentId}\n      className={cn(\n        'w-full max-w-60 text-sm',\n        sticky && 'sticky top-20',\n        className,\n      )}\n      {...props}\n    >\n      {resolvedTitle ? (\n        <div className=\"mb-2.5 px-3 text-xs font-semibold tracking-wide text-gray-500 dark:text-gray-400\">\n          {resolvedTitle}\n        </div>\n      ) : null}\n\n      <ul\n        ref={listRef}\n        className=\"relative border-l border-gray-200 dark:border-gray-800\"\n      >\n        {/* 左侧平滑移动指示竖条 */}\n        {indicator ? (\n          <span\n            aria-hidden=\"true\"\n            data-slot=\"scroll-spy-indicator\"\n            style={{\n              transform: `translateY(${indicator.top}px)`,\n              height: `${indicator.height}px`,\n            }}\n            className=\"pointer-events-none absolute top-0 -left-px w-0.5 rounded-full bg-brand-500 transition-all duration-200 ease-out motion-reduce:transition-none dark:bg-brand-400\"\n          />\n        ) : null}\n\n        {items.map((item) => {\n          const isActive = item.id === currentId\n          const level = item.level ?? 1\n          const indentClass =\n            level === 3 ? 'pl-7' : level === 2 ? 'pl-5' : 'pl-3'\n\n          return (\n            <li key={item.id}>\n              <button\n                ref={(el) => {\n                  itemRefs.current[item.id] = el\n                }}\n                type=\"button\"\n                aria-current={isActive ? 'location' : undefined}\n                onClick={() => handleSelect(item)}\n                className={cn(\n                  'block w-full truncate py-1.5 pr-2 text-left text-xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30',\n                  indentClass,\n                  isActive\n                    ? 'font-semibold text-brand-600 dark:text-brand-400'\n                    : 'font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200',\n                )}\n              >\n                {item.label}\n              </button>\n            </li>\n          )\n        })}\n      </ul>\n    </nav>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "scroll-spy-toc",
+    "legacySlug": "vela-scroll-spy-toc",
+    "aliases": [
+      "vela-scroll-spy-toc"
+    ],
+    "version": "2.0.2",
+    "sha256": "9c6b1759667c7834",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/navigation/scroll-spy-toc.tsx",
+    "importPath": "@/components/vela/ui/scroll-spy-toc",
+    "exports": [
+      "ScrollSpyToc",
+      "ScrollSpyTocItem",
+      "ScrollSpyTocLabels",
+      "ScrollSpyTocProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ScrollSpyTocLabels"
+  }
+}

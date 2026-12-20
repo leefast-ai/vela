@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "auth-split-brand-login",
+  "type": "registry:block",
+  "title": "认证门户 · 品牌分栏与居中极简双形态登录",
+  "description": "一键切换左右品牌分栏与居中极简卡片形态，内置多租户字段开关、风控冷却倒计时与密码明文切换。",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "block",
+    "auth",
+    "operations"
+  ],
+  "docs": "https://vela.leefast.com/blocks/auth-split-brand-login",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/auth-layout.json",
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/login-page.json",
+    "https://vela.leefast.com/r/segmented-control.json",
+    "https://vela.leefast.com/r/switch.json",
+    "https://vela.leefast.com/r/toast.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/blocks/vela/auth/auth-split-brand-login.tsx",
+      "type": "registry:block",
+      "target": "src/blocks/vela/auth/auth-split-brand-login.tsx",
+      "content": "// @vela-source: auth-split-brand-login @2.0.2 sha256:7e59453481d9d0d3\n'use client';\n\nimport { useState } from 'react'\nimport { Building2, Columns2, ShieldCheck, Square } from 'lucide-react'\nimport { LoginPage } from '@/components/vela/ui/login-page'\nimport type { AuthLayoutVariant } from '@/components/vela/ui/auth-layout'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { SegmentedControl } from '@/components/vela/ui/segmented-control'\nimport { Switch } from '@/components/vela/ui/switch'\nimport { toast } from '@/lib/vela/toast'\n\nexport interface AuthSplitBrandLoginLabels {\n  authSuite: string\n  switchBetweenSplitBrand: string\n  tenantField: string\n  loginLayout: string\n  splitBrand: string\n  centered: string\n  unifiedIdentityInfrastructurePlatform: string\n  tls13And: string\n  navigatedToPasswordRecovery: string\n  forgotPassword: string\n  noWorkspaceAccountYet: string\n  switchedToMemberRegistration: string\n  requestAccess: string\n  tooManyFailedAttempts: string\n}\n\nexport const DEFAULT_AUTH_SPLIT_BRAND_LOGIN_LABELS: AuthSplitBrandLoginLabels = {\n  authSuite: \"Auth Suite\",\n  switchBetweenSplitBrand: \"Switch between split brand layout and centered minimal card\",\n  tenantField: \"Tenant field\",\n  loginLayout: \"Login layout\",\n  splitBrand: \"Split brand\",\n  centered: \"Centered\",\n  unifiedIdentityInfrastructurePlatform: \"Unified Identity & Infrastructure Platform\",\n  tls13And: \"TLS 1.3 and anomalous-login protection are active. Enter any credentials to test.\",\n  navigatedToPasswordRecovery: \"Navigated to password recovery\",\n  forgotPassword: \"Forgot password?\",\n  noWorkspaceAccountYet: \"No workspace account yet?\",\n  switchedToMemberRegistration: \"Switched to member registration wizard\",\n  requestAccess: \"Request access →\",\n  tooManyFailedAttempts: \"Too many failed attempts; 5s security cooldown triggered\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof AuthSplitBrandLoginLabels>> = {\n  \"Auth Suite\": \"authSuite\",\n  \"Switch between split brand layout and centered minimal card\": \"switchBetweenSplitBrand\",\n  \"Tenant field\": \"tenantField\",\n  \"Login layout\": \"loginLayout\",\n  \"Split brand\": \"splitBrand\",\n  \"Centered\": \"centered\",\n  \"Unified Identity & Infrastructure Platform\": \"unifiedIdentityInfrastructurePlatform\",\n  \"TLS 1.3 and anomalous-login protection are active. Enter any credentials to test.\": \"tls13And\",\n  \"Navigated to password recovery\": \"navigatedToPasswordRecovery\",\n  \"Forgot password?\": \"forgotPassword\",\n  \"No workspace account yet?\": \"noWorkspaceAccountYet\",\n  \"Switched to member registration wizard\": \"switchedToMemberRegistration\",\n  \"Request access →\": \"requestAccess\",\n  \"Too many failed attempts; 5s security cooldown triggered\": \"tooManyFailedAttempts\",\n}\nfunction _useStandaloneLocale(labels?: Partial<AuthSplitBrandLoginLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\n/**\n * Auth Block 1: 企业品牌分栏与居中极简双形态登录页\n */\nexport function AuthSplitBrandLoginBlock() {\n  const { select } = _useStandaloneLocale()\n  const [variant, setVariant] = useState<AuthLayoutVariant>('split')\n  const [showTenant, setShowTenant] = useState(true)\n  const [cooldown, setCooldown] = useState(0)\n\n  return (\n    <div className=\"space-y-4\">\n      <div className=\"flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-2xs dark:border-gray-800 dark:bg-gray-900\">\n        <div className=\"flex flex-wrap items-center gap-2\">\n          <Badge variant=\"light\" color=\"primary\" size=\"xs\">\n            {select('认证套件', 'Auth Suite')}\n          </Badge>\n          <span className=\"text-xs font-medium text-gray-700 dark:text-gray-200\">\n            {select(\n              '一键切换左右品牌分栏与居中极简卡片形态',\n              'Switch between split brand layout and centered minimal card',\n            )}\n          </span>\n        </div>\n        <div className=\"flex flex-wrap items-center gap-4\">\n          <label className=\"inline-flex cursor-pointer items-center gap-2 text-xs text-gray-600 dark:text-gray-300\">\n            <Switch checked={showTenant} onCheckedChange={setShowTenant} />\n            <span className=\"inline-flex items-center gap-1\">\n              <Building2 className=\"size-3.5\" />\n              {select('多租户字段', 'Tenant field')}\n            </span>\n          </label>\n          <SegmentedControl\n            size=\"sm\"\n            label={select('登录页布局形态', 'Login layout')}\n            value={variant}\n            onChange={setVariant}\n            options={[\n              {\n                value: 'split',\n                label: (\n                  <span className=\"inline-flex items-center gap-1\">\n                    <Columns2 className=\"size-3.5\" />\n                    {select('品牌分栏', 'Split brand')}\n                  </span>\n                ),\n              },\n              {\n                value: 'centered',\n                label: (\n                  <span className=\"inline-flex items-center gap-1\">\n                    <Square className=\"size-3.5\" />\n                    {select('居中极简', 'Centered')}\n                  </span>\n                ),\n              },\n            ]}\n          />\n        </div>\n      </div>\n\n      <div className=\"overflow-hidden rounded-2xl border border-gray-200 shadow-xs dark:border-gray-800 [&_[data-slot=auth-layout]]:min-h-[620px] [&_main]:min-h-[620px]\">\n        <LoginPage\n          variant={variant}\n          brandTitle=\"Nebula Cloud Console\"\n          brandSubtitle={select('统一身份与基础设施治理平台', 'Unified Identity & Infrastructure Platform')}\n          showTenant={showTenant}\n          cooldownSeconds={cooldown}\n          themeToggle={null}\n          notice={\n            <span className=\"inline-flex items-center gap-1.5\">\n              <ShieldCheck className=\"size-3.5 shrink-0\" />\n              {select(\n                '当前集群已开启 TLS 1.3 与异地登录风控保护，测试账号可任意输入提交。',\n                'TLS 1.3 and anomalous-login protection are active. Enter any credentials to test.',\n              )}\n            </span>\n          }\n          forgotPasswordLink={\n            <button\n              type=\"button\"\n              onClick={() => toast.info(select('已跳转至找回密码流程', 'Navigated to password recovery'))}\n              className=\"text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400\"\n            >\n              {select('忘记密码？', 'Forgot password?')}\n            </button>\n          }\n          footer={\n            <div className=\"flex items-center justify-between text-xs text-gray-500 dark:text-gray-400\">\n              <span>{select('还没有工作账号？', 'No workspace account yet?')}</span>\n              <button\n                type=\"button\"\n                onClick={() => toast.info(select('已切换至企业成员注册向导', 'Switched to member registration wizard'))}\n                className=\"font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400\"\n              >\n                {select('申请加入组织 →', 'Request access →')}\n              </button>\n            </div>\n          }\n          onSubmit={(values) => {\n            if (values.password === 'error') {\n              setCooldown(5)\n              throw new Error(\n                select(\n                  '密码错误次数过多，已触发 5 秒风控冷却',\n                  'Too many failed attempts; 5s security cooldown triggered',\n                ),\n              )\n            }\n            toast.success(\n              select(\n                `欢迎回来，${values.username}${values.tenant ? `（租户：${values.tenant}）` : ''}`,\n                `Welcome back, ${values.username}${values.tenant ? ` (Tenant: ${values.tenant})` : ''}`,\n              ),\n            )\n          }}\n        />\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "auth-split-brand-login",
+    "version": "2.0.2",
+    "sha256": "7e59453481d9d0d3",
+    "layer": "block",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/blocks",
+    "sourcePath": "blocks/src/domains/auth/auth-split-brand-login/auth-split-brand-login.tsx",
+    "importPath": "@/blocks/vela/auth/auth-split-brand-login",
+    "exports": [
+      "AuthSplitBrandLoginBlock",
+      "AuthSplitBrandLoginLabels"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "AuthSplitBrandLoginLabels",
+    "domain": "auth",
+    "domainLabel": "认证与身份门户",
+    "enTitle": "Split Brand & Centered Login",
+    "tags": [
+      "Auth",
+      "Login",
+      "SplitLayout",
+      "CenteredCard"
+    ]
+  }
+}

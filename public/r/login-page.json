@@ -1,0 +1,62 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "login-page",
+  "type": "registry:ui",
+  "title": "Login Page",
+  "description": "Standalone @vela/ui module (ui/src/pages/auth/login-page.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/login-page",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/auth-form.json",
+    "https://vela.leefast.com/r/auth-layout.json",
+    "https://vela.leefast.com/r/checkbox.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-200": "#c2d6ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-800": "#252dae"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/login-page.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/login-page.tsx",
+      "content": "// @vela-source: login-page @2.0.2 sha256:e7981e9bdb690a2d\n'use client';\n\nimport { useEffect, useId, useState, type ReactNode } from 'react'\nimport { Checkbox } from '@/components/vela/ui/checkbox'\n\nimport { AuthLayout } from '@/components/vela/ui/auth-layout'\nimport {\n  AuthField,\n  AuthForm,\n  field,\n  optionalField,\n  type AuthPageOptions,\n  type SubmitProps,\n} from '@/components/vela/ui/auth-form'\n\nexport interface LoginPageLabels {\n  signIn: string\n  signInWithYour: string\n  signIn2: string\n  tenant: string\n  enterOrganizationOrTenant: string\n  identifiesYourOrganizationIn: string\n  usernameOrEmail: string\n  enterUsernameOrWork: string\n  password: string\n  enterYourPassword: string\n  rememberMe: string\n  twoStepVerification: string\n  enterTheCodeFrom: string\n  verifyAndSignIn: string\n  verificationOrRecoveryCode: string\n  enter6DigitOtp: string\n  openYourAuthenticatorApp: string\n}\n\nexport const DEFAULT_LOGIN_PAGE_LABELS: LoginPageLabels = {\n  signIn: \"Sign In\",\n  signInWithYour: \"Sign in with your work account to access the console.\",\n  signIn2: \"Sign in\",\n  tenant: \"Tenant\",\n  enterOrganizationOrTenant: \"Enter organization or tenant ID\",\n  identifiesYourOrganizationIn: \"Identifies your organization in multi-tenant mode; leave blank for the default workspace.\",\n  usernameOrEmail: \"Username or Email\",\n  enterUsernameOrWork: \"Enter username or work email\",\n  password: \"Password\",\n  enterYourPassword: \"Enter your password\",\n  rememberMe: \"Remember me\",\n  twoStepVerification: \"Two-Step Verification\",\n  enterTheCodeFrom: \"Enter the code from your authenticator app or a backup recovery code.\",\n  verifyAndSignIn: \"Verify and Sign In\",\n  verificationOrRecoveryCode: \"Verification or Recovery Code\",\n  enter6DigitOtp: \"Enter 6-digit OTP or backup recovery code\",\n  openYourAuthenticatorApp: \"Open your authenticator app for the 6-digit code, or enter a single-use recovery code.\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof LoginPageLabels>> = {\n  \"Sign In\": \"signIn\",\n  \"Sign in with your work account to access the console.\": \"signInWithYour\",\n  \"Sign in\": \"signIn2\",\n  \"Tenant\": \"tenant\",\n  \"Enter organization or tenant ID\": \"enterOrganizationOrTenant\",\n  \"Identifies your organization in multi-tenant mode; leave blank for the default workspace.\": \"identifiesYourOrganizationIn\",\n  \"Username or Email\": \"usernameOrEmail\",\n  \"Enter username or work email\": \"enterUsernameOrWork\",\n  \"Password\": \"password\",\n  \"Enter your password\": \"enterYourPassword\",\n  \"Remember me\": \"rememberMe\",\n  \"Two-Step Verification\": \"twoStepVerification\",\n  \"Enter the code from your authenticator app or a backup recovery code.\": \"enterTheCodeFrom\",\n  \"Verify and Sign In\": \"verifyAndSignIn\",\n  \"Verification or Recovery Code\": \"verificationOrRecoveryCode\",\n  \"Enter 6-digit OTP or backup recovery code\": \"enter6DigitOtp\",\n  \"Open your authenticator app for the 6-digit code, or enter a single-use recovery code.\": \"openYourAuthenticatorApp\",\n}\nfunction _useStandaloneLocale(labels?: Partial<LoginPageLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type LoginValues = { username: string; password: string; remember: boolean; tenant?: string }\nexport type LoginPageProps = AuthPageOptions &\n  SubmitProps<LoginValues> & {\n    showTenant?: boolean | 'required'\n    showRemember?: boolean\n    defaultRemember?: boolean\n    forgotPasswordLink?: ReactNode\n    notice?: ReactNode\n    cooldownSeconds?: number\n  \n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<LoginPageLabels>\n}\n\nexport function LoginPage({\n  onSubmit,\n  error,\n  loading,\n  showTenant,\n  showRemember = true,\n  defaultRemember = false,\n  forgotPasswordLink,\n  notice,\n  cooldownSeconds = 0,\n  labels, ...layout\n}: LoginPageProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const rememberId = useId()\n  const [remainingCooldown, setRemainingCooldown] = useState(() =>\n    Math.max(0, Math.ceil(cooldownSeconds)),\n  )\n\n  useEffect(() => {\n    setRemainingCooldown(Math.max(0, Math.ceil(cooldownSeconds)))\n  }, [cooldownSeconds])\n\n  useEffect(() => {\n    if (remainingCooldown <= 0) return\n    const timer = window.setInterval(() => {\n      setRemainingCooldown((prev) => (prev > 1 ? prev - 1 : 0))\n    }, 1000)\n    return () => window.clearInterval(timer)\n  }, [remainingCooldown > 0])\n\n  return (\n    <AuthLayout\n      title={select('登录', 'Sign In')}\n      subtitle={select('使用工作账号进入控制台。', 'Sign in with your work account to access the console.')}\n      {...layout}\n    >\n      {notice ? (\n        <div\n          data-slot=\"login-notice\"\n          className=\"mb-4 rounded-xl border border-brand-200 bg-brand-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-brand-800 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-200\"\n        >\n          {notice}\n        </div>\n      ) : null}\n      <AuthForm\n        onSubmit={onSubmit}\n        error={error}\n        loading={loading}\n        submitDisabled={remainingCooldown > 0}\n        submitLabel={\n          remainingCooldown > 0\n            ? select(`请稍候 (${remainingCooldown}s)`, `Please wait (${remainingCooldown}s)`)\n            : select('登录', 'Sign in')\n        }\n        readValues={(data) => ({\n          username: field(data, 'username').trim(),\n          password: field(data, 'password'),\n          remember: showRemember ? data.has('remember') : false,\n          ...optionalField(data, 'tenant'),\n        })}\n      >\n        {showTenant && (\n          <AuthField\n            required={showTenant === 'required'}\n            name=\"tenant\"\n            label={select('租户', 'Tenant')}\n            placeholder={select('请输入企业或组织标识', 'Enter organization or tenant ID')}\n            tooltip={select(\n              '多租户环境下用于定位所属组织空间，留空则进入默认工作空间。',\n              'Identifies your organization in multi-tenant mode; leave blank for the default workspace.',\n            )}\n            autoComplete=\"organization\"\n          />\n        )}\n        <AuthField\n          name=\"username\"\n          label={select('用户名或邮箱', 'Username or Email')}\n          placeholder={select('请输入用户名或工作邮箱', 'Enter username or work email')}\n          autoComplete=\"username\"\n        />\n        <AuthField\n          name=\"password\"\n          type=\"password\"\n          label={select('密码', 'Password')}\n          placeholder={select('请输入登录密码', 'Enter your password')}\n          autoComplete=\"current-password\"\n        />\n        {(showRemember || forgotPasswordLink) && (\n          <div className=\"flex items-center justify-between gap-2 text-sm\">\n            {showRemember ? (\n              <label htmlFor={rememberId} className=\"inline-flex items-center gap-2\">\n                <Checkbox id={rememberId} name=\"remember\" defaultChecked={defaultRemember} />\n                {select('记住登录状态', 'Remember me')}\n              </label>\n            ) : (\n              <span />\n            )}\n            {forgotPasswordLink}\n          </div>\n        )}\n      </AuthForm>\n    </AuthLayout>\n  )\n}\n\nexport type VerifyCodePageProps = AuthPageOptions & SubmitProps<{ code: string }> & {\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<LoginPageLabels>\n}\nexport function VerifyCodePage({ onSubmit, loading, error, labels, ...layout }: VerifyCodePageProps) {\n  const { select } = _useStandaloneLocale(labels)\n  return (\n    <AuthLayout\n      title={select('两步验证', 'Two-Step Verification')}\n      subtitle={select(\n        '输入验证器生成的代码，或使用备用恢复码。',\n        'Enter the code from your authenticator app or a backup recovery code.',\n      )}\n      {...layout}\n    >\n      <AuthForm\n        onSubmit={onSubmit}\n        loading={loading}\n        error={error}\n        readValues={(data) => ({ code: field(data, 'code').trim() })}\n        submitLabel={select('验证并登录', 'Verify and Sign In')}\n      >\n        <AuthField\n          name=\"code\"\n          label={select('验证码或恢复码', 'Verification or Recovery Code')}\n          placeholder={select(\n            '请输入 6 位动态验证码或备用恢复码',\n            'Enter 6-digit OTP or backup recovery code',\n          )}\n          tooltip={select(\n            '打开身份验证器应用查看当前 6 位动态码，或输入一次性备用恢复码。',\n            'Open your authenticator app for the 6-digit code, or enter a single-use recovery code.',\n          )}\n          autoComplete=\"one-time-code\"\n        />\n      </AuthForm>\n    </AuthLayout>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "login-page",
+    "legacySlug": "vela-login-page",
+    "aliases": [
+      "vela-login-page"
+    ],
+    "version": "2.0.2",
+    "sha256": "e7981e9bdb690a2d",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/pages/auth/login-page.tsx",
+    "importPath": "@/components/vela/ui/login-page",
+    "exports": [
+      "LoginPage",
+      "LoginPageLabels",
+      "LoginPageProps",
+      "LoginValues",
+      "VerifyCodePage",
+      "VerifyCodePageProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "LoginPageLabels"
+  }
+}

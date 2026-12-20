@@ -1,0 +1,153 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "approval-request",
+  "type": "registry:component",
+  "title": "Approval Request",
+  "description": "Standalone @vela/ai module (ai/src/agents/approval-request.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/approval-request",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/drawn-check.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-hover": "var(--v-accent-hover)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-success": "var(--v-success)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "color-v-warning": "var(--v-warning)",
+      "color-v-warning-soft": "var(--v-warning-soft)",
+      "color-v-warning-text": "var(--v-warning-text)",
+      "shadow-v-btn-primary": "var(--v-shadow-btn-primary)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-hover": "oklch(0.488 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.10) 0%, oklch(0 0 0 / 0.06) 100%)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 -1px 1px 0 oklch(0 0 0 / 0.14), 0 1px 2px 0 oklch(0.15 0.02 264 / 0.16), 0 4px 10px -2px oklch(0.15 0.02 264 / 0.12)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)",
+      "v-warning": "oklch(0.715 0.155 72)",
+      "v-warning-soft": "oklch(0.715 0.155 72 / 0.14)",
+      "v-warning-text": "oklch(0.450 0.120 62)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-hover": "oklch(0.765 0.132 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.14) 0%, oklch(0 0 0 / 0.05) 100%)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 1px 0 oklch(0 0 0 / 0.20), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 4px 12px -2px oklch(0 0 0 / 0.40)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)",
+      "v-warning": "oklch(0.785 0.145 72)",
+      "v-warning-soft": "oklch(0.785 0.145 72 / 0.16)",
+      "v-warning-text": "oklch(0.855 0.125 74)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/approval-request.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/approval-request.tsx",
+      "content": "// @vela-source: approval-request @2.0.2 sha256:e6bc9943cd260c32\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport {\n  AlertTriangle,\n  Check,\n  Clock,\n  RotateCcw,\n  ShieldAlert,\n  ShieldCheck,\n  Terminal,\n  X,\n} from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { DrawnCheck } from '@/lib/vela/drawn-check'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport type ApprovalRequestRisk = 'low' | 'medium' | 'high'\nexport type ApprovalRequestDecision = 'pending' | 'approved_once' | 'approved_always' | 'denied' | 'expired'\n\nexport interface ApprovalRequestParam {\n  key: string\n  value: string\n  sensitive?: boolean\n}\n\nexport interface ApprovalRequestLabels {\n  allowOnce: string\n  allowAlways: string\n  deny: string\n  undo: string\n  approvedOnce: string\n  approvedAlways: string\n  denied: string\n  expired: string\n  lowRisk: string\n  mediumRisk: string\n  highRisk: string\n  expiresIn: string\n  shortcutApprove: string\n  shortcutDeny: string\n}\n\nconst DEFAULT_LABELS: ApprovalRequestLabels = {\n  allowOnce: 'Allow once',\n  allowAlways: 'Always allow',\n  deny: 'Deny',\n  undo: 'Undo',\n  approvedOnce: 'Allowed once',\n  approvedAlways: 'Always allowed for this session',\n  denied: 'Action denied',\n  expired: 'Request timed out',\n  lowRisk: 'Low risk',\n  mediumRisk: 'Medium risk',\n  highRisk: 'High risk',\n  expiresIn: 'Expires in',\n  shortcutApprove: '⌘↵',\n  shortcutDeny: 'Esc',\n}\n\nexport interface ApprovalRequestProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {\n  /** Action headline, e.g. \"Run database migration\" or \"Execute shell command\" */\n  title: React.ReactNode\n  /** Concise explanation of what the agent wants to do */\n  description?: React.ReactNode\n  /** Tool or capability name, e.g. \"bash\" or \"mcp.postgres.query\" */\n  toolName?: string\n  /** Optional command or payload preview */\n  command?: string\n  /** Optional structured parameters */\n  params?: readonly ApprovalRequestParam[]\n  /** Risk classification determining the OKLCH color band */\n  risk?: ApprovalRequestRisk\n  /** Optional countdown seconds before auto-expiring (0 / undefined disables timer) */\n  countdownSeconds?: number\n  /** Controlled decision state */\n  decision?: ApprovalRequestDecision\n  /** Initial uncontrolled decision state */\n  defaultDecision?: ApprovalRequestDecision\n  /** Callback when user decides (or timer expires) */\n  onDecision?: (decision: Exclude<ApprovalRequestDecision, 'pending'>) => void\n  /** Allow reverting a decision back to pending */\n  allowUndo?: boolean\n  /** Enable Cmd/Ctrl+Enter to allow once and Esc to deny while pending (default true) */\n  enableShortcuts?: boolean\n  /** Optional override labels (zero mandatory locale dependency) */\n  labels?: Partial<ApprovalRequestLabels>\n}\n\nconst RISK_META: Record<\n  ApprovalRequestRisk,\n  {\n    band: string\n    badge: string\n    iconWrap: string\n    labelKey: 'lowRisk' | 'mediumRisk' | 'highRisk'\n    Icon: typeof ShieldCheck\n  }\n> = {\n  low: {\n    band: 'bg-v-success',\n    badge: 'bg-v-success-soft text-v-success-text border-v-success/25',\n    iconWrap: 'bg-v-success-soft text-v-success-text',\n    labelKey: 'lowRisk',\n    Icon: ShieldCheck,\n  },\n  medium: {\n    band: 'bg-v-warning',\n    badge: 'bg-v-warning-soft text-v-warning-text border-v-warning/30',\n    iconWrap: 'bg-v-warning-soft text-v-warning-text',\n    labelKey: 'mediumRisk',\n    Icon: AlertTriangle,\n  },\n  high: {\n    band: 'bg-v-danger',\n    badge: 'bg-v-danger-soft text-v-danger-text border-v-danger/30',\n    iconWrap: 'bg-v-danger-soft text-v-danger-text',\n    labelKey: 'highRisk',\n    Icon: ShieldAlert,\n  },\n}\n\n/**\n * ApprovalRequest — flagship HITL agent approval primitive with OKLCH risk color band,\n * `tabular-nums` countdown, keyboard shortcuts (`⌘↵` / `Esc`), and in-place spring morphing.\n */\nexport const ApprovalRequest = React.forwardRef<HTMLDivElement, ApprovalRequestProps>(\n  (\n    {\n      title,\n      description,\n      toolName,\n      command,\n      params,\n      risk = 'medium',\n      countdownSeconds,\n      decision: controlledDecision,\n      defaultDecision = 'pending',\n      onDecision,\n      allowUndo = true,\n      enableShortcuts = true,\n      labels,\n      className,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const resolvedLabels = { ...DEFAULT_LABELS, ...labels }\n    const cardRef = React.useRef<HTMLDivElement | null>(null)\n    const setMergedRef = React.useCallback(\n      (node: HTMLDivElement | null) => {\n        cardRef.current = node\n        if (typeof ref === 'function') {\n          ref(node)\n        } else if (ref) {\n          ref.current = node\n        }\n      },\n      [ref],\n    )\n    const [uncontrolledDecision, setUncontrolledDecision] =\n      React.useState<ApprovalRequestDecision>(defaultDecision)\n    const isControlled = controlledDecision !== undefined\n    const currentDecision = isControlled ? controlledDecision : uncontrolledDecision\n\n    const totalCountdown = countdownSeconds && countdownSeconds > 0 ? Math.floor(countdownSeconds) : 0\n    const [remaining, setRemaining] = React.useState<number>(totalCountdown)\n\n    React.useEffect(() => {\n      setRemaining(totalCountdown)\n    }, [totalCountdown, currentDecision === 'pending'])\n\n    const commitDecision = React.useCallback(\n      (next: Exclude<ApprovalRequestDecision, 'pending'>) => {\n        if (!isControlled) setUncontrolledDecision(next)\n        onDecision?.(next)\n      },\n      [isControlled, onDecision],\n    )\n\n    // Live 1s countdown when pending\n    React.useEffect(() => {\n      if (currentDecision !== 'pending' || totalCountdown <= 0) return\n      const interval = setInterval(() => {\n        setRemaining((prev) => Math.max(0, prev - 1))\n      }, 1000)\n      return () => clearInterval(interval)\n    }, [currentDecision, totalCountdown])\n\n    React.useEffect(() => {\n      if (currentDecision === 'pending' && totalCountdown > 0 && remaining <= 0) {\n        commitDecision('expired')\n      }\n    }, [currentDecision, totalCountdown, remaining, commitDecision])\n\n    // Keyboard shortcuts: Cmd/Ctrl+Enter -> allow once, Esc -> deny\n    // Scoped to focus within this card so multiple pending cards never trigger together.\n    React.useEffect(() => {\n      if (!enableShortcuts || currentDecision !== 'pending' || typeof window === 'undefined') return\n      const handleKeyDown = (event: KeyboardEvent) => {\n        const card = cardRef.current\n        const activeEl = typeof document !== 'undefined' ? document.activeElement : null\n        const target = event.target as HTMLElement | null\n        const isWithinCard =\n          Boolean(card) &&\n          ((activeEl instanceof Node && card!.contains(activeEl)) ||\n            (target instanceof Node && card!.contains(target)))\n        if (!isWithinCard) return\n\n        const tag = target?.tagName?.toLowerCase()\n        if (tag === 'input' || tag === 'textarea' || target?.isContentEditable) return\n\n        if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {\n          event.preventDefault()\n          commitDecision('approved_once')\n        } else if (event.key === 'Escape') {\n          event.preventDefault()\n          commitDecision('denied')\n        }\n      }\n      window.addEventListener('keydown', handleKeyDown)\n      return () => window.removeEventListener('keydown', handleKeyDown)\n    }, [enableShortcuts, currentDecision, commitDecision])\n\n    const riskMeta = RISK_META[risk]\n    const RiskIcon = riskMeta.Icon\n    const progressRatio = totalCountdown > 0 ? Math.max(0, Math.min(1, remaining / totalCountdown)) : 0\n    const isPending = currentDecision === 'pending'\n    const isApproved = currentDecision === 'approved_once' || currentDecision === 'approved_always'\n\n    const settledMessage =\n      currentDecision === 'approved_once'\n        ? resolvedLabels.approvedOnce\n        : currentDecision === 'approved_always'\n          ? resolvedLabels.approvedAlways\n          : currentDecision === 'expired'\n            ? resolvedLabels.expired\n            : resolvedLabels.denied\n\n    return (\n      <motion.div\n        ref={setMergedRef}\n        tabIndex={enableShortcuts && isPending ? 0 : undefined}\n        layout={!reducedMotion}\n        transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.gentle}\n        role=\"region\"\n        aria-label={typeof title === 'string' ? title : 'Approval request'}\n        data-slot=\"approval-request\"\n        data-risk={risk}\n        data-decision={currentDecision}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn(\n          'relative overflow-hidden rounded-2xl border border-v-border-card bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          className,\n        )}\n        {...(props as Record<string, unknown>)}\n      >\n        {/* Top OKLCH risk / status color band */}\n        <div\n          aria-hidden=\"true\"\n          data-slot=\"approval-request-band\"\n          className={cn(\n            'h-1 w-full transition-colors duration-200',\n            isPending\n              ? riskMeta.band\n              : isApproved\n                ? 'bg-v-success'\n                : 'bg-v-danger',\n          )}\n        />\n\n        <div className=\"p-4 sm:p-5\">\n          {/* Header row */}\n          <div className=\"flex flex-wrap items-start justify-between gap-3\">\n            <div className=\"flex min-w-0 flex-1 items-start gap-3\">\n              <span\n                className={cn(\n                  'mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors',\n                  isPending\n                    ? riskMeta.iconWrap\n                    : isApproved\n                      ? 'bg-v-success-soft text-v-success-text'\n                      : 'bg-v-danger-soft text-v-danger-text',\n                )}\n              >\n                {isPending ? (\n                  <RiskIcon className=\"size-4.5\" aria-hidden=\"true\" />\n                ) : isApproved ? (\n                  <DrawnCheck size={18} strokeWidth={2.5} />\n                ) : (\n                  <X className=\"size-4.5\" aria-hidden=\"true\" />\n                )}\n              </span>\n\n              <div className=\"min-w-0 flex-1 space-y-1\">\n                <div className=\"flex flex-wrap items-center gap-2\">\n                  <h3 className=\"truncate text-sm font-semibold leading-5 text-v-fg\">\n                    {title}\n                  </h3>\n                  <span\n                    className={cn(\n                      'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4',\n                      riskMeta.badge,\n                    )}\n                  >\n                    {resolvedLabels[riskMeta.labelKey]}\n                  </span>\n                  {toolName ? (\n                    <span className=\"inline-flex items-center gap-1 rounded-md bg-v-subtle px-1.5 py-0.5 font-mono text-[11px] text-v-fg-muted\">\n                      <Terminal className=\"size-3\" aria-hidden=\"true\" />\n                      {toolName}\n                    </span>\n                  ) : null}\n                </div>\n                {description ? (\n                  <p className=\"text-xs leading-5 text-v-fg-muted\">{description}</p>\n                ) : null}\n              </div>\n            </div>\n\n            {isPending && totalCountdown > 0 ? (\n              <div\n                data-slot=\"approval-request-timer\"\n                aria-label={`${resolvedLabels.expiresIn} ${remaining}s`}\n                className=\"inline-flex shrink-0 items-center gap-1.5 rounded-full border border-v-border-hairline bg-v-subtle px-2.5 py-1 font-mono text-xs font-medium tabular-nums text-v-fg-muted\"\n              >\n                <Clock className=\"size-3.5 text-v-fg-subtle\" aria-hidden=\"true\" />\n                <RollingNumber value={remaining} suffix=\"s\" />\n              </div>\n            ) : null}\n          </div>\n\n          {/* Command & Params preview */}\n          {command ? (\n            <pre\n              data-slot=\"approval-request-command\"\n              className=\"mt-3 overflow-x-auto rounded-xl border border-v-border-hairline bg-v-subtle px-3.5 py-2.5 font-mono text-xs leading-5 text-v-fg\"\n            >\n              <code>{command}</code>\n            </pre>\n          ) : null}\n\n          {params && params.length > 0 ? (\n            <dl className=\"mt-3 grid grid-cols-1 gap-1.5 rounded-xl border border-v-border-hairline bg-v-subtle/70 px-3.5 py-2.5 text-xs sm:grid-cols-2\">\n              {params.map((p) => (\n                <div key={p.key} className=\"flex items-baseline gap-2 min-w-0\">\n                  <dt className=\"shrink-0 font-mono text-[11px] text-v-fg-subtle\">{p.key}:</dt>\n                  <dd className=\"truncate font-mono text-v-fg\">\n                    {p.sensitive ? '••••••••' : p.value}\n                  </dd>\n                </div>\n              ))}\n            </dl>\n          ) : null}\n\n          {/* Countdown bar */}\n          {isPending && totalCountdown > 0 ? (\n            <div\n              aria-hidden=\"true\"\n              className=\"mt-3 h-1 w-full overflow-hidden rounded-full bg-v-track\"\n            >\n              <motion.div\n                initial={false}\n                animate={{ scaleX: progressRatio }}\n                transition={reducedMotion ? VELA_REDUCED_TRANSITION : { duration: 0.9, ease: 'linear' }}\n                style={{ transformOrigin: 'left center' }}\n                className={cn('h-full w-full rounded-full', riskMeta.band)}\n              />\n            </div>\n          ) : null}\n\n          {/* In-place spring morphing action footer */}\n          <div className=\"mt-4\">\n            <AnimatePresence mode=\"popLayout\" initial={false}>\n              {isPending ? (\n                <motion.div\n                  key=\"actions\"\n                  data-slot=\"approval-request-actions\"\n                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}\n                  animate={{ opacity: 1, y: 0 }}\n                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}\n                  transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                  className=\"flex flex-wrap items-center justify-between gap-2\"\n                >\n                  <div className=\"flex flex-wrap items-center gap-2\">\n                    <motion.button\n                      type=\"button\"\n                      data-slot=\"approval-allow-once\"\n                      whileTap={reducedMotion ? undefined : { scale: 0.97 }}\n                      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                      onClick={() => commitDecision('approved_once')}\n                      className=\"inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-v-accent bg-[image:var(--v-grad-primary)] px-3.5 text-xs font-semibold text-v-accent-fg shadow-v-btn-primary transition-colors hover:bg-v-accent-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\"\n                    >\n                      <Check className=\"size-3.5\" aria-hidden=\"true\" />\n                      <span>{resolvedLabels.allowOnce}</span>\n                      {enableShortcuts ? (\n                        <kbd className=\"ml-0.5 rounded bg-v-accent-fg/15 px-1 py-0.5 font-mono text-[10px] leading-none\">\n                          {resolvedLabels.shortcutApprove}\n                        </kbd>\n                      ) : null}\n                    </motion.button>\n\n                    <motion.button\n                      type=\"button\"\n                      data-slot=\"approval-allow-always\"\n                      whileTap={reducedMotion ? undefined : { scale: 0.97 }}\n                      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                      onClick={() => commitDecision('approved_always')}\n                      className=\"inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-v-surface px-3 text-xs font-medium text-v-fg shadow-v-btn-secondary transition-colors hover:bg-v-hover-tint focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\"\n                    >\n                      <span>{resolvedLabels.allowAlways}</span>\n                    </motion.button>\n                  </div>\n\n                  <motion.button\n                    type=\"button\"\n                    data-slot=\"approval-deny\"\n                    whileTap={reducedMotion ? undefined : { scale: 0.97 }}\n                    transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                    onClick={() => commitDecision('denied')}\n                    className=\"inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-v-danger-soft px-3 text-xs font-medium text-v-danger-text transition-colors hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-danger/35\"\n                  >\n                    <X className=\"size-3.5\" aria-hidden=\"true\" />\n                    <span>{resolvedLabels.deny}</span>\n                    {enableShortcuts ? (\n                      <kbd className=\"ml-0.5 rounded bg-v-danger/15 px-1 py-0.5 font-mono text-[10px] leading-none\">\n                        {resolvedLabels.shortcutDeny}\n                      </kbd>\n                    ) : null}\n                  </motion.button>\n                </motion.div>\n              ) : (\n                <motion.div\n                  key=\"settled\"\n                  role=\"status\"\n                  aria-live=\"polite\"\n                  data-slot=\"approval-request-settled\"\n                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}\n                  animate={{ opacity: 1, y: 0, scale: 1 }}\n                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}\n                  transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.bouncy}\n                  className={cn(\n                    'flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs font-medium',\n                    isApproved\n                      ? 'border-v-success/25 bg-v-success-soft text-v-success-text'\n                      : 'border-v-danger/25 bg-v-danger-soft text-v-danger-text',\n                  )}\n                >\n                  <span className=\"inline-flex items-center gap-2\">\n                    {isApproved ? (\n                      <DrawnCheck size={14} strokeWidth={2.5} />\n                    ) : (\n                      <X className=\"size-3.5\" aria-hidden=\"true\" />\n                    )}\n                    <span>{settledMessage}</span>\n                  </span>\n                  {allowUndo && !isControlled ? (\n                    <button\n                      type=\"button\"\n                      data-slot=\"approval-undo\"\n                      onClick={() => {\n                        setUncontrolledDecision('pending')\n                        setRemaining(totalCountdown)\n                      }}\n                      className=\"inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-v-fg hover:bg-v-surface/70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\"\n                    >\n                      <RotateCcw className=\"size-3\" aria-hidden=\"true\" />\n                      <span>{resolvedLabels.undo}</span>\n                    </button>\n                  ) : null}\n                </motion.div>\n              )}\n            </AnimatePresence>\n          </div>\n        </div>\n      </motion.div>\n    )\n  },\n)\nApprovalRequest.displayName = 'ApprovalRequest'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "approval-request",
+    "legacySlug": "vela-approval-request",
+    "aliases": [
+      "vela-approval-request"
+    ],
+    "version": "2.0.2",
+    "sha256": "e6bc9943cd260c32",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/agents/approval-request.tsx",
+    "importPath": "@/components/vela/ai/approval-request",
+    "exports": [
+      "ApprovalRequest",
+      "ApprovalRequestDecision",
+      "ApprovalRequestLabels",
+      "ApprovalRequestParam",
+      "ApprovalRequestProps",
+      "ApprovalRequestRisk"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

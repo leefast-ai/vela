@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tool-call-row",
+  "type": "registry:component",
+  "title": "Tool Call Row",
+  "description": "Standalone @vela/ai module (ai/src/agents/tool-call-row.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/tool-call-row",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-code-bg": "var(--v-code-bg)",
+      "color-v-code-fg": "var(--v-code-fg)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)"
+    },
+    "light": {
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-code-bg": "oklch(0.175 0.010 265)",
+      "v-code-fg": "oklch(0.945 0.006 260)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-code-bg": "oklch(0.145 0.008 265)",
+      "v-code-fg": "oklch(0.955 0.005 260)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/tool-call-row.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/tool-call-row.tsx",
+      "content": "// @vela-source: tool-call-row @2.0.2 sha256:580e55b8e641850b\n'use client';\n\nimport { useState, type ReactNode } from 'react'\nimport {\n  AlertCircle,\n  CheckCircle2,\n  ChevronDown,\n  ChevronRight,\n  Clock,\n  Loader2,\n  Wrench,\n} from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface ToolCallRowLabels {\n  input: string\n  output: string\n}\n\nexport const DEFAULT_TOOL_CALL_ROW_LABELS: ToolCallRowLabels = {\n  input: \"Input\",\n  output: \"Output\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ToolCallRowLabels>> = {\n  \"Input\": \"input\",\n  \"Output\": \"output\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ToolCallRowLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type ToolCallStatus = 'pending' | 'running' | 'success' | 'error'\n\nexport interface ToolCallRowProps {\n  /** 工具函数名称（如 `query_metrics`） */\n  name: string\n  /** 可选中文业务标签 */\n  label?: string\n  /** 调用状态 */\n  status: ToolCallStatus\n  /** 执行耗时（毫秒） */\n  durationMs?: number\n  /** 自定义工具图标 */\n  icon?: ReactNode\n  /** 输入参数对象或字符串 */\n  input?: unknown\n  /** 输出结果对象或字符串 */\n  output?: unknown\n  /** 错误详情（`status === 'error'` 时高亮展示） */\n  errorMessage?: string\n  /** 非受控默认展开 */\n  defaultExpanded?: boolean\n  /** 受控展开态 */\n  expanded?: boolean\n  /** 展开状态回调 */\n  onExpandedChange?: (expanded: boolean) => void\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ToolCallRowLabels>\n}\n\nconst STATUS_META: Record<\n  ToolCallStatus,\n  { zh: string; en: string; badgeColor: 'light' | 'info' | 'success' | 'error'; icon: ReactNode }\n> = {\n  pending: {\n    zh: '等待中',\n    en: 'Pending',\n    badgeColor: 'light',\n    icon: <Clock className=\"size-3\" aria-hidden=\"true\" />,\n  },\n  running: {\n    zh: '执行中',\n    en: 'Running',\n    badgeColor: 'info',\n    icon: <Loader2 className=\"size-3 animate-spin motion-reduce:animate-none\" aria-hidden=\"true\" />,\n  },\n  success: {\n    zh: '已完成',\n    en: 'Done',\n    badgeColor: 'success',\n    icon: <CheckCircle2 className=\"size-3\" aria-hidden=\"true\" />,\n  },\n  error: {\n    zh: '失败',\n    en: 'Failed',\n    badgeColor: 'error',\n    icon: <AlertCircle className=\"size-3\" aria-hidden=\"true\" />,\n  },\n}\n\nfunction formatDuration(ms: number): string {\n  if (ms >= 1000) return `${(ms / 1000).toFixed(2)} s`\n  return `${Math.round(ms)} ms`\n}\n\nfunction formatPayload(value: unknown): string {\n  if (typeof value === 'string') return value\n  try {\n    return JSON.stringify(value, null, 2)\n  } catch {\n    return String(value)\n  }\n}\n\nexport function ToolCallRow({\n  name,\n  label,\n  status,\n  durationMs,\n  icon,\n  input,\n  output,\n  errorMessage,\n  defaultExpanded = false,\n  expanded,\n  onExpandedChange,\n  className,\n labels, }: ToolCallRowProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const isControlled = expanded !== undefined\n  const [innerExpanded, setInnerExpanded] = useState(defaultExpanded)\n  const isExpanded = isControlled ? expanded : innerExpanded\n\n  const hasPayload = input !== undefined || output !== undefined || Boolean(errorMessage)\n  const meta = STATUS_META[status]\n\n  const toggle = () => {\n    if (!hasPayload) return\n    const next = !isExpanded\n    if (!isControlled) setInnerExpanded(next)\n    onExpandedChange?.(next)\n  }\n\n  return (\n    <motion.div\n      data-slot=\"tool-call-row\"\n      data-status={status}\n      data-expanded={isExpanded ? 'true' : 'false'}\n      className={cn(\n        'overflow-hidden rounded-xl border border-[var(--v-border-hairline)] bg-[var(--v-surface)] transition-colors motion-reduce:transition-none',\n        status === 'error' && 'border-v-danger/30',\n        className,\n      )}\n    \n      initial={reducedMotion ? false : { opacity: 0.96, y: 4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n    >\n      <button\n        type=\"button\"\n        disabled={!hasPayload}\n        aria-expanded={hasPayload ? isExpanded : undefined}\n        onClick={toggle}\n        className={cn(\n          'flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-xs transition-colors motion-reduce:transition-none',\n          hasPayload\n            ? 'cursor-pointer hover:bg-v-hover-tint'\n            : 'cursor-default',\n        )}\n      >\n        <span className=\"flex min-w-0 items-center gap-2.5\">\n          {hasPayload ? (\n            <span className=\"shrink-0 text-v-fg-subtle\">\n              {isExpanded ? (\n                <ChevronDown className=\"size-3.5\" aria-hidden=\"true\" />\n              ) : (\n                <ChevronRight className=\"size-3.5\" aria-hidden=\"true\" />\n              )}\n            </span>\n          ) : null}\n          <span className=\"flex size-6 shrink-0 items-center justify-center rounded-lg bg-v-muted text-v-fg-muted\">\n            {icon ?? <Wrench className=\"size-3.5\" aria-hidden=\"true\" />}\n          </span>\n          <span className=\"min-w-0\">\n            <span className=\"flex flex-wrap items-center gap-1.5\">\n              <code className=\"break-all font-mono text-xs font-semibold text-v-fg\">\n                {name}\n              </code>\n              {label ? (\n                <span className=\"min-w-0 break-words text-xs text-v-fg-muted\">{label}</span>\n              ) : null}\n            </span>\n          </span>\n        </span>\n\n        <span className=\"flex shrink-0 items-center gap-2\">\n          {durationMs !== undefined ? (\n            <span className=\"font-mono text-[11px] text-v-fg-muted \">\n              {formatDuration(durationMs)}\n            </span>\n          ) : null}\n          <Badge size=\"xs\" variant=\"light\" color={meta.badgeColor} startIcon={meta.icon}>\n            {text(meta.zh, meta.en)}\n          </Badge>\n        </span>\n      </button>\n\n      {hasPayload && isExpanded ? (\n        <div\n          data-slot=\"tool-call-payload\"\n          className=\"space-y-2.5 border-t border-v-border-hairline bg-v-subtle px-3.5 py-3\"\n        >\n          {errorMessage ? (\n            <div className=\"rounded-lg border border-v-danger/30 px-3 py-2 text-xs text-v-danger-text bg-v-danger-soft\">\n              {errorMessage}\n            </div>\n          ) : null}\n\n          {input !== undefined ? (\n            <div>\n              <div className=\"mb-1 text-[11px] font-semibold tracking-wide text-v-fg-muted uppercase\">\n                {text('输入参数', 'Input')}\n              </div>\n              <pre className=\"max-h-48 overflow-auto rounded-lg border border-v-border-hairline bg-v-code-bg p-2.5 font-mono text-[11px] leading-5 text-v-code-fg custom-scrollbar\">\n                <code>{formatPayload(input)}</code>\n              </pre>\n            </div>\n          ) : null}\n\n          {output !== undefined ? (\n            <div>\n              <div className=\"mb-1 text-[11px] font-semibold tracking-wide text-v-fg-muted uppercase\">\n                {text('输出结果', 'Output')}\n              </div>\n              <pre className=\"max-h-56 overflow-auto rounded-lg border border-v-border-hairline bg-v-code-bg p-2.5 font-mono text-[11px] leading-5 text-emerald-300 custom-scrollbar\">\n                <code>{formatPayload(output)}</code>\n              </pre>\n            </div>\n          ) : null}\n        </div>\n      ) : null}\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "tool-call-row",
+    "legacySlug": "vela-tool-call-row",
+    "aliases": [
+      "vela-tool-call-row"
+    ],
+    "version": "2.0.2",
+    "sha256": "580e55b8e641850b",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/agents/tool-call-row.tsx",
+    "importPath": "@/components/vela/ai/tool-call-row",
+    "exports": [
+      "ToolCallRow",
+      "ToolCallRowLabels",
+      "ToolCallRowProps",
+      "ToolCallStatus"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ToolCallRowLabels",
+    "aliasedFrom": "vela-tool-call-row"
+  }
+}

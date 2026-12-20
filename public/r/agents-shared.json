@@ -1,0 +1,97 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agents-shared",
+  "type": "registry:lib",
+  "title": "Agents Shared",
+  "description": "Standalone @vela/ai module (ai/src/agents/agents-shared.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-hover": "var(--v-accent-hover)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-primary": "var(--v-shadow-btn-primary)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-hover": "oklch(0.488 0.210 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.10) 0%, oklch(0 0 0 / 0.06) 100%)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 -1px 1px 0 oklch(0 0 0 / 0.14), 0 1px 2px 0 oklch(0.15 0.02 264 / 0.16), 0 4px 10px -2px oklch(0.15 0.02 264 / 0.12)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-hover": "oklch(0.765 0.132 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.14) 0%, oklch(0 0 0 / 0.05) 100%)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 1px 0 oklch(0 0 0 / 0.20), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 4px 12px -2px oklch(0 0 0 / 0.40)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/agents-shared.ts",
+      "type": "registry:lib",
+      "target": "src/components/vela/ai/agents-shared.ts",
+      "content": "// @vela-source: agents-shared @2.0.2 sha256:2251e49e42ca2ef6\nexport const SURFACE_CARD =\n  'rounded-2xl border border-v-border-hairline bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]'\n\nexport const SUBTLE_PANEL =\n  'rounded-xl border border-v-border-hairline bg-v-subtle text-v-fg'\n\nexport const PRIMARY_CTA =\n  'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-v-accent bg-[image:var(--v-grad-primary)] px-3 py-1.5 text-xs font-medium text-v-accent-fg shadow-v-btn-primary transition-colors hover:bg-v-accent-hover disabled:cursor-not-allowed disabled:opacity-50'\n\nexport const GHOST_BTN =\n  'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-v-fg-muted transition-colors hover:bg-v-hover-tint hover:text-v-fg'\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "agents-shared",
+    "legacySlug": "vela-agents-shared",
+    "aliases": [
+      "vela-agents-shared"
+    ],
+    "version": "2.0.2",
+    "sha256": "2251e49e42ca2ef6",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/agents/agents-shared.ts",
+    "importPath": "@/components/vela/ai/agents-shared",
+    "exports": [
+      "GHOST_BTN",
+      "PRIMARY_CTA",
+      "SUBTLE_PANEL",
+      "SURFACE_CARD"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

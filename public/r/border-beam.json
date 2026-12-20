@@ -1,0 +1,92 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "border-beam",
+  "type": "registry:ui",
+  "title": "Border Beam",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/border-beam.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/border-beam",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "shadow-v-card-hover": "var(--v-shadow-card-hover)"
+    },
+    "light": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), 0 2px 4px -0.5px oklch(0.15 0.01 260 / 0.06), 0 8px 18px -4px oklch(0.15 0.01 260 / 0.07), 0 16px 32px -8px oklch(0.15 0.01 260 / 0.06)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 4px 12px -2px oklch(0 0 0 / 0.38), 0 12px 28px -6px oklch(0 0 0 / 0.52)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/border-beam.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/border-beam.tsx",
+      "content": "// @vela-source: border-beam @2.0.2 sha256:3726638ba338bdd3\n'use client';\n\nimport * as React from 'react'\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface BorderBeamLabels {\n  borderBeamLabel: string\n}\n\nexport const DEFAULT_BORDER_BEAM_LABELS: BorderBeamLabels = {\n  borderBeamLabel: \"Animated border beam card\",\n}\nfunction _useStandaloneLocale(labels?: Partial<BorderBeamLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    actions: {\n      borderBeamLabel: labels?.borderBeamLabel ?? \"Animated border beam card\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\n\nexport type BorderBeamMode = 'single' | 'dual'\nexport type BorderBeamPreset = 'ai-blue' | 'spectral' | 'emerald' | 'amber'\n\ninterface BorderBeamPalette {\n  readonly primary: string\n  readonly mid: string\n  readonly tail: string\n  readonly highlight: string\n  readonly bloomPrimary: string\n  readonly bloomMid: string\n  readonly bloomTail: string\n}\n\nconst BORDER_BEAM_PRESETS: Record<BorderBeamPreset, BorderBeamPalette> = {\n  'ai-blue': {\n    primary: '#2563eb',\n    mid: '#38bdf8',\n    tail: '#8b5cf6',\n    highlight: '#dbeafe',\n    bloomPrimary: 'rgba(37, 99, 235, 0.42)',\n    bloomMid: 'rgba(56, 189, 248, 0.34)',\n    bloomTail: 'rgba(139, 92, 246, 0.34)',\n  },\n  spectral: {\n    primary: '#8C59FF',\n    mid: '#38bdf8',\n    tail: '#10B981',\n    highlight: '#ede9fe',\n    bloomPrimary: 'rgba(140, 89, 255, 0.36)',\n    bloomMid: 'rgba(56, 189, 248, 0.28)',\n    bloomTail: 'rgba(16, 185, 129, 0.32)',\n  },\n  emerald: {\n    primary: '#059669',\n    mid: '#34d399',\n    tail: '#0ea5e9',\n    highlight: '#d1fae5',\n    bloomPrimary: 'rgba(5, 150, 105, 0.38)',\n    bloomMid: 'rgba(52, 211, 153, 0.30)',\n    bloomTail: 'rgba(14, 165, 233, 0.28)',\n  },\n  amber: {\n    primary: '#d97706',\n    mid: '#fbbf24',\n    tail: '#f43f5e',\n    highlight: '#fef3c7',\n    bloomPrimary: 'rgba(217, 119, 6, 0.38)',\n    bloomMid: 'rgba(251, 191, 36, 0.30)',\n    bloomTail: 'rgba(244, 63, 94, 0.28)',\n  },\n}\n\nexport interface BorderBeamProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 包裹内容；不传时作为绝对定位的流光边框覆盖层使用 */\n  children?: React.ReactNode\n  /** 仅渲染为覆盖层，附着于父级 relative 容器边框 */\n  asOverlay?: boolean\n  /** 光束光学模式：`'dual'` 双镜像反向光谱（默认），`'single'` 单束角落聚焦光学辉光 */\n  mode?: BorderBeamMode\n  /** 是否渲染内层磨砂大气光晕（`single` 模式默认 `true`，`dual` 模式默认 `false`） */\n  bloom?: boolean\n  /** 预设光谱色板（`single` 默认 `'ai-blue'`，`dual` 默认 `'spectral'`） */\n  preset?: BorderBeamPreset\n  /** 光束巡航周期（秒，dual 默认 4，single 默认 5.4） */\n  duration?: number\n  /** 起始动画延迟（秒，默认 0） */\n  delay?: number\n  /** 光束起点颜色（传值时覆盖预设色板起点） */\n  colorFrom?: string\n  /** 光束终点颜色（传值时覆盖预设色板终点） */\n  colorTo?: string\n  /** 边框光束宽度（px，dual 默认 1，single 默认 1.5） */\n  borderWidth?: number\n  /** 圆角类名（默认 `'rounded-2xl'`） */\n  radiusClassName?: string\n  /** 是否启用流光动效（默认 true） */\n  active?: boolean\n  /** 内部内容容器额外类名 */\n  contentClassName?: string\n  /** 画廊悬停增强反馈开关（默认 false，开启后亮度与巡航速率微幅增强） */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<BorderBeamLabels>\n}\n\n/**\n * 光学流光边框容器：\n * - `mode=\"dual\"`（默认）：1px 双镜像反向光谱光束，于顶部与底部优雅交错；\n * - `mode=\"single\"`：单束光学流光——在上下直边柔和滑行、\n *   绕经左右圆角时明显加深饱和并配合内层 `blur(18px)` 磨砂大气光晕（`bloom`）透染边缘。\n * 遵循 `useReducedMotionSafe()` 与光学画廊浅/炭黑暗色 Token。\n */\nexport const BorderBeam = React.forwardRef<HTMLDivElement, BorderBeamProps>(\n  (\n    {\n      children,\n      asOverlay,\n      mode = 'dual',\n      bloom,\n      preset,\n      duration,\n      delay = 0,\n      colorFrom,\n      colorTo,\n      borderWidth,\n      radiusClassName = 'rounded-2xl',\n      active = true,\n      playing = false,\n      contentClassName,\n      className,\n      style,\n      'aria-label': ariaLabel,\n      'aria-labelledby': ariaLabelledBy,\n      role,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, messages } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const resolvedAriaLabel =\n      ariaLabel ?? (role && !ariaLabelledBy ? messages.actions.borderBeamLabel : undefined)\n    const overlayMode = asOverlay ?? children === undefined\n\n    const resolvedPreset: BorderBeamPreset = preset ?? (mode === 'single' ? 'ai-blue' : 'spectral')\n    const palette = BORDER_BEAM_PRESETS[resolvedPreset]\n    const resolvedBloom = bloom ?? mode === 'single'\n    const resolvedBorderWidth = borderWidth ?? (mode === 'single' ? 1.5 : 1)\n    const baseDuration = duration ?? (mode === 'single' ? 5.4 : 4)\n    const effectiveDuration = playing\n      ? Math.max(1, Number((baseDuration * 0.72).toFixed(2)))\n      : Math.max(1, baseDuration)\n\n    const effectiveFrom = colorFrom ?? palette.primary\n    const effectiveTo = colorTo ?? palette.tail\n    const effectiveMid =\n      colorFrom || colorTo\n        ? `color-mix(in srgb, ${effectiveFrom} 48%, ${effectiveTo})`\n        : palette.mid\n\n    const beamMaskStyle: React.CSSProperties = {\n      padding: `${resolvedBorderWidth}px`,\n      WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',\n      WebkitMaskComposite: 'xor',\n      maskComposite: 'exclude',\n    }\n\n    const dualPrimaryStyle = {\n      '--vela-beam-duration': `${effectiveDuration}s`,\n      animationDelay: `${delay}s`,\n      animationPlayState: reducedMotion ? 'paused' : 'running',\n      background: `conic-gradient(from 0deg, transparent 0deg, transparent 274deg, ${effectiveFrom} 312deg, ${effectiveMid} 336deg, ${effectiveTo} 354deg, transparent 360deg)`,\n    } as React.CSSProperties\n\n    const dualMirrorStyle = {\n      '--vela-beam-duration': `${effectiveDuration}s`,\n      animationDelay: `${delay}s`,\n      animationPlayState: reducedMotion ? 'paused' : 'running',\n      background: `conic-gradient(from 0deg, transparent 0deg, ${effectiveTo} 6deg, ${effectiveMid} 24deg, ${effectiveFrom} 48deg, transparent 86deg, transparent 360deg)`,\n    } as React.CSSProperties\n\n    const singleStrokeStyle = {\n      '--vela-beam-duration': `${effectiveDuration}s`,\n      animationDelay: `${delay}s`,\n      animationPlayState: reducedMotion ? 'paused' : 'running',\n      ...(reducedMotion ? { transform: 'rotate(78deg)', opacity: 0.9 } : {}),\n      background: `conic-gradient(from -48deg, transparent 0deg, ${effectiveTo} 20deg, ${effectiveFrom} 46deg, ${effectiveMid} 70deg, ${palette.highlight} 80deg, ${effectiveFrom} 88deg, transparent 98deg, transparent 360deg)`,\n    } as React.CSSProperties\n\n    const singleBloomStyle = {\n      '--vela-beam-duration': `${effectiveDuration}s`,\n      animationDelay: `${delay}s`,\n      animationPlayState: reducedMotion ? 'paused' : 'running',\n      ...(reducedMotion ? { transform: 'rotate(78deg)', opacity: 0.72 } : {}),\n      background:\n        colorFrom || colorTo\n          ? `conic-gradient(from -58deg, transparent 0deg, color-mix(in srgb, ${effectiveTo} 34%, transparent) 22deg, color-mix(in srgb, ${effectiveFrom} 44%, transparent) 54deg, color-mix(in srgb, ${effectiveMid} 38%, transparent) 84deg, transparent 116deg, transparent 360deg)`\n          : `conic-gradient(from -58deg, transparent 0deg, ${palette.bloomTail} 22deg, ${palette.bloomPrimary} 54deg, ${palette.bloomMid} 84deg, transparent 116deg, transparent 360deg)`,\n    } as React.CSSProperties\n\n    const innerBloomLayer =\n      active && resolvedBloom ? (\n        <span\n          aria-hidden=\"true\"\n          data-slot=\"border-beam-bloom\"\n          data-mode={mode}\n          data-playing={playing ? 'true' : 'false'}\n          data-reduced-motion={reducedMotion ? 'true' : 'false'}\n          style={{\n            WebkitMaskImage:\n              'radial-gradient(ellipse 84% 76% at 50% 50%, transparent 48%, rgba(0,0,0,0.45) 76%, #000 100%)',\n            maskImage:\n              'radial-gradient(ellipse 84% 76% at 50% 50%, transparent 48%, rgba(0,0,0,0.45) 76%, #000 100%)',\n          }}\n          className={cn(\n            'pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-300',\n            playing ? 'opacity-95 dark:opacity-100' : 'opacity-72 dark:opacity-82',\n            radiusClassName,\n          )}\n        >\n          <span\n            style={{ filter: 'blur(18px)' }}\n            className=\"pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[max(165%,30rem)] -translate-x-1/2 -translate-y-1/2\"\n          >\n            <span\n              data-slot=\"border-beam-bloom-core\"\n              style={singleBloomStyle}\n              className={cn(\n                'absolute inset-0 will-change-transform',\n                !reducedMotion &&\n                  (mode === 'single' ? 'animate-border-beam-single' : 'animate-border-beam'),\n              )}\n            />\n          </span>\n        </span>\n      ) : null\n\n    const beamTrack = active ? (\n      <span\n        aria-hidden=\"true\"\n        data-slot=\"border-beam-track\"\n        data-mode={mode}\n        data-preset={resolvedPreset}\n        data-playing={playing ? 'true' : 'false'}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        style={beamMaskStyle}\n        className={cn(\n          'pointer-events-none absolute inset-0 overflow-hidden transition-[opacity,filter] duration-300',\n          mode === 'dual' && 'motion-reduce:hidden',\n          playing\n            ? 'opacity-100 brightness-110 saturate-115'\n            : mode === 'single'\n              ? 'opacity-95 dark:opacity-100'\n              : 'opacity-85 dark:opacity-90',\n          radiusClassName,\n        )}\n      >\n        {mode === 'single' ? (\n          <span className=\"pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[max(165%,30rem)] -translate-x-1/2 -translate-y-1/2\">\n            <span\n              data-slot=\"border-beam-primary\"\n              style={singleStrokeStyle}\n              className={cn(\n                'absolute inset-0 will-change-transform',\n                !reducedMotion && 'animate-border-beam-single',\n              )}\n            />\n          </span>\n        ) : (\n          <>\n            {/* 主光束：顺时针巡航（紫罗兰 → 翡翠绿） */}\n            <span className=\"pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[max(150%,28rem)] -translate-x-1/2 -translate-y-1/2\">\n              <span\n                data-slot=\"border-beam-primary\"\n                style={dualPrimaryStyle}\n                className={cn(\n                  'absolute inset-0 will-change-transform',\n                  !reducedMotion && 'animate-border-beam',\n                )}\n              />\n            </span>\n\n            {/* 镜像反向光束：逆时针巡航，于顶部（0°）与底部（180°）优雅交错 */}\n            <span className=\"pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[max(150%,28rem)] -translate-x-1/2 -translate-y-1/2\">\n              <span\n                data-slot=\"border-beam-mirror\"\n                style={dualMirrorStyle}\n                className={cn(\n                  'absolute inset-0 will-change-transform',\n                  !reducedMotion && 'animate-border-beam-reverse',\n                )}\n              />\n            </span>\n          </>\n        )}\n      </span>\n    ) : null\n\n    if (overlayMode) {\n      return (\n        <div\n          ref={ref}\n          aria-hidden=\"true\"\n          data-slot=\"border-beam\"\n          data-mode={mode}\n          data-preset={resolvedPreset}\n          data-bloom={resolvedBloom ? 'true' : 'false'}\n          data-active={active ? 'true' : 'false'}\n          data-playing={playing ? 'true' : 'false'}\n          style={style}\n          className={cn(\n            'pointer-events-none absolute inset-0 overflow-hidden',\n            radiusClassName,\n            className,\n          )}\n          {...props}\n        >\n          {innerBloomLayer}\n          {beamTrack}\n        </div>\n      )\n    }\n\n    return (\n      <div\n        ref={ref}\n        role={role}\n        aria-label={resolvedAriaLabel}\n        aria-labelledby={ariaLabelledBy}\n        data-slot=\"border-beam\"\n        data-mode={mode}\n        data-preset={resolvedPreset}\n        data-bloom={resolvedBloom ? 'true' : 'false'}\n        data-locale={locale}\n        data-active={active ? 'true' : 'false'}\n        data-playing={playing ? 'true' : 'false'}\n        style={style}\n        className={cn(\n          'relative overflow-hidden bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] transition-shadow duration-300 hover:shadow-v-card-hover',\n          radiusClassName,\n          className,\n        )}\n        {...props}\n      >\n        {innerBloomLayer}\n        {beamTrack}\n        <div className={cn('relative z-10', contentClassName)}>{children}</div>\n      </div>\n    )\n  },\n)\nBorderBeam.displayName = 'BorderBeam'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "border-beam",
+    "legacySlug": "vela-border-beam",
+    "aliases": [
+      "vela-border-beam"
+    ],
+    "version": "2.0.2",
+    "sha256": "3726638ba338bdd3",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/border-beam.tsx",
+    "importPath": "@/components/vela/ui/border-beam",
+    "exports": [
+      "BorderBeam",
+      "BorderBeamLabels",
+      "BorderBeamMode",
+      "BorderBeamPreset",
+      "BorderBeamProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "BorderBeamLabels"
+  }
+}

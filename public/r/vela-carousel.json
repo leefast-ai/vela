@@ -1,0 +1,64 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "carousel",
+  "type": "registry:ui",
+  "title": "Carousel",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/carousel.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/carousel",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/carousel.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/carousel.tsx",
+      "content": "// @vela-source: carousel @2.0.2 sha256:709cd7039defcf64\n'use client';\n\nimport { useEffect, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react'\nimport { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface CarouselLabels {\n  carousel: string\n  previousSlide: string\n  nextSlide: string\n  slidePagination: string\n  pauseAutoplay: string\n  startAutoplay: string\n}\n\nexport const DEFAULT_CAROUSEL_LABELS: CarouselLabels = {\n  carousel: \"Carousel\",\n  previousSlide: \"Previous slide\",\n  nextSlide: \"Next slide\",\n  slidePagination: \"Slide pagination\",\n  pauseAutoplay: \"Pause autoplay\",\n  startAutoplay: \"Start autoplay\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof CarouselLabels>> = {\n  \"Carousel\": \"carousel\",\n  \"Previous slide\": \"previousSlide\",\n  \"Next slide\": \"nextSlide\",\n  \"Slide pagination\": \"slidePagination\",\n  \"Pause autoplay\": \"pauseAutoplay\",\n  \"Start autoplay\": \"startAutoplay\",\n}\nfunction _useStandaloneLocale(labels?: Partial<CarouselLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface CarouselProps<T> extends HTMLAttributes<HTMLDivElement> {\n  items: readonly T[]\n  itemKey?: (item: T, index: number) => string | number\n  renderItem: (item: T, index: number) => ReactNode\n  numVisible?: 1 | 2 | 3 | 4\n  circular?: boolean\n  autoPlay?: boolean\n  autoPlayInterval?: number\n  showAutoPlayToggle?: boolean\n  showIndicators?: boolean\n  showNavigators?: boolean\n  page?: number\n  defaultPage?: number\n  onPageChange?: (page: number) => void\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<CarouselLabels>\n}\n\nexport function Carousel<T>({\n  items,\n  itemKey,\n  renderItem,\n  numVisible = 1,\n  circular = true,\n  autoPlay = false,\n  autoPlayInterval = 4000,\n  showAutoPlayToggle = false,\n  showIndicators = true,\n  showNavigators = true,\n  page: controlledPage,\n  defaultPage = 0,\n  onPageChange,\n  className,\n  labels, ...props\n}: CarouselProps<T>) {\n  const { select } = _useStandaloneLocale(labels)\n  const perPage = Math.max(1, numVisible)\n  const totalPages = Math.max(1, Math.ceil(items.length / perPage))\n\n  const [internalPage, setInternalPage] = useState(defaultPage)\n  const [playing, setPlaying] = useState(autoPlay)\n\n  useEffect(() => {\n    setPlaying(autoPlay)\n  }, [autoPlay])\n\n  const currentPage = Math.min(Math.max(0, controlledPage ?? internalPage), totalPages - 1)\n\n  const goTo = (nextRaw: number) => {\n    let next = nextRaw\n    if (circular) {\n      next = ((nextRaw % totalPages) + totalPages) % totalPages\n    } else {\n      next = Math.min(Math.max(0, nextRaw), totalPages - 1)\n    }\n    if (controlledPage === undefined) setInternalPage(next)\n    onPageChange?.(next)\n  }\n\n  useEffect(() => {\n    if (!playing || totalPages <= 1) return\n    const timer = setInterval(() => {\n      goTo(currentPage + 1)\n    }, autoPlayInterval)\n    return () => clearInterval(timer)\n  }, [autoPlayInterval, currentPage, playing, totalPages])\n\n  const visibleSlice = useMemo(\n    () => items.slice(currentPage * perPage, currentPage * perPage + perPage),\n    [currentPage, items, perPage],\n  )\n\n  const gridClass = {\n    1: 'grid-cols-1',\n    2: 'grid-cols-1 sm:grid-cols-2',\n    3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',\n    4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',\n  }[perPage as 1 | 2 | 3 | 4]\n\n  return (\n    <div\n      role=\"region\"\n      aria-roledescription=\"carousel\"\n      aria-label={props['aria-label'] ?? select('内容轮播', 'Carousel')}\n      data-slot=\"carousel\"\n      className={cn('relative grid gap-3', className)}\n      {...props}\n    >\n      <div className=\"relative flex items-center gap-2\">\n        {showNavigators && totalPages > 1 ? (\n          <button\n            type=\"button\"\n            aria-label={select('上一页轮播', 'Previous slide')}\n            disabled={!circular && currentPage === 0}\n            onClick={() => goTo(currentPage - 1)}\n            className=\"inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-theme-xs transition-colors hover:bg-gray-50 hover:text-gray-900 dark:hover:text-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/10\"\n          >\n            <ChevronLeft className=\"size-4\" />\n          </button>\n        ) : null}\n\n        <div className={cn('grid min-w-0 flex-1 gap-3', gridClass)}>\n          {visibleSlice.map((item, offset) => {\n            const absIdx = currentPage * perPage + offset\n            return (\n              <div key={itemKey ? itemKey(item, absIdx) : absIdx} className=\"min-w-0\">\n                {renderItem(item, absIdx)}\n              </div>\n            )\n          })}\n        </div>\n\n        {showNavigators && totalPages > 1 ? (\n          <button\n            type=\"button\"\n            aria-label={select('下一页轮播', 'Next slide')}\n            disabled={!circular && currentPage === totalPages - 1}\n            onClick={() => goTo(currentPage + 1)}\n            className=\"inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-theme-xs transition-colors hover:bg-gray-50 hover:text-gray-900 dark:hover:text-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/10\"\n          >\n            <ChevronRight className=\"size-4\" />\n          </button>\n        ) : null}\n      </div>\n\n      {(showIndicators || showAutoPlayToggle || autoPlay) && totalPages > 1 ? (\n        <div className=\"flex items-center justify-center gap-3\">\n          {showIndicators ? (\n            <div\n              className=\"flex items-center gap-1.5\"\n              role=\"tablist\"\n              aria-label={select('轮播分页指示', 'Slide pagination')}\n            >\n              {Array.from({ length: totalPages }).map((_, idx) => {\n                const active = idx === currentPage\n                return (\n                  <button\n                    key={idx}\n                    type=\"button\"\n                    role=\"tab\"\n                    aria-selected={active}\n                    aria-label={select(`切换到第 ${idx + 1} 页`, `Go to slide ${idx + 1}`)}\n                    onClick={() => goTo(idx)}\n                    className={cn(\n                      'h-2 rounded-full transition-all',\n                      active\n                        ? 'w-6 bg-brand-500'\n                        : 'w-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600',\n                    )}\n                  />\n                )\n              })}\n            </div>\n          ) : null}\n\n          {(showAutoPlayToggle || autoPlay) && (\n            <button\n              type=\"button\"\n              aria-label={\n                playing\n                  ? select('暂停自动轮播', 'Pause autoplay')\n                  : select('开启自动轮播', 'Start autoplay')\n              }\n              aria-pressed={playing}\n              onClick={() => setPlaying((p) => !p)}\n              className=\"inline-flex size-6 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300\"\n            >\n              {playing ? <Pause className=\"size-3\" /> : <Play className=\"size-3\" />}\n            </button>\n          )}\n        </div>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "carousel",
+    "legacySlug": "vela-carousel",
+    "aliases": [
+      "vela-carousel"
+    ],
+    "version": "2.0.2",
+    "sha256": "709cd7039defcf64",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/carousel.tsx",
+    "importPath": "@/components/vela/ui/carousel",
+    "exports": [
+      "Carousel",
+      "CarouselLabels",
+      "CarouselProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "CarouselLabels",
+    "aliasedFrom": "vela-carousel"
+  }
+}

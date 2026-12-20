@@ -1,0 +1,93 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "treemap-chart-card",
+  "type": "registry:component",
+  "title": "Treemap Chart Card",
+  "description": "Standalone @vela/charts module (charts/src/treemap-chart-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/treemap-chart-card",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/apex-chart.json",
+    "https://vela.leefast.com/r/chart-card.json",
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/series.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/treemap-chart-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/treemap-chart-card.tsx",
+      "content": "// @vela-source: treemap-chart-card @2.0.2 sha256:9258049edbb53d5e\n'use client';\n\nimport { useMemo, type ReactNode } from 'react'\nimport type { ApexOptions } from '@/components/vela/charts/chart-theme'\nimport { cn } from '@/lib/vela/utils'\n\nimport { ApexChart } from '@/components/vela/charts/apex-chart'\nimport { ChartCard, type ChartTrendBadge } from '@/components/vela/charts/chart-card'\nimport {\n  getChartThemeTokens,\n  resolveSeriesColor,\n  useIsDarkTheme,\n  type ChartPaletteName,\n} from '@/components/vela/charts/chart-theme'\nimport { formatChartValue } from '@/components/vela/charts/series'\nimport { motion } from 'motion/react'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface TreemapChartCardLabels {\n  total: string\n}\n\nexport const DEFAULT_TREEMAP_CHART_CARD_LABELS: TreemapChartCardLabels = {\n  total: \"Total\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof TreemapChartCardLabels>> = {\n  \"Total\": \"total\",\n}\nfunction _useStandaloneLocale(labels?: Partial<TreemapChartCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface TreemapItem {\n  label: string\n  value: number\n  color?: string\n}\n\nexport interface TreemapGroup {\n  name: string\n  color?: string\n  items: readonly TreemapItem[]\n}\n\nexport interface TreemapChartCardProps {\n  title: string\n  description?: string\n  items?: readonly TreemapItem[]\n  groups?: readonly TreemapGroup[]\n  distributed?: boolean\n  unit?: string\n  palette?: ChartPaletteName\n  height?: number\n  trend?: ChartTrendBadge\n  status?: ReactNode\n  actions?: ReactNode\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  expandable?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<TreemapChartCardLabels>\n}\n\nexport function TreemapChartCard({\n  title,\n  description,\n  items = [],\n  groups,\n  distributed = true,\n  unit = '',\n  palette = 'categorical',\n  height = 260,\n  trend,\n  status,\n  actions,\n  loading = false,\n  error,\n  onRetry,\n  expandable = false,\n  className,\n labels, }: TreemapChartCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const isDark = useIsDarkTheme()\n  const tokens = useMemo(() => getChartThemeTokens(isDark, palette), [isDark, palette])\n\n  const resolvedGroups = useMemo<TreemapGroup[]>(() => {\n    if (groups && groups.length > 0) return [...groups]\n    if (items.length > 0) return [{ name: title, items }]\n    return []\n  }, [groups, items, title])\n\n  const total = useMemo(\n    () =>\n      resolvedGroups.reduce(\n        (sum, g) =>\n          sum +\n          g.items.reduce(\n            (sub, item) => sub + (Number.isFinite(item.value) ? Math.max(0, item.value) : 0),\n            0,\n          ),\n        0,\n      ),\n    [resolvedGroups],\n  )\n\n  const colors = useMemo(() => {\n    if (groups && groups.length > 1) {\n      return groups.map((g, i) => resolveSeriesColor(tokens, i, g.color))\n    }\n    return items.map((item, i) => resolveSeriesColor(tokens, i, item.color))\n  }, [groups, items, tokens])\n\n  const options = useMemo<ApexOptions>(\n    () => ({\n      chart: {\n        type: 'treemap',\n        background: 'transparent',\n        fontFamily: tokens.fontFamily,\n        height,\n        parentHeightOffset: 0,\n        toolbar: { show: false },\n      },\n      colors: colors.length ? colors : [...tokens.palette],\n      legend: { show: Boolean(groups && groups.length > 1), labels: { colors: tokens.muted } },\n      stroke: {\n        show: true,\n        width: 2,\n        colors: [tokens.surface],\n      },\n      dataLabels: {\n        enabled: true,\n        style: { fontSize: '12px', fontWeight: 600 },\n        formatter: (text, op) => {\n          const val = Number((op as { value?: number } | undefined)?.value ?? 0)\n          return `${text}: ${formatChartValue(val)}${unit ? ' ' + unit : ''}`\n        },\n      },\n      plotOptions: {\n        treemap: {\n          distributed: !(groups && groups.length > 1) && distributed,\n          enableShades: false,\n        },\n      },\n      tooltip: {\n        enabled: true,\n        theme: isDark ? 'dark' : 'light',\n        y: {\n          formatter: (val: number | null | undefined) =>\n            typeof val === 'number' && Number.isFinite(val)\n              ? `${formatChartValue(val)}${unit ? ' ' + unit : ''}`\n              : '—',\n        },\n      },\n    }),\n    [colors, distributed, groups, height, isDark, tokens, unit],\n  )\n\n  const apexSeries = useMemo(\n    () =>\n      resolvedGroups.map((g) => ({\n        name: g.name,\n        data: g.items.map((item) => ({\n          x: item.label,\n          y: Number.isFinite(item.value) ? Math.max(0, item.value) : 0,\n        })),\n      })),\n    [resolvedGroups],\n  )\n\n  return (\n    <motion.div\n      data-slot=\"chart-motion-shell\"\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      className=\"min-w-0 rounded-2xl text-[var(--v-fg)] backdrop-blur-[var(--v-glass-blur,0px)]\"\n    >\n      <ChartCard\n        title={title}\n        description={description}\n        metricLabel={text('总计', 'Total')}\n        metricValue={total > 0 ? formatChartValue(total) : undefined}\n        unit={unit}\n        trend={trend}\n        status={status}\n        actions={actions}\n        loading={loading}\n        error={error}\n        onRetry={onRetry}\n        empty={total <= 0}\n        expandable={expandable}\n        className={cn(\n          'border-[var(--v-border-hairline)] bg-[var(--v-surface)] text-[var(--v-fg)] shadow-[var(--v-shadow-card)]',\n          className,\n        )}\n      >\n        <ApexChart type=\"treemap\" height={height} series={apexSeries} options={options} />\n      </ChartCard>\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "treemap-chart-card",
+    "legacySlug": "vela-treemap-chart-card",
+    "aliases": [
+      "vela-treemap-chart-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "9258049edbb53d5e",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/treemap-chart-card.tsx",
+    "importPath": "@/components/vela/charts/treemap-chart-card",
+    "exports": [
+      "TreemapChartCard",
+      "TreemapChartCardLabels",
+      "TreemapChartCardProps",
+      "TreemapGroup",
+      "TreemapItem"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "TreemapChartCardLabels"
+  }
+}

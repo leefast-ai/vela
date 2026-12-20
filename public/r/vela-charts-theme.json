@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "charts-theme",
+  "type": "registry:style",
+  "title": "Vela Charts Theme Styles (ApexCharts)",
+  "description": "Light & dark mode ApexCharts tooltip, legend, axis, and gridline refinements.",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "style",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/docs/theming",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/styles/vela-charts.css",
+      "type": "registry:style",
+      "target": "src/styles/vela-charts.css",
+      "content": "/* @vela-source: vela-charts-theme @2.0.2 sha256:9e017d75bb2d9478 */\n/* Vela Charts — TailAdmin v2.4 / PrimeUI Pro light & dark ApexCharts refinements */\n.apexcharts-canvas {\n  font-family: var(--font-outfit, Outfit, ui-sans-serif, system-ui, sans-serif);\n}\n\n.apexcharts-legend-text {\n  @apply !text-gray-700 dark:!text-gray-300;\n}\n\n.apexcharts-text,\n.apexcharts-xaxis-label,\n.apexcharts-yaxis-label {\n  @apply !fill-gray-500 dark:!fill-gray-400;\n}\n\n.apexcharts-gridline {\n  @apply !stroke-gray-100 dark:!stroke-gray-800;\n}\n\n.apexcharts-tooltip.apexcharts-theme-light,\n.apexcharts-tooltip.apexcharts-theme-dark {\n  @apply !rounded-xl !border !border-gray-200 !bg-white/95 !shadow-theme-md backdrop-blur-xs dark:!border-gray-800 dark:!bg-gray-900/95;\n}\n\n.apexcharts-tooltip-title {\n  @apply !mb-1 !border-b !border-gray-100 !bg-gray-50/80 !px-3 !py-1.5 !font-mono !text-xs !font-medium !text-gray-700 dark:!border-gray-800 dark:!bg-gray-800/80 dark:!text-gray-200;\n}\n\n.apexcharts-tooltip-series-group {\n  @apply !bg-transparent !px-3 !py-1;\n}\n\n.apexcharts-tooltip-text {\n  @apply !font-outfit !text-xs !text-gray-700 dark:!text-gray-200;\n}\n\n.apexcharts-tooltip-text-y-value {\n  @apply !font-mono !font-semibold !text-gray-900 dark:!text-white;\n}\n\n.apexcharts-xcrosshairs,\n.apexcharts-ycrosshairs {\n  @apply !stroke-gray-300 dark:!stroke-gray-600;\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "charts-theme",
+    "legacySlug": "vela-charts-theme",
+    "aliases": [
+      "vela-charts-theme"
+    ],
+    "version": "2.0.2",
+    "sha256": "9e017d75bb2d9478",
+    "layer": "style",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "aliasedFrom": "vela-charts-theme"
+  }
+}

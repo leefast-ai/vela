@@ -1,0 +1,114 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "human-checkpoint",
+  "type": "registry:component",
+  "title": "Human Checkpoint",
+  "description": "Standalone @vela/ai module (ai/src/agents/human-checkpoint.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/human-checkpoint",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/agents-shared.json",
+    "https://vela.leefast.com/r/drawn-check.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-code-muted": "var(--v-code-muted)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-code-muted": "oklch(0.710 0.011 262)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-code-muted": "oklch(0.720 0.010 262)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/human-checkpoint.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/human-checkpoint.tsx",
+      "content": "// @vela-source: human-checkpoint @2.0.2 sha256:11a8f9b466441d58\n'use client';\n\nimport { useEffect, useMemo, useState } from 'react'\nimport { motion } from 'motion/react'\nimport { Clock, Play, Plus, Square } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { DrawnCheck } from '@/lib/vela/drawn-check'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport {\n  SURFACE_CARD,\n  SUBTLE_PANEL,\n  PRIMARY_CTA,\n  GHOST_BTN,\n} from '@/components/vela/ai/agents-shared'\n\nexport interface HumanCheckpointLabels {\n  awaitingHumanApproval: string\n  resumed: string\n  stopped: string\n  approveProductionSchemaCutover: string\n  label5Min: string\n  checkpointDecision: string\n  optionalReviewerNote: string\n  checkpointNote: string\n  stop: string\n  continueLabel: string\n}\n\nexport const DEFAULT_HUMAN_CHECKPOINT_LABELS: HumanCheckpointLabels = {\n  awaitingHumanApproval: \"Awaiting human approval\",\n  resumed: \"Resumed\",\n  stopped: \"Stopped\",\n  approveProductionSchemaCutover: \"Approve production schema cutover\",\n  label5Min: \"5 min\",\n  checkpointDecision: \"Checkpoint decision\",\n  optionalReviewerNote: \"Optional reviewer note…\",\n  checkpointNote: \"Checkpoint note\",\n  stop: \"Stop\",\n  continueLabel: \"Continue\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof HumanCheckpointLabels>> = {\n  \"Awaiting human approval\": \"awaitingHumanApproval\",\n  \"Resumed\": \"resumed\",\n  \"Stopped\": \"stopped\",\n  \"Approve production schema cutover\": \"approveProductionSchemaCutover\",\n  \"5 min\": \"label5Min\",\n  \"Checkpoint decision\": \"checkpointDecision\",\n  \"Optional reviewer note…\": \"optionalReviewerNote\",\n  \"Checkpoint note\": \"checkpointNote\",\n  \"Stop\": \"stop\",\n  \"Continue\": \"continueLabel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<HumanCheckpointLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type HumanCheckpointStatus = 'waiting' | 'continued' | 'stopped'\n\nexport interface HumanCheckpointOption {\n  id: string\n  label: string\n  detail?: string\n}\n\nexport interface HumanCheckpointProps {\n  title?: string\n  completedSteps?: readonly string[]\n  options?: readonly HumanCheckpointOption[]\n  /** 初始倒计时秒数（默认 270） */\n  initialSeconds?: number\n  onContinue?: (optionId: string, note: string) => void\n  onStop?: (note: string) => void\n  playing?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<HumanCheckpointLabels>\n}\n\nfunction formatClock(sec: number): string {\n  const m = Math.floor(sec / 60)\n  const s = sec % 60\n  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`\n}\n\nexport function HumanCheckpoint({\n  title,\n  completedSteps,\n  options,\n  initialSeconds = 270,\n  onContinue,\n  onStop,\n  playing = false,\n  className,\n labels, }: HumanCheckpointProps) {\n  const { isEn, select } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const [maxSeconds, setMaxSeconds] = useState(Math.max(60, initialSeconds))\n  const [remaining, setRemaining] = useState(initialSeconds)\n  const [status, setStatus] = useState<HumanCheckpointStatus>('waiting')\n  const [note, setNote] = useState('')\n\n  const defaultCompleted = useMemo(\n    () =>\n      isEn\n        ? ['Validated migration SQL on shadow DB', 'Generated rollback snapshot #418']\n        : ['已在影子库完成迁移 SQL 预演校验', '已生成回滚快照 #418'],\n    [isEn],\n  )\n\n  const defaultOptions: readonly HumanCheckpointOption[] = useMemo(\n    () =>\n      isEn\n        ? [\n            { id: 'canary', label: 'Roll out to 10% canary first', detail: 'Auto-halt on >1% errors' },\n            { id: 'full', label: 'Apply across all production shards', detail: 'Immediate cutover' },\n          ]\n        : [\n            { id: 'canary', label: '先发布至 10% 灰度节点', detail: '错误率超 1% 自动熔断' },\n            { id: 'full', label: '全量应用至生产分片', detail: '立即切换流量' },\n          ],\n    [isEn],\n  )\n\n  const resolvedOptions = options && options.length > 0 ? options : defaultOptions\n  const [selectedOption, setSelectedOption] = useState(resolvedOptions[0]?.id ?? 'canary')\n\n  useEffect(() => {\n    if (!playing || status !== 'waiting' || typeof window === 'undefined') return\n    const timer = window.setInterval(() => {\n      setRemaining((prev) => (prev > 15 ? prev - 1 : initialSeconds))\n    }, 1000)\n    return () => window.clearInterval(timer)\n  }, [playing, status, initialSeconds])\n\n  const extendFiveMin = () => {\n    setRemaining((prev) => prev + 300)\n    setMaxSeconds((prev) => prev + 300)\n  }\n\n  const size = 50\n  const strokeWidth = 4\n  const radius = (size - strokeWidth) / 2\n  const circumference = 2 * Math.PI * radius\n  const ratio = Math.max(0, Math.min(1, remaining / Math.max(1, maxSeconds)))\n  const dashOffset = circumference * (1 - ratio)\n\n  return (\n    <section\n      data-slot=\"human-checkpoint\"\n      data-status={status}\n      className={cn(SURFACE_CARD, 'space-y-3.5 p-4 text-[var(--v-fg)]', className)}\n    >\n      {/* Header + Countdown Ring */}\n      <div className=\"flex items-start justify-between gap-3\">\n        <div>\n          <span className=\"inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400\">\n            <Clock className=\"size-3\" aria-hidden=\"true\" />\n            <span>\n              {status === 'waiting'\n                ? select('等待人工确认', 'Awaiting human approval')\n                : status === 'continued'\n                  ? select('已继续执行', 'Resumed')\n                  : select('已停止运行', 'Stopped')}\n            </span>\n          </span>\n          <h3 className=\"mt-1.5 text-sm font-semibold\">\n            {title ?? (select('确认生产库表结构切换策略', 'Approve production schema cutover'))}\n          </h3>\n        </div>\n\n        <div className=\"flex items-center gap-2\">\n          <div className=\"relative flex size-[50px] items-center justify-center\">\n            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className=\"-rotate-90\" aria-hidden=\"true\">\n              <circle\n                cx={size / 2}\n                cy={size / 2}\n                r={radius}\n                fill=\"none\"\n                stroke=\"currentColor\"\n                strokeWidth={strokeWidth}\n                className=\"text-v-code-muted \"\n              />\n              <motion.circle\n                cx={size / 2}\n                cy={size / 2}\n                r={radius}\n                fill=\"none\"\n                stroke={remaining < 60 ? '#f43f5e' : '#1e6af1'}\n                strokeWidth={strokeWidth}\n                strokeLinecap=\"round\"\n                strokeDasharray={circumference}\n                initial={false}\n                animate={{ strokeDashoffset: dashOffset }}\n                transition={reducedMotion ? { duration: 0 } : VELA_SPRING.smooth}\n              />\n            </svg>\n            <span className=\"absolute font-mono text-[10px] font-semibold\">\n              <RollingNumber value={formatClock(remaining)} />\n            </span>\n          </div>\n          <button type=\"button\" onClick={extendFiveMin} className={GHOST_BTN}>\n            <Plus className=\"size-3\" aria-hidden=\"true\" />\n            <span>{select('5 分钟', '5 min')}</span>\n          </button>\n        </div>\n      </div>\n\n      {/* Completed Work Summary */}\n      <ul className={cn(SUBTLE_PANEL, 'space-y-1.5 p-2.5 text-xs')}>\n        {(completedSteps ?? defaultCompleted).map((step, i) => (\n          <li key={i} className=\"flex items-center gap-2 text-v-fg-muted\">\n            <DrawnCheck size={13} className=\"text-emerald-600 dark:text-emerald-400\" />\n            <span>{step}</span>\n          </li>\n        ))}\n      </ul>\n\n      {/* Decision Options */}\n      <div role=\"radiogroup\" aria-label={select('检查点决策选项', 'Checkpoint decision')} className=\"space-y-2\">\n        {resolvedOptions.map((opt) => {\n          const checked = selectedOption === opt.id\n          return (\n            <button\n              key={opt.id}\n              type=\"button\"\n              role=\"radio\"\n              aria-checked={checked}\n              disabled={status !== 'waiting'}\n              onClick={() => setSelectedOption(opt.id)}\n              className={cn(\n                'flex w-full cursor-pointer items-start gap-2.5 rounded-xl p-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60',\n                checked\n                  ? 'bg-v-accent-soft ring-1 ring-v-accent-ring'\n                  : 'bg-v-subtle hover:bg-v-hover-tint',\n              )}\n            >\n              <span\n                className={cn(\n                  'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border',\n                  checked\n                    ? 'border-brand-600 bg-v-accent text-v-accent-fg'\n                    : 'border-v-border-strong ',\n                )}\n              >\n                {checked ? <span className=\"size-1.5 rounded-full bg-v-surface\" /> : null}\n              </span>\n              <div>\n                <div className=\"text-xs font-semibold\">{opt.label}</div>\n                {opt.detail ? (\n                  <div className=\"text-[11px] text-v-fg-muted\">{opt.detail}</div>\n                ) : null}\n              </div>\n            </button>\n          )\n        })}\n      </div>\n\n      {/* Optional Note & Actions */}\n      <div className=\"flex flex-wrap items-center gap-2\">\n        <input\n          type=\"text\"\n          value={note}\n          disabled={status !== 'waiting'}\n          onChange={(e) => setNote(e.target.value)}\n          placeholder={select('补充备注（可选）…', 'Optional reviewer note…')}\n          aria-label={select('人工确认备注', 'Checkpoint note')}\n          className=\"h-8 min-w-[160px] flex-1 rounded-lg border border-v-border-hairline bg-transparent px-2.5 text-xs outline-none focus:border-brand-500\"\n        />\n        <button\n          type=\"button\"\n          disabled={status !== 'waiting'}\n          onClick={() => {\n            setStatus('stopped')\n            onStop?.(note)\n          }}\n          className=\"inline-flex cursor-pointer items-center gap-1 rounded-lg bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-400\"\n        >\n          <Square className=\"size-3\" aria-hidden=\"true\" />\n          <span>{select('停止', 'Stop')}</span>\n        </button>\n        <button\n          type=\"button\"\n          disabled={status !== 'waiting'}\n          onClick={() => {\n            setStatus('continued')\n            onContinue?.(selectedOption, note)\n          }}\n          className={PRIMARY_CTA}\n        >\n          <Play className=\"size-3\" aria-hidden=\"true\" />\n          <span>{select('继续执行', 'Continue')}</span>\n        </button>\n      </div>\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "human-checkpoint",
+    "legacySlug": "vela-human-checkpoint",
+    "aliases": [
+      "vela-human-checkpoint"
+    ],
+    "version": "2.0.2",
+    "sha256": "11a8f9b466441d58",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/agents/human-checkpoint.tsx",
+    "importPath": "@/components/vela/ai/human-checkpoint",
+    "exports": [
+      "HumanCheckpoint",
+      "HumanCheckpointLabels",
+      "HumanCheckpointOption",
+      "HumanCheckpointProps",
+      "HumanCheckpointStatus"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "HumanCheckpointLabels",
+    "aliasedFrom": "vela-human-checkpoint"
+  }
+}

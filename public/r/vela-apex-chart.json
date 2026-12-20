@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "apex-chart",
+  "type": "registry:component",
+  "title": "Apex Chart",
+  "description": "Standalone @vela/charts module (charts/src/apex-chart.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/apex-chart",
+  "dependencies": [
+    "react-apexcharts"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/charts-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/charts/apex-chart.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/apex-chart.tsx",
+      "content": "// @vela-source: apex-chart @2.0.2 sha256:415eebf9b836f7b0\n'use client';\n\nimport { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'\nimport { useIsDarkTheme, type ApexOptions } from '@/components/vela/charts/chart-theme'\n\nexport type ApexChartType =\n  | 'line'\n  | 'area'\n  | 'bar'\n  | 'pie'\n  | 'donut'\n  | 'radialBar'\n  | 'scatter'\n  | 'bubble'\n  | 'heatmap'\n  | 'candlestick'\n  | 'boxPlot'\n  | 'radar'\n  | 'polarArea'\n  | 'rangeBar'\n  | 'rangeArea'\n  | 'treemap'\n\nexport type ApexChartComponentProps = {\n  type?: ApexChartType\n  series?: ApexOptions['series'] | number[]\n  options?: ApexOptions\n  width?: string | number\n  height?: string | number\n  /** 强制图表采用暗色主题（未传时自动感知 html.dark 与最近 .dark 祖先） */\n  forceDark?: boolean\n  className?: string\n}\n\ntype ReactApexChartComp = ComponentType<Omit<ApexChartComponentProps, 'forceDark'>>\n\nlet cachedReactApexChart: ReactApexChartComp | null = null\n\nfunction unwrapReactApexChart(mod: unknown): ReactApexChartComp | null {\n  if (typeof mod === 'function') return mod as ReactApexChartComp\n  if (mod && typeof mod === 'object' && 'default' in mod) {\n    const inner = (mod as { default?: unknown }).default\n    if (typeof inner === 'function') return inner as ReactApexChartComp\n    if (inner && typeof inner === 'object' && 'default' in inner) {\n      const deep = (inner as { default?: unknown }).default\n      if (typeof deep === 'function') return deep as ReactApexChartComp\n    }\n  }\n  return null\n}\n\nconst IS_JSDOM = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)\n\nexport function ApexChart({\n  type = 'line',\n  series,\n  options,\n  width = '100%',\n  height = 240,\n  forceDark,\n  className,\n}: ApexChartComponentProps) {\n  const containerRef = useRef<HTMLDivElement>(null)\n  const resolvedDark = useIsDarkTheme({ containerRef, forceDark })\n  const [ChartComp, setChartComp] = useState<ReactApexChartComp | null>(() => cachedReactApexChart)\n\n  useEffect(() => {\n    if (IS_JSDOM || typeof window === 'undefined' || ChartComp) return\n    let cancelled = false\n    // Keep literal module specifier for Vite/Rollup chunking while allowing pure-SVG consumers\n    // to typecheck without installing the optional `react-apexcharts` peer dependency.\n    // eslint-disable-next-line @typescript-eslint/ban-ts-comment\n    // @ts-ignore -- optional peer dependency\n    void import('react-apexcharts').then((mod) => {\n      const resolved = unwrapReactApexChart(mod)\n      if (resolved) {\n        cachedReactApexChart = resolved\n        if (!cancelled) setChartComp(() => resolved)\n      }\n    })\n    return () => {\n      cancelled = true\n    }\n  }, [ChartComp])\n\n  const resolvedOptions = useMemo<ApexOptions | undefined>(() => {\n    if (!options) {\n      return resolvedDark\n        ? { theme: { mode: 'dark' }, tooltip: { theme: 'dark' } }\n        : undefined\n    }\n    if (!resolvedDark) return options\n    return {\n      ...options,\n      theme: {\n        ...options.theme,\n        mode: options.theme?.mode ?? 'dark',\n      },\n      tooltip: {\n        ...options.tooltip,\n        theme: options.tooltip?.theme ?? 'dark',\n      },\n    }\n  }, [options, resolvedDark])\n\n  const optionsRef = useRef(resolvedOptions)\n  optionsRef.current = resolvedOptions\n\n  useEffect(() => {\n    if (!IS_JSDOM) return\n    const el = containerRef.current\n    if (!el) return\n    const handleZoom = (event: Event) => {\n      const detail = (event as CustomEvent<{ min?: number; max?: number }>).detail\n      if (typeof detail?.min !== 'number' || typeof detail?.max !== 'number') return\n      optionsRef.current?.chart?.events?.zoomed?.({} as never, {\n        xaxis: { min: detail.min, max: detail.max },\n      })\n    }\n    el.addEventListener('vela-chart-zoom', handleZoom)\n    return () => el.removeEventListener('vela-chart-zoom', handleZoom)\n  }, [])\n\n  if (IS_JSDOM) {\n    const isHorizontal = Boolean(resolvedOptions?.plotOptions?.bar?.horizontal)\n    const isStacked = Boolean(resolvedOptions?.chart?.stacked)\n    const isSemi = resolvedOptions?.plotOptions?.radialBar?.startAngle === -90\n    const isZoomEnabled = Boolean(resolvedOptions?.chart?.zoom?.enabled)\n    return (\n      <div\n        ref={containerRef}\n        data-apex-chart={type}\n        data-series-count={Array.isArray(series) ? series.length : 0}\n        data-horizontal={isHorizontal || undefined}\n        data-stacked={isStacked || undefined}\n        data-semi-circle={isSemi || undefined}\n        data-zoom-enabled={isZoomEnabled || undefined}\n        data-dark-theme={resolvedDark ? 'true' : 'false'}\n        data-force-dark={forceDark ? 'true' : undefined}\n        style={{ width, height }}\n        className={className ?? 'apexcharts-canvas'}\n      />\n    )\n  }\n\n  return (\n    <div\n      ref={containerRef}\n      data-slot=\"apex-chart-wrap\"\n      data-dark-theme={resolvedDark ? 'true' : 'false'}\n      data-force-dark={forceDark ? 'true' : undefined}\n      className=\"w-full\"\n    >\n      {ChartComp ? (\n        <ChartComp\n          type={type}\n          series={series}\n          options={resolvedOptions}\n          width={width}\n          height={height}\n          className={className}\n        />\n      ) : (\n        <div style={{ width, height }} className={className} aria-busy=\"true\" />\n      )}\n    </div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "apex-chart",
+    "legacySlug": "vela-apex-chart",
+    "aliases": [
+      "vela-apex-chart"
+    ],
+    "version": "2.0.2",
+    "sha256": "415eebf9b836f7b0",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/apex-chart.tsx",
+    "importPath": "@/components/vela/charts/apex-chart",
+    "exports": [
+      "ApexChart",
+      "ApexChartComponentProps",
+      "ApexChartType"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-apex-chart"
+  }
+}

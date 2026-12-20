@@ -1,0 +1,122 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "floating-dock",
+  "type": "registry:ui",
+  "title": "Floating Dock",
+  "description": "Standalone @vela/ui module (ui/src/ui/navigation/floating-dock.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/floating-dock",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-fg": "var(--v-danger-fg)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-inverse-fg": "var(--v-inverse-fg)",
+      "color-v-raised": "var(--v-raised)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-fg": "oklch(0.992 0.002 260)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-inverse-fg": "oklch(0.992 0.002 260)",
+      "v-raised": "oklch(1.000 0.000 0)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-fg": "oklch(0.145 0.015 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-inverse-fg": "oklch(0.165 0.008 265)",
+      "v-raised": "oklch(0.258 0.012 265)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/floating-dock.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/floating-dock.tsx",
+      "content": "// @vela-source: floating-dock @2.0.2 sha256:9acfb0aec2981972\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface FloatingDockLabels {\n  ariaLabel: string\n}\n\nexport const DEFAULT_FLOATING_DOCK_LABELS: FloatingDockLabels = {\n  ariaLabel: \"Quick dock\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof FloatingDockLabels>> = {\n  \"Quick dock\": \"ariaLabel\",\n}\nfunction _useStandaloneLocale(labels?: Partial<FloatingDockLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface FloatingDockItem {\n  id: string\n  label: string\n  icon: React.ReactNode\n  badge?: number | string\n  href?: string\n  disabled?: boolean\n  onClick?: () => void\n}\n\nexport interface FloatingDockProps {\n  /** 悬浮坞图标项 */\n  items: readonly FloatingDockItem[]\n  /** 当前激活项 ID */\n  activeId?: string\n  /** 选中项回调 */\n  onSelect?: (id: string, item: FloatingDockItem) => void\n  /** 定位方式：内联展示（默认）或固定悬浮于视口底部 */\n  position?: 'inline' | 'fixed-bottom'\n  /** 尺寸（默认 `'md'`） */\n  size?: 'sm' | 'md'\n  'aria-label'?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<FloatingDockLabels>\n}\n\n/**\n * 底部悬浮工具坞：OKLCH 三质感毛玻璃悬浮图标栏，悬停时磁吸弹簧上浮放大并呈现上方标签提示。\n */\nexport function FloatingDock({\n  items,\n  activeId,\n  onSelect,\n  position = 'inline',\n  size = 'md',\n  'aria-label': ariaLabel,\n  className,\n labels, }: FloatingDockProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const resolvedAriaLabel = ariaLabel ?? select('快捷工具坞', 'Quick dock')\n  const [hoveredId, setHoveredId] = React.useState<string | null>(null)\n  const itemRefs = React.useRef<Array<HTMLElement | null>>([])\n\n  const btnSize = size === 'sm' ? 'size-9' : 'size-10'\n\n  const handleKeyDown = (event: React.KeyboardEvent, idx: number) => {\n    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return\n    event.preventDefault()\n    const step = event.key === 'ArrowRight' ? 1 : -1\n    const nextIdx = (idx + step + items.length) % items.length\n    itemRefs.current[nextIdx]?.focus()\n  }\n\n  return (\n    <nav\n      aria-label={resolvedAriaLabel}\n      data-slot=\"floating-dock\"\n      data-position={position}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      className={cn(\n        'inline-flex items-center gap-1.5 rounded-2xl border border-v-border-card bg-v-raised px-2.5 py-2 shadow-v-overlay backdrop-blur-[var(--v-glass-blur,12px)]',\n        position === 'fixed-bottom' &&\n          'fixed bottom-5 left-1/2 z-40 -translate-x-1/2',\n        className,\n      )}\n    >\n      {items.map((item, idx) => {\n        const isActive = item.id === activeId\n        const isHovered = item.id === hoveredId\n        const ElementTag = item.href && !item.disabled ? 'a' : 'button'\n        const elementProps =\n          ElementTag === 'a'\n            ? { href: item.href }\n            : { type: 'button' as const, disabled: item.disabled }\n\n        return (\n          <div key={item.id} className=\"relative flex flex-col items-center\">\n            <AnimatePresence>\n              {isHovered ? (\n                <motion.span\n                  role=\"tooltip\"\n                  data-slot=\"dock-tooltip\"\n                  data-visible=\"true\"\n                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.94 }}\n                  animate={{ opacity: 1, y: 0, scale: 1 }}\n                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.94 }}\n                  transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                  className=\"pointer-events-none absolute -top-9 z-10 whitespace-nowrap rounded-lg bg-v-fg px-2.5 py-1 text-[11px] font-medium text-v-inverse-fg shadow-v-overlay\"\n                >\n                  {item.label}\n                </motion.span>\n              ) : null}\n            </AnimatePresence>\n\n            <motion.div\n              animate={\n                reducedMotion || item.disabled\n                  ? undefined\n                  : { y: isHovered ? -5 : 0, scale: isHovered ? 1.12 : 1 }\n              }\n              transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n            >\n              <ElementTag\n                ref={(el: HTMLElement | null) => {\n                  itemRefs.current[idx] = el\n                }}\n                {...elementProps}\n                data-dock-item={item.id}\n                data-active={isActive ? 'true' : undefined}\n                aria-label={item.label}\n                aria-current={isActive ? 'page' : undefined}\n                onMouseEnter={() => setHoveredId(item.id)}\n                onMouseLeave={() => setHoveredId((prev) => (prev === item.id ? null : prev))}\n                onFocus={() => setHoveredId(item.id)}\n                onBlur={() => setHoveredId((prev) => (prev === item.id ? null : prev))}\n                onKeyDown={(e: React.KeyboardEvent) => handleKeyDown(e, idx)}\n                onClick={() => {\n                  if (item.disabled) return\n                  item.onClick?.()\n                  onSelect?.(item.id, item)\n                }}\n                className={cn(\n                  'relative inline-flex cursor-pointer items-center justify-center rounded-xl transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring [&_svg]:size-4.5',\n                  btnSize,\n                  isActive\n                    ? 'bg-v-accent-soft text-v-accent-text shadow-v-btn-secondary'\n                    : 'text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg',\n                  item.disabled && 'pointer-events-none opacity-40',\n                )}\n              >\n                {item.icon}\n                {item.badge !== undefined && item.badge !== '' ? (\n                  <span className=\"absolute -top-1 -right-1 inline-flex min-w-4 items-center justify-center rounded-full bg-v-danger px-1 font-mono text-[10px] font-semibold leading-4 text-v-danger-fg tabular-nums\">\n                    {item.badge}\n                  </span>\n                ) : null}\n              </ElementTag>\n            </motion.div>\n\n            <span\n              aria-hidden=\"true\"\n              className={cn(\n                'mt-1 size-1 rounded-full transition-opacity duration-150',\n                isActive ? 'bg-v-accent opacity-100' : 'opacity-0',\n              )}\n            />\n          </div>\n        )\n      })}\n    </nav>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "floating-dock",
+    "legacySlug": "vela-floating-dock",
+    "aliases": [
+      "vela-floating-dock"
+    ],
+    "version": "2.0.2",
+    "sha256": "9acfb0aec2981972",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/navigation/floating-dock.tsx",
+    "importPath": "@/components/vela/ui/floating-dock",
+    "exports": [
+      "FloatingDock",
+      "FloatingDockItem",
+      "FloatingDockLabels",
+      "FloatingDockProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "FloatingDockLabels"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sticky-form-footer",
+  "type": "registry:ui",
+  "title": "Sticky Form Footer",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/sticky-form-footer.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/sticky-form-footer",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-error-100": "#fee4e2",
+      "color-error-200": "#fecdca",
+      "color-error-300": "#fda29b",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-700": "#b42318",
+      "color-success-500": "#12b76a",
+      "color-warning-300": "#fec84b",
+      "color-warning-500": "#f79009",
+      "color-warning-700": "#b54708",
+      "shadow-theme-lg": "0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/sticky-form-footer.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/sticky-form-footer.tsx",
+      "content": "// @vela-source: sticky-form-footer @2.0.2 sha256:e5fae1643c122cb2\n'use client';\n\nimport { useState, type HTMLAttributes, type ReactNode } from 'react'\nimport { AlertCircle, CheckCircle2, RotateCcw, Save } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Button } from '@/components/vela/ui/button'\n\nexport interface StickyFormFooterLabels {\n  dirtyText: string\n  cleanText: string\n  submitLabel: string\n  draftLabel: string\n  resetLabel: string\n  formActionBar: string\n}\n\nexport const DEFAULT_STICKY_FORM_FOOTER_LABELS: StickyFormFooterLabels = {\n  dirtyText: \"Unsaved configuration changes\",\n  cleanText: \"All changes synced\",\n  submitLabel: \"Save & Apply\",\n  draftLabel: \"Save Draft\",\n  resetLabel: \"Reset Changes\",\n  formActionBar: \"Form action bar\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof StickyFormFooterLabels>> = {\n  \"Unsaved configuration changes\": \"dirtyText\",\n  \"All changes synced\": \"cleanText\",\n  \"Save & Apply\": \"submitLabel\",\n  \"Save Draft\": \"draftLabel\",\n  \"Reset Changes\": \"resetLabel\",\n  \"Form action bar\": \"formActionBar\",\n}\nfunction _useStandaloneLocale(labels?: Partial<StickyFormFooterLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface FormValidationIssue {\n  field: string\n  message: string\n  targetId?: string\n}\n\nexport interface StickyFormFooterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSubmit'> {\n  dirty?: boolean\n  dirtyText?: ReactNode\n  cleanText?: ReactNode\n  errors?: readonly FormValidationIssue[] | number\n  onLocateError?: (issue?: FormValidationIssue, index?: number) => void\n  onReset?: () => void\n  onSaveDraft?: () => void\n  onSubmit?: () => void\n  submitType?: 'submit' | 'button'\n  submitLabel?: ReactNode\n  draftLabel?: ReactNode\n  resetLabel?: ReactNode\n  submitting?: boolean\n  draftSaving?: boolean\n  disabled?: boolean\n  extra?: ReactNode\n  /** 视觉形态：默认 card（圆角悬浮吸底卡），可选 bar（贴底通栏边框条） */\n  variant?: 'card' | 'bar'\n  /** 可选自定义操作内容；传入时替换右侧默认按钮组 */\n  children?: ReactNode\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<StickyFormFooterLabels>\n}\n\nexport function StickyFormFooter({\n  dirty = false,\n  dirtyText,\n  cleanText,\n  errors = 0,\n  onLocateError,\n  onReset,\n  onSaveDraft,\n  onSubmit,\n  submitType = 'submit',\n  submitLabel,\n  draftLabel,\n  resetLabel,\n  submitting = false,\n  draftSaving = false,\n  disabled = false,\n  extra,\n  variant = 'card',\n  children,\n  className,\n  labels, ...props\n}: StickyFormFooterProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedDirtyText = dirtyText ?? select('存在未保存的配置变更', 'Unsaved configuration changes')\n  const resolvedCleanText = cleanText ?? select('所有配置已同步', 'All changes synced')\n  const resolvedSubmitLabel = submitLabel ?? select('保存并生效', 'Save & Apply')\n  const resolvedDraftLabel = draftLabel ?? select('暂存草稿', 'Save Draft')\n  const resolvedResetLabel = resetLabel ?? select('重置变更', 'Reset Changes')\n  const [cursor, setCursor] = useState(0)\n  const issueList = Array.isArray(errors) ? errors : []\n  const errorCount = typeof errors === 'number' ? errors : issueList.length\n\n  const handleJumpError = () => {\n    if (errorCount <= 0) return\n    const idx = issueList.length > 0 ? cursor % issueList.length : 0\n    const issue = issueList[idx]\n    if (issueList.length > 0) setCursor(idx + 1)\n\n    if (typeof document !== 'undefined' && issue) {\n      const target =\n        (issue.targetId ? document.getElementById(issue.targetId) : null) ??\n        document.getElementById(issue.field) ??\n        document.querySelector<HTMLElement>(`[name=\"${issue.field}\"]`)\n      target?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })\n      target?.focus?.()\n    } else if (typeof document !== 'undefined') {\n      const firstInvalid = document.querySelector<HTMLElement>(\n        '[aria-invalid=\"true\"], [data-field-invalid=\"true\"]',\n      )\n      firstInvalid?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })\n      firstInvalid?.focus?.()\n    }\n\n    onLocateError?.(issue, idx)\n  }\n\n  return (\n    <div\n      role=\"region\"\n      aria-label={select('表单底部操作栏', 'Form action bar')}\n      data-slot=\"sticky-form-footer\"\n      data-variant={variant}\n      className={cn(\n        'sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur dark:bg-gray-900/95',\n        variant === 'bar'\n          ? '-mx-4 border-t border-gray-200 px-4 py-3 md:-mx-6 md:px-6 dark:border-gray-800'\n          : 'rounded-2xl border border-gray-200 px-5 py-3 shadow-theme-lg dark:border-gray-800',\n        className,\n      )}\n      {...props}\n    >\n      <div className=\"flex flex-wrap items-center gap-3 text-xs\">\n        {errorCount > 0 ? (\n          <button\n            type=\"button\"\n            onClick={handleJumpError}\n            className=\"inline-flex items-center gap-1.5 rounded-full border border-error-200 bg-error-50 px-3 py-1 font-semibold text-error-700 transition-colors hover:bg-error-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-error-500/30 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-300\"\n          >\n            <AlertCircle className=\"size-3.5\" />\n            <span>\n              {select(\n                `共有 ${errorCount} 项校验错误，点击定位`,\n                `${errorCount} validation ${errorCount === 1 ? 'error' : 'errors'}, click to jump`,\n              )}\n            </span>\n          </button>\n        ) : null}\n\n        <span\n          className={cn(\n            'inline-flex items-center gap-1.5 font-medium',\n            dirty\n              ? 'text-warning-700 dark:text-warning-300'\n              : 'text-gray-500 dark:text-gray-400',\n          )}\n        >\n          {dirty ? (\n            <span className=\"size-2 rounded-full bg-warning-500\" aria-hidden=\"true\" />\n          ) : (\n            <CheckCircle2 className=\"size-3.5 text-success-500\" aria-hidden=\"true\" />\n          )}\n          <span>{dirty ? resolvedDirtyText : resolvedCleanText}</span>\n        </span>\n\n        {extra}\n      </div>\n\n      <div className=\"flex flex-wrap items-center gap-2\">\n        {children !== undefined ? (\n          children\n        ) : (\n          <>\n            {onReset ? (\n              <Button\n                type=\"button\"\n                variant=\"ghost\"\n                size=\"xs\"\n                disabled={disabled || submitting || !dirty}\n                onClick={onReset}\n                className=\"h-9\"\n              >\n                <RotateCcw className=\"size-3.5\" />\n                {resolvedResetLabel}\n              </Button>\n            ) : null}\n\n            {onSaveDraft ? (\n              <Button\n                type=\"button\"\n                variant=\"outline\"\n                size=\"xs\"\n                loading={draftSaving}\n                disabled={disabled || submitting}\n                onClick={onSaveDraft}\n                className=\"h-9\"\n              >\n                <Save className=\"size-3.5\" />\n                {resolvedDraftLabel}\n              </Button>\n            ) : null}\n\n            <Button\n              type={onSubmit ? 'button' : submitType}\n              variant=\"primary\"\n              size=\"xs\"\n              loading={submitting}\n              disabled={disabled}\n              onClick={onSubmit}\n              className=\"h-9 px-4\"\n            >\n              {resolvedSubmitLabel}\n            </Button>\n          </>\n        )}\n      </div>\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "sticky-form-footer",
+    "legacySlug": "vela-sticky-form-footer",
+    "aliases": [
+      "vela-sticky-form-footer"
+    ],
+    "version": "2.0.2",
+    "sha256": "e5fae1643c122cb2",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/sticky-form-footer.tsx",
+    "importPath": "@/components/vela/ui/sticky-form-footer",
+    "exports": [
+      "FormValidationIssue",
+      "StickyFormFooter",
+      "StickyFormFooterLabels",
+      "StickyFormFooterProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "StickyFormFooterLabels"
+  }
+}

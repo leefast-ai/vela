@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "width",
+  "type": "registry:lib",
+  "title": "Width",
+  "description": "Standalone @vela/growth module (growth/src/layout/width.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/growth-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/growth/width.ts",
+      "type": "registry:lib",
+      "target": "src/components/vela/growth/width.ts",
+      "content": "// @vela-source: width @2.0.2 sha256:2cae5ec5ff0f4944\nexport type GrowthContainerWidth = '4xl' | '5xl' | '6xl' | '7xl' | 'full'\n\nconst WIDTH_MAP: Record<GrowthContainerWidth, string> = {\n  '4xl': '56rem',\n  '5xl': '64rem',\n  '6xl': '72rem',\n  '7xl': '80rem',\n  full: '100%',\n}\n\nexport function resolveContainerMaxWidth(width: GrowthContainerWidth = '6xl'): string {\n  return WIDTH_MAP[width] ?? WIDTH_MAP['6xl']\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "width",
+    "legacySlug": "vela-width",
+    "aliases": [
+      "vela-width"
+    ],
+    "version": "2.0.2",
+    "sha256": "2cae5ec5ff0f4944",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/layout/width.ts",
+    "importPath": "@/components/vela/growth/width",
+    "exports": [
+      "GrowthContainerWidth",
+      "resolveContainerMaxWidth"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-width"
+  }
+}

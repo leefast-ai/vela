@@ -1,0 +1,90 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spend-limit-card",
+  "type": "registry:ui",
+  "title": "Spend Limit Card",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/spend-limit-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/spend-limit-card",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/motion-primitives.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-fg-muted": "#535358",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-subtle": "#f4f4f5",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-fg-muted": "#a1a1aa",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-subtle": "#1c1c1c",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/spend-limit-card.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/spend-limit-card.tsx",
+      "content": "// @vela-source: spend-limit-card @2.0.2 sha256:7e8fe487b27a2a8e\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\nimport { SlidingIndicator } from '@/lib/vela/motion-primitives'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface SpendLimitCardLabels {\n  label: string\n  limitReached: string\n  nearLimit: string\n  healthy: string\n  teamSpendLimit: string\n  limitPeriod: string\n  daily: string\n  monthly: string\n  adjustSpendCap: string\n}\n\nexport const DEFAULT_SPEND_LIMIT_CARD_LABELS: SpendLimitCardLabels = {\n  label: \"$\",\n  limitReached: \"Limit reached\",\n  nearLimit: \"Near limit\",\n  healthy: \"Healthy\",\n  teamSpendLimit: \"Team Spend Limit\",\n  limitPeriod: \"Limit period\",\n  daily: \"Daily\",\n  monthly: \"Monthly\",\n  adjustSpendCap: \"Adjust spend cap\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof SpendLimitCardLabels>> = {\n  \"$\": \"label\",\n  \"Limit reached\": \"limitReached\",\n  \"Near limit\": \"nearLimit\",\n  \"Healthy\": \"healthy\",\n  \"Team Spend Limit\": \"teamSpendLimit\",\n  \"Limit period\": \"limitPeriod\",\n  \"Daily\": \"daily\",\n  \"Monthly\": \"monthly\",\n  \"Adjust spend cap\": \"adjustSpendCap\",\n}\nfunction _useStandaloneLocale(labels?: Partial<SpendLimitCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type SpendLimitPeriod = 'daily' | 'monthly'\n\nexport interface SpendLimitCardProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 已使用金额（默认 3800） */\n  spent?: number\n  /** 默认限额（默认 5000） */\n  defaultLimit?: number\n  /** 受控限额 */\n  limit?: number\n  /** 限额变更回调 */\n  onLimitChange?: (limit: number) => void\n  /** 最小/最大滑块限额 */\n  minLimit?: number\n  maxLimit?: number\n  /** 快捷限额档位 */\n  presets?: readonly number[]\n  /** 货币符号 */\n  currency?: string\n  /** 标题覆盖 */\n  title?: string\n  /** 画廊悬停微剧本演示：跨阈值演示 正常 -> 琥珀警戒 -> 玫瑰超限 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<SpendLimitCardLabels>\n}\n\nexport const SpendLimitCard = React.forwardRef<HTMLDivElement, SpendLimitCardProps>(\n  (\n    {\n      spent = 3800,\n      defaultLimit = 5000,\n      limit: controlledLimit,\n      onLimitChange,\n      minLimit = 1000,\n      maxLimit = 10000,\n      presets = [2500, 5000, 10000],\n      currency,\n      title,\n      playing = false,\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const periodLayoutId = React.useId()\n    const [period, setPeriod] = React.useState<SpendLimitPeriod>('monthly')\n    const [internalLimit, setInternalLimit] = React.useState(defaultLimit)\n    const [demoSpent, setDemoSpent] = React.useState<number | null>(null)\n\n    const resolvedCurrency = currency ?? (select('¥', '$'))\n    const currentLimit = controlledLimit ?? internalLimit\n    const effectiveSpent = demoSpent ?? (period === 'daily' ? Math.round(spent * 0.28) : spent)\n    const effectiveCap = period === 'daily' ? Math.round(currentLimit * 0.3) : currentLimit\n\n    React.useEffect(() => {\n      if (!playing) {\n        setDemoSpent(null)\n        return\n      }\n      const steps = [\n        Math.round(effectiveCap * 0.56),\n        Math.round(effectiveCap * 0.86),\n        effectiveCap,\n      ]\n      let idx = 0\n      setDemoSpent(steps[1])\n      const timer = window.setInterval(() => {\n        idx = (idx + 1) % steps.length\n        setDemoSpent(steps[idx])\n      }, 1250)\n      return () => {\n        window.clearInterval(timer)\n        setDemoSpent(null)\n      }\n    }, [playing, effectiveCap])\n\n    const updateLimit = (next: number) => {\n      const clamped = Math.max(minLimit, Math.min(maxLimit, next))\n      if (controlledLimit === undefined) setInternalLimit(clamped)\n      onLimitChange?.(clamped)\n    }\n\n    const ratio = effectiveCap > 0 ? effectiveSpent / effectiveCap : 0\n    const percent = Math.min(100, Math.round(ratio * 100))\n    const tone: 'normal' | 'warning' | 'danger' =\n      ratio >= 1 ? 'danger' : ratio >= 0.8 ? 'warning' : 'normal'\n\n    const barColor =\n      tone === 'danger'\n        ? 'bg-rose-500'\n        : tone === 'warning'\n          ? 'bg-amber-500'\n          : 'bg-brand-600 dark:bg-brand-500'\n\n    const statusBadgeClass =\n      tone === 'danger'\n        ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'\n        : tone === 'warning'\n          ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'\n          : 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'\n\n    const statusLabel =\n      tone === 'danger'\n        ? select('已达上限', 'Limit reached')\n        : tone === 'warning'\n          ? select('接近上限', 'Near limit')\n          : select('水位健康', 'Healthy')\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"spend-limit-card\"\n        data-tone={tone}\n        data-period={period}\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        className={cn(\n          'flex flex-col gap-3 rounded-2xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] p-4 text-[var(--vela-fg,#18181b)] shadow-[var(--vela-shadow-card)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)]',\n          className,\n        )}\n        {...props}\n      >\n        <div className=\"flex items-center justify-between gap-2\">\n          <div className=\"flex items-center gap-2\">\n            <span className=\"text-xs font-semibold\">\n              {title ?? (select('团队支出限额', 'Team Spend Limit'))}\n            </span>\n            <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold', statusBadgeClass)}>\n              {statusLabel}\n            </span>\n          </div>\n\n          <div\n            role=\"tablist\"\n            aria-label={select('限额周期', 'Limit period')}\n            className=\"inline-flex rounded-full bg-[var(--vela-subtle,#f4f4f5)] p-0.5 text-[11px] dark:bg-[var(--vela-subtle,#1c1c1c)]\"\n          >\n            {(['daily', 'monthly'] as const).map((item) => {\n              const selected = period === item\n              return (\n                <button\n                  key={item}\n                  type=\"button\"\n                  role=\"tab\"\n                  aria-selected={selected}\n                  onClick={() => setPeriod(item)}\n                  className={cn(\n                    'relative rounded-full px-2.5 py-0.5 font-medium transition-colors',\n                    selected\n                      ? 'text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg,#ededed)]'\n                      : 'text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]',\n                  )}\n                >\n                  {selected ? (\n                    <SlidingIndicator\n                      layoutId={`spend-period-${periodLayoutId}`}\n                      className=\"rounded-full bg-[var(--vela-surface,#ffffff)] shadow-theme-xs dark:bg-[var(--vela-surface,#222222)]\"\n                    />\n                  ) : null}\n                  <span className=\"relative z-10\">\n                    {item === 'daily'\n                      ? select('按日', 'Daily')\n                      : select('按月', 'Monthly')}\n                  </span>\n                </button>\n              )\n            })}\n          </div>\n        </div>\n\n        <div className=\"flex items-baseline justify-between gap-2 font-mono tabular-nums\">\n          <div className=\"text-lg font-bold\">\n            <RollingNumber\n              value={effectiveSpent}\n              prefix={resolvedCurrency}\n              format={(n) => n.toLocaleString('en-US')}\n            />\n          </div>\n          <div className=\"text-xs text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n            / {resolvedCurrency}\n            {effectiveCap.toLocaleString('en-US')} ({percent}%)\n          </div>\n        </div>\n\n        {/* Meter rail */}\n        <div className=\"h-2.5 w-full overflow-hidden rounded-full bg-[var(--vela-subtle,#f4f4f5)] dark:bg-[var(--vela-subtle,#1c1c1c)]\">\n          <motion.div\n            data-slot=\"spend-limit-bar\"\n            animate={{ width: `${percent}%` }}\n            transition={reducedMotion ? { duration: 0 } : VELA_SPRING.smooth}\n            className={cn('h-full rounded-full transition-colors duration-200', barColor)}\n          />\n        </div>\n\n        {/* Interactive limit slider + preset snaps */}\n        <div className=\"flex flex-col gap-2 pt-0.5\">\n          <input\n            type=\"range\"\n            min={minLimit}\n            max={maxLimit}\n            step={500}\n            value={currentLimit}\n            aria-label={select('调整支出上限', 'Adjust spend cap')}\n            onChange={(e) => updateLimit(Number(e.target.value))}\n            className=\"h-1.5 w-full cursor-pointer accent-brand-600\"\n          />\n\n          <div className=\"flex flex-wrap items-center gap-1.5\">\n            {presets.map((preset) => {\n              const active = currentLimit === preset\n              return (\n                <button\n                  key={preset}\n                  type=\"button\"\n                  onClick={() => updateLimit(preset)}\n                  className={cn(\n                    'rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium transition-colors',\n                    active\n                      ? 'border-brand-500/40 bg-brand-50 text-brand-700 dark:border-brand-400/40 dark:bg-brand-500/15 dark:text-brand-300'\n                      : 'border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-subtle,#f4f4f5)] text-[var(--vela-fg-muted,#535358)] hover:text-[var(--vela-fg,#18181b)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-subtle,#1c1c1c)] dark:text-[var(--vela-fg-muted,#a1a1aa)]',\n                  )}\n                >\n                  {resolvedCurrency}\n                  {preset.toLocaleString('en-US')}\n                </button>\n              )\n            })}\n          </div>\n        </div>\n      </div>\n    )\n  },\n)\n\nSpendLimitCard.displayName = 'SpendLimitCard'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "spend-limit-card",
+    "legacySlug": "vela-spend-limit-card",
+    "aliases": [
+      "vela-spend-limit-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "7e8fe487b27a2a8e",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/spend-limit-card.tsx",
+    "importPath": "@/components/vela/ui/spend-limit-card",
+    "exports": [
+      "SpendLimitCard",
+      "SpendLimitCardLabels",
+      "SpendLimitCardProps",
+      "SpendLimitPeriod"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "SpendLimitCardLabels",
+    "aliasedFrom": "vela-spend-limit-card"
+  }
+}

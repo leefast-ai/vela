@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ai-chat-assistant-home",
+  "type": "registry:block",
+  "title": "AI 助手首页 · Assistant home",
+  "description": "带流光 BorderBeam 聚焦输入区、角色 PersonaSwitcher 切换、定时任务卡片与高频快捷启动指令的助手迎宾首页。",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "block",
+    "ai-chat",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/blocks/ai-chat-assistant-home",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/border-beam.json",
+    "https://vela.leefast.com/r/follow-up-suggestions.json",
+    "https://vela.leefast.com/r/persona-switcher.json",
+    "https://vela.leefast.com/r/prompt-composer.json",
+    "https://vela.leefast.com/r/scheduled-task-card.json"
+  ],
+  "files": [
+    {
+      "path": "registry/blocks/vela/ai-chat/ai-chat-assistant-home.tsx",
+      "type": "registry:block",
+      "target": "src/blocks/vela/ai-chat/ai-chat-assistant-home.tsx",
+      "content": "// @vela-source: ai-chat-assistant-home @2.0.2 sha256:4ad372b3bb0a7a5e\nimport { BorderBeam } from '@/components/vela/ui/border-beam'\nimport { FollowUpSuggestions } from '@/components/vela/ai/follow-up-suggestions'\nimport { PersonaSwitcher } from '@/components/vela/ai/persona-switcher'\nimport { PromptComposer } from '@/components/vela/ai/prompt-composer'\nimport { ScheduledTaskCard } from '@/components/vela/ai/scheduled-task-card'\n\nexport function AiChatAssistantHomeBlock() {\n  return (\n    <div className=\"mx-auto max-w-4xl space-y-5\">\n      <div className=\"flex items-center justify-between\">\n        <PersonaSwitcher />\n      </div>\n      <BorderBeam preset=\"spectral\">\n        <div className=\"rounded-2xl bg-white p-5 dark:bg-[#171717]\">\n          <PromptComposer />\n        </div>\n      </BorderBeam>\n      <FollowUpSuggestions suggestions={['总结今日线上值班告警', '生成 Q4 架构评审纪要', '对比两版 Prompt 评测得分']} />\n      <ScheduledTaskCard />\n    </div>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "ai-chat-assistant-home",
+    "version": "2.0.2",
+    "sha256": "4ad372b3bb0a7a5e",
+    "layer": "block",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/blocks",
+    "sourcePath": "blocks/src/domains/ai-chat/ai-chat-assistant-home/ai-chat-assistant-home.tsx",
+    "importPath": "@/blocks/vela/ai-chat/ai-chat-assistant-home",
+    "exports": [
+      "AiChatAssistantHomeBlock"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "domain": "ai-chat",
+    "domainLabel": "AI Chat 智能对话",
+    "enTitle": "Assistant home",
+    "tags": [
+      "AI Chat",
+      "Home",
+      "BorderBeam",
+      "Persona",
+      "ScheduledTask"
+    ]
+  }
+}

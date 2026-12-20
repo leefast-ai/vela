@@ -1,0 +1,116 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stat-card",
+  "type": "registry:ui",
+  "title": "Stat Card",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/stat-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/stat-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/rolling-number.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "shadow-v-card-hover": "var(--v-shadow-card-hover)"
+    },
+    "light": {
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), 0 2px 4px -0.5px oklch(0.15 0.01 260 / 0.06), 0 8px 18px -4px oklch(0.15 0.01 260 / 0.07), 0 16px 32px -8px oklch(0.15 0.01 260 / 0.06)",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-shadow-card-hover": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 4px 12px -2px oklch(0 0 0 / 0.38), 0 12px 28px -6px oklch(0 0 0 / 0.52)",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/stat-card.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/stat-card.tsx",
+      "content": "// @vela-source: stat-card @2.0.2 sha256:78ee1f37b1848450\n'use client';\n\nimport { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'\nimport { motion } from 'motion/react'\nimport type { ReactNode } from 'react'\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\nimport { RollingNumber } from '@/components/vela/ui/rolling-number'\n\nexport type StatCardDensity = 'default' | 'compact'\n\nexport interface StatCardProps {\n  label: string\n  value: ReactNode\n  /** 当 `value` 为数字时透传给内部 `RollingNumber` 的格式化函数 */\n  format?: (value: number) => string\n  icon?: ReactNode\n  trend?: { value: string; direction: 'up' | 'down' | 'flat'; favorable?: boolean }\n  comparison?: string\n  sparkline?: ReactNode\n  /** 卡片密度：`default` 标准卡片，`compact` 紧凑统计条（默认 `'default'`） */\n  density?: StatCardDensity\n  className?: string\n}\n\nexport function StatCard({\n  label,\n  value,\n  format,\n  icon,\n  trend,\n  comparison,\n  sparkline,\n  density = 'default',\n  className,\n}: StatCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const isCompact = density === 'compact'\n  const hasFooter = Boolean(trend || comparison)\n  const Trend =\n    trend?.direction === 'up' ? ArrowUpRight : trend?.direction === 'down' ? ArrowDownRight : Minus\n\n  const renderedValue =\n    typeof value === 'number' ? <RollingNumber value={value} format={format} /> : value\n\n  return (\n    <motion.article\n      data-slot=\"stat-card\"\n      data-density={density}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      initial={reducedMotion ? false : { opacity: 0, y: 6 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n      className={cn(\n        'ark-panel ark-stat rounded-2xl border border-v-border-card bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] transition-shadow duration-200 hover:shadow-v-card-hover',\n        isCompact ? 'p-3.5' : 'p-3.5 sm:p-5',\n        className,\n      )}\n    >\n      <div className=\"flex items-center gap-2.5\">\n        {icon && (\n          <span\n            className={cn(\n              'grid shrink-0 place-items-center rounded-xl bg-v-accent-soft text-v-accent-text',\n              isCompact ? 'size-8 [&_svg]:size-4' : 'size-9',\n            )}\n          >\n            {icon}\n          </span>\n        )}\n        <h3\n          className={cn(\n            'truncate font-medium text-v-fg-muted',\n            isCompact ? 'text-xs' : 'text-sm',\n          )}\n        >\n          {label}\n        </h3>\n      </div>\n      <div\n        className={cn(\n          'ark-stat-value flex flex-wrap items-end justify-between gap-2',\n          isCompact ? (hasFooter ? 'my-2.5' : 'mt-2.5') : hasFooter ? 'my-3.5' : 'mt-3.5',\n        )}\n      >\n        <strong\n          className={cn(\n            'font-semibold tracking-tight tabular-nums text-v-fg',\n            isCompact ? 'text-2xl leading-tight' : 'text-3xl leading-tight',\n          )}\n        >\n          {renderedValue}\n        </strong>\n        {sparkline}\n      </div>\n      {hasFooter ? (\n        <div className=\"flex flex-wrap items-center gap-2\">\n          {trend && (\n            <span\n              className={cn(\n                'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums',\n                trend.favorable === undefined\n                  ? 'bg-v-muted text-v-fg-muted'\n                  : trend.favorable\n                    ? 'bg-v-success-soft text-v-success-text'\n                    : 'bg-v-danger-soft text-v-danger-text',\n              )}\n            >\n              <Trend size={13} aria-hidden=\"true\" />\n              {trend.value}\n            </span>\n          )}\n          {comparison ? <span className=\"text-xs text-v-fg-muted\">{comparison}</span> : null}\n        </div>\n      ) : null}\n    </motion.article>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "stat-card",
+    "legacySlug": "vela-stat-card",
+    "aliases": [
+      "vela-stat-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "78ee1f37b1848450",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/stat-card.tsx",
+    "importPath": "@/components/vela/ui/stat-card",
+    "exports": [
+      "StatCard",
+      "StatCardDensity",
+      "StatCardProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

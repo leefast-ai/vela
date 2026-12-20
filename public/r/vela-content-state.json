@@ -1,0 +1,87 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "content-state",
+  "type": "registry:ui",
+  "title": "Content State",
+  "description": "Standalone @vela/ui module (ui/src/ui/feedback/content-state.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/content-state",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/empty-state.json",
+    "https://vela.leefast.com/r/spinner.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "text-theme-sm": "14px",
+      "text-theme-sm--line-height": "20px"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/content-state.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/content-state.tsx",
+      "content": "// @vela-source: content-state @2.0.2 sha256:c954f164b205e73d\n'use client';\n\nimport * as React from \"react\";\nimport { AlertCircle, Inbox, Lock, RefreshCw } from \"lucide-react\";\nimport { cn } from '@/lib/vela/utils'\n\nimport { Button } from '@/components/vela/ui/button'\nimport { Spinner } from '@/components/vela/ui/spinner'\n\nexport interface ContentStateLabels {\n  loading: string\n}\n\nexport const DEFAULT_CONTENT_STATE_LABELS: ContentStateLabels = {\n  loading: \"Loading\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ContentStateLabels>> = {\n  \"Loading\": \"loading\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ContentStateLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type ContentStateVariant =\n  | \"loading\"\n  | \"empty\"\n  | \"error\"\n  | \"forbidden\"\n  | \"partial\";\n\nexport type ContentStateProps = {\n  variant: ContentStateVariant;\n  title: React.ReactNode;\n  description?: React.ReactNode;\n  action?: React.ReactNode;\n  secondaryAction?: React.ReactNode;\n  icon?: React.ReactNode;\n  compact?: boolean;\n  className?: string;\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ContentStateLabels>\n};\n\nconst staticIcons: Record<Exclude<ContentStateVariant, \"loading\">, React.ReactNode> = {\n  empty: (\n    <div className=\"flex size-14 items-center justify-center rounded-full bg-gray-100 dark:bg-white/[0.06]\">\n      <Inbox className=\"size-7 text-gray-400 dark:text-gray-500\" aria-hidden />\n    </div>\n  ),\n  error: (\n    <div className=\"flex size-14 items-center justify-center rounded-full bg-error-50 dark:bg-error-500/10\">\n      <AlertCircle className=\"size-7 text-error-500\" aria-hidden />\n    </div>\n  ),\n  forbidden: (\n    <div className=\"flex size-14 items-center justify-center rounded-full bg-warning-50 dark:bg-warning-500/10\">\n      <Lock className=\"size-7 text-warning-500\" aria-hidden />\n    </div>\n  ),\n  partial: (\n    <div className=\"flex size-14 items-center justify-center rounded-full bg-brand-50 dark:bg-brand-500/10\">\n      <RefreshCw className=\"size-7 text-brand-500\" aria-hidden />\n    </div>\n  ),\n};\n\nexport function ContentState({\n  variant,\n  title,\n  description,\n  action,\n  secondaryAction,\n  icon,\n  compact = false,\n  className,\n labels, }: ContentStateProps) {\n  const { select } = _useStandaloneLocale(labels);\n  const isLoading = variant === \"loading\";\n  const resolvedIcon =\n    icon ??\n    (variant === \"loading\" ? (\n      <Spinner size=\"md\" aria-label={select(\"加载中\", \"Loading\")} />\n    ) : (\n      staticIcons[variant]\n    ));\n\n  return (\n    <div\n      role={variant === \"error\" ? \"alert\" : \"status\"}\n      aria-live={isLoading ? \"polite\" : undefined}\n      aria-busy={isLoading || undefined}\n      className={cn(\n        \"flex flex-col items-center justify-center text-center\",\n        compact ? \"gap-3 py-8\" : \"gap-4 py-12\",\n        className,\n      )}\n    >\n      <div className=\"flex items-center justify-center\">{resolvedIcon}</div>\n      <div className=\"max-w-md space-y-1\">\n        <p className=\"text-sm font-medium text-gray-800 dark:text-white/90\">{title}</p>\n        {description ? (\n          <p className=\"text-theme-sm text-gray-500 dark:text-gray-400\">{description}</p>\n        ) : null}\n      </div>\n      {(action || secondaryAction) && (\n        <div className=\"flex flex-wrap items-center justify-center gap-2\">\n          {action}\n          {secondaryAction}\n        </div>\n      )}\n    </div>\n  );\n}\n\nexport type ErrorStateAction = {\n  label: string;\n  onClick?: () => void;\n  href?: string;\n  variant?: \"primary\" | \"outline\";\n};\n\nexport type ErrorStateProps = {\n  reason: React.ReactNode;\n  nextStep?: React.ReactNode;\n  primaryAction?: ErrorStateAction;\n  secondaryAction?: ErrorStateAction;\n  deepLink?: { label: string; href: string };\n  compact?: boolean;\n  className?: string;\n};\n\nfunction renderAction(action: ErrorStateAction, key: string) {\n  const variant = action.variant ?? (key === \"primary\" ? \"primary\" : \"outline\");\n  if (action.href) {\n    return (\n      <Button key={key} variant={variant} asChild>\n        <a href={action.href}>{action.label}</a>\n      </Button>\n    );\n  }\n  return (\n    <Button key={key} variant={variant} onClick={action.onClick}>\n      {action.label}\n    </Button>\n  );\n}\n\n/** Structured error: readable reason + next action + optional deep link. */\nexport function ErrorState({\n  reason,\n  nextStep,\n  primaryAction,\n  secondaryAction,\n  deepLink,\n  compact,\n  className,\n}: ErrorStateProps) {\n  return (\n    <ContentState\n      variant=\"error\"\n      compact={compact}\n      className={className}\n      title={reason}\n      description={nextStep}\n      action={primaryAction ? renderAction(primaryAction, \"primary\") : undefined}\n      secondaryAction={\n        secondaryAction\n          ? renderAction(secondaryAction, \"secondary\")\n          : deepLink\n            ? (\n                <a\n                  href={deepLink.href}\n                  className=\"text-theme-sm font-medium text-brand-500 hover:text-brand-600\"\n                >\n                  {deepLink.label}\n                </a>\n              )\n            : undefined\n      }\n    />\n  );\n}\n\nexport type ResultStatus = \"success\" | \"error\" | \"info\" | \"warning\" | \"404\" | \"403\" | \"500\";\n\nexport type ResultStateProps = {\n  status: ResultStatus;\n  title: React.ReactNode;\n  description?: React.ReactNode;\n  action?: React.ReactNode;\n  secondaryAction?: React.ReactNode;\n  compact?: boolean;\n  className?: string;\n};\n\nconst resultVariantMap: Record<ResultStatus, ContentStateVariant> = {\n  success: \"partial\",\n  error: \"error\",\n  info: \"empty\",\n  warning: \"forbidden\",\n  \"404\": \"empty\",\n  \"403\": \"forbidden\",\n  \"500\": \"error\",\n};\n\n/** 整页/区块结果态 — 对齐 antd Result / MUI 状态页。 */\nexport function ResultState({\n  status,\n  title,\n  description,\n  action,\n  secondaryAction,\n  compact,\n  className,\n}: ResultStateProps) {\n  return (\n    <ContentState\n      variant={resultVariantMap[status]}\n      compact={compact}\n      className={className}\n      title={title}\n      description={description}\n      action={action}\n      secondaryAction={secondaryAction}\n    />\n  );\n}\n\nexport {\n  EmptyState,\n  type EmptyStatePreset,\n  type EmptyStateGuidedStep,\n  type EmptyStateActionConfig,\n  type EmptyStateProps,\n} from '@/components/vela/ui/empty-state'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "content-state",
+    "legacySlug": "vela-content-state",
+    "aliases": [
+      "vela-content-state"
+    ],
+    "version": "2.0.2",
+    "sha256": "c954f164b205e73d",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/feedback/content-state.tsx",
+    "importPath": "@/components/vela/ui/content-state",
+    "exports": [
+      "ContentState",
+      "ContentStateLabels",
+      "ContentStateProps",
+      "ContentStateVariant",
+      "EmptyState",
+      "EmptyStateActionConfig",
+      "EmptyStateGuidedStep",
+      "EmptyStatePreset",
+      "EmptyStateProps",
+      "ErrorState",
+      "ErrorStateAction",
+      "ErrorStateProps",
+      "ResultState",
+      "ResultStateProps",
+      "ResultStatus"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ContentStateLabels",
+    "aliasedFrom": "vela-content-state"
+  }
+}

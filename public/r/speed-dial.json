@@ -1,0 +1,90 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "speed-dial",
+  "type": "registry:ui",
+  "title": "Speed Dial",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/speed-dial.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/speed-dial",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/tooltip.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "color-error-200": "#fecdca",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/speed-dial.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/speed-dial.tsx",
+      "content": "// @vela-source: speed-dial @2.0.2 sha256:150d7686594892b3\n'use client';\n\nimport {\n  useEffect,\n  useId,\n  useMemo,\n  useRef,\n  useState,\n  type CSSProperties,\n  type HTMLAttributes,\n  type ReactNode,\n} from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { FilePlus2, Plus, Share2, Sparkles, X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from '@/components/vela/ui/tooltip'\n\nexport interface SpeedDialLabels {\n  newDocument: string\n  askAi: string\n  quickShare: string\n  quickActions: string\n}\n\nexport const DEFAULT_SPEED_DIAL_LABELS: SpeedDialLabels = {\n  newDocument: \"New document\",\n  askAi: \"Ask AI\",\n  quickShare: \"Quick share\",\n  quickActions: \"Quick actions\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof SpeedDialLabels>> = {\n  \"New document\": \"newDocument\",\n  \"Ask AI\": \"askAi\",\n  \"Quick share\": \"quickShare\",\n  \"Quick actions\": \"quickActions\",\n}\nfunction _useStandaloneLocale(labels?: Partial<SpeedDialLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface SpeedDialAction {\n  key: string\n  label: string\n  icon: ReactNode\n  onSelect?: () => void\n  disabled?: boolean\n  danger?: boolean\n}\n\nexport type SpeedDialDirection = 'up' | 'down' | 'left' | 'right'\nexport type SpeedDialType = 'linear' | 'semi-circle' | 'quarter-circle'\n\nexport interface SpeedDialProps extends HTMLAttributes<HTMLDivElement> {\n  actions?: readonly SpeedDialAction[]\n  direction?: SpeedDialDirection\n  type?: SpeedDialType\n  radius?: number\n  open?: boolean\n  defaultOpen?: boolean\n  onOpenChange?: (open: boolean) => void\n  icon?: ReactNode\n  activeIcon?: ReactNode\n  buttonLabel?: string\n  showLabels?: boolean\n  disabled?: boolean\n  /** 画廊悬停微剧本演示：开启时自动弹性展开快捷动作，关闭时恢复 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<SpeedDialLabels>\n}\n\nfunction getRadialOffset(\n  index: number,\n  total: number,\n  type: SpeedDialType,\n  direction: SpeedDialDirection,\n  radius: number,\n): CSSProperties {\n  if (type === 'linear') return {}\n  const span = type === 'semi-circle' ? Math.PI : Math.PI / 2\n  const baseAngle: Record<SpeedDialDirection, number> = {\n    up: type === 'semi-circle' ? Math.PI : Math.PI * 1.25,\n    down: type === 'semi-circle' ? 0 : Math.PI * 0.25,\n    left: type === 'semi-circle' ? Math.PI * 0.5 : Math.PI * 0.75,\n    right: type === 'semi-circle' ? -Math.PI * 0.5 : -Math.PI * 0.25,\n  }\n  const step = total > 1 ? span / (total - 1) : 0\n  const angle = baseAngle[direction] + step * index\n  const x = Math.round(Math.cos(angle) * radius)\n  const y = Math.round(Math.sin(angle) * radius)\n  return {\n    position: 'absolute',\n    transform: `translate(${x}px, ${y}px)`,\n  }\n}\n\nexport function SpeedDial({\n  actions,\n  direction = 'up',\n  type = 'linear',\n  radius = 76,\n  open: controlledOpen,\n  defaultOpen = false,\n  onOpenChange,\n  icon,\n  activeIcon,\n  buttonLabel,\n  showLabels,\n  disabled = false,\n  playing = false,\n  className,\n  labels, ...props\n}: SpeedDialProps) {\n  const { locale, isEn, select } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const [internalOpen, setInternalOpen] = useState(defaultOpen)\n  const rootRef = useRef<HTMLDivElement>(null)\n  const menuId = useId()\n\n  const defaultActions = useMemo<readonly SpeedDialAction[]>(\n    () => [\n      {\n        key: 'new-doc',\n        label: select('新建文档', 'New document'),\n        icon: <FilePlus2 />,\n      },\n      {\n        key: 'ask-ai',\n        label: select('唤起 AI', 'Ask AI'),\n        icon: <Sparkles />,\n      },\n      {\n        key: 'share',\n        label: select('快速分享', 'Quick share'),\n        icon: <Share2 />,\n      },\n    ],\n    [isEn],\n  )\n\n  const resolvedActions = actions ?? defaultActions\n  const resolvedLabel = buttonLabel ?? (select('快捷操作拨盘', 'Quick actions'))\n  const resolvedShowLabels = showLabels ?? (actions === undefined || playing)\n  const isOpen = controlledOpen ?? (playing ? true : internalOpen)\n\n  const setOpen = (next: boolean) => {\n    if (disabled) return\n    if (controlledOpen === undefined) setInternalOpen(next)\n    onOpenChange?.(next)\n  }\n\n  useEffect(() => {\n    if (!isOpen || playing) return\n    const onPointerDown = (ev: MouseEvent) => {\n      if (rootRef.current && !rootRef.current.contains(ev.target as Node)) {\n        setOpen(false)\n      }\n    }\n    const onKeyDown = (ev: KeyboardEvent) => {\n      if (ev.key === 'Escape') setOpen(false)\n    }\n    document.addEventListener('mousedown', onPointerDown)\n    document.addEventListener('keydown', onKeyDown)\n    return () => {\n      document.removeEventListener('mousedown', onPointerDown)\n      document.removeEventListener('keydown', onKeyDown)\n    }\n  }, [isOpen, playing])\n\n  const tooltipSide =\n    direction === 'up' || direction === 'down'\n      ? 'left'\n      : direction === 'left'\n        ? 'top'\n        : 'bottom'\n\n  const linearLayoutClass: Record<SpeedDialDirection, string> = {\n    up: 'bottom-full mb-2.5 flex-col-reverse items-end',\n    down: 'top-full mt-2.5 flex-col items-end',\n    left: 'right-full mr-2.5 flex-row-reverse items-center',\n    right: 'left-full ml-2.5 flex-row items-center',\n  }\n\n  const itemOriginOffset =\n    direction === 'up'\n      ? { y: 12, x: 0 }\n      : direction === 'down'\n        ? { y: -12, x: 0 }\n        : direction === 'left'\n          ? { x: 12, y: 0 }\n          : { x: -12, y: 0 }\n\n  return (\n    <TooltipProvider delayDuration={100}>\n      <div\n        ref={rootRef}\n        data-slot=\"speed-dial\"\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        data-state={isOpen ? 'open' : 'closed'}\n        data-direction={direction}\n        data-type={type}\n        className={cn('relative inline-flex items-center justify-center', className)}\n        {...props}\n      >\n        <motion.button\n          type=\"button\"\n          aria-label={resolvedLabel}\n          aria-expanded={isOpen}\n          aria-controls={menuId}\n          aria-haspopup=\"menu\"\n          disabled={disabled}\n          onClick={() => setOpen(!isOpen)}\n          whileTap={reducedMotion || disabled ? undefined : { scale: 0.94 }}\n          transition={VELA_SPRING.snappy}\n          className={cn(\n            'inline-flex size-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-[var(--vela-shadow-card)] transition-colors hover:bg-brand-700 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/30 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5',\n            isOpen && 'bg-brand-700 dark:bg-brand-500',\n          )}\n        >\n          <motion.span\n            className=\"inline-flex items-center justify-center\"\n            animate={\n              reducedMotion\n                ? undefined\n                : { rotate: isOpen && !activeIcon ? 45 : 0 }\n            }\n            transition={VELA_SPRING.snappy}\n          >\n            {isOpen ? (activeIcon ?? (icon ? <X /> : <Plus />)) : (icon ?? <Plus />)}\n          </motion.span>\n        </motion.button>\n\n        <AnimatePresence>\n          {isOpen ? (\n            <motion.ul\n              id={menuId}\n              role=\"menu\"\n              aria-label={isEn ? `${resolvedLabel} menu` : `${resolvedLabel}菜单`}\n              initial={reducedMotion ? false : { opacity: 0 }}\n              animate={{ opacity: 1 }}\n              exit={reducedMotion ? undefined : { opacity: 0 }}\n              transition={reducedMotion ? { duration: 0 } : { duration: 0.14 }}\n              className={cn(\n                'z-40 flex gap-2',\n                type === 'linear'\n                  ? cn('absolute', linearLayoutClass[direction])\n                  : 'pointer-events-none absolute inset-0 items-center justify-center',\n              )}\n            >\n              {resolvedActions.map((action, index) => {\n                const radialStyle = getRadialOffset(\n                  index,\n                  resolvedActions.length,\n                  type,\n                  direction,\n                  radius,\n                )\n                const actionBtn = (\n                  <button\n                    type=\"button\"\n                    role=\"menuitem\"\n                    aria-label={action.label}\n                    disabled={action.disabled}\n                    onClick={() => {\n                      if (action.disabled) return\n                      action.onSelect?.()\n                      setOpen(false)\n                    }}\n                    className={cn(\n                      'pointer-events-auto inline-flex items-center justify-center gap-2 rounded-full border shadow-[var(--vela-shadow-card)] transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-4',\n                      resolvedShowLabels\n                        ? 'h-9 px-3.5 text-xs font-medium whitespace-nowrap'\n                        : 'size-10',\n                      action.danger\n                        ? 'border-error-200 bg-[var(--vela-surface,#ffffff)] text-error-600 hover:bg-error-50 dark:border-error-500/30 dark:bg-[var(--vela-surface,#222222)] dark:text-error-400 dark:hover:bg-error-500/15'\n                        : 'border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] text-[var(--vela-fg,#18181b)] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)] dark:hover:border-brand-500/40 dark:hover:bg-brand-500/15 dark:hover:text-brand-300',\n                    )}\n                  >\n                    {action.icon}\n                    {resolvedShowLabels ? <span>{action.label}</span> : null}\n                  </button>\n                )\n\n                return (\n                  <motion.li\n                    key={action.key}\n                    role=\"none\"\n                    style={radialStyle}\n                    initial={\n                      reducedMotion || type !== 'linear'\n                        ? false\n                        : { opacity: 0, scale: 0.84, ...itemOriginOffset }\n                    }\n                    animate={\n                      type !== 'linear'\n                        ? { opacity: 1 }\n                        : { opacity: 1, scale: 1, x: 0, y: 0 }\n                    }\n                    exit={\n                      reducedMotion || type !== 'linear'\n                        ? undefined\n                        : { opacity: 0, scale: 0.86, ...itemOriginOffset }\n                    }\n                    transition={\n                      reducedMotion\n                        ? { duration: 0 }\n                        : { ...VELA_SPRING.snappy, delay: index * 0.04 }\n                    }\n                  >\n                    {resolvedShowLabels ? (\n                      actionBtn\n                    ) : (\n                      <Tooltip>\n                        <TooltipTrigger asChild>{actionBtn}</TooltipTrigger>\n                        <TooltipContent side={tooltipSide}>{action.label}</TooltipContent>\n                      </Tooltip>\n                    )}\n                  </motion.li>\n                )\n              })}\n            </motion.ul>\n          ) : null}\n        </AnimatePresence>\n      </div>\n    </TooltipProvider>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "speed-dial",
+    "legacySlug": "vela-speed-dial",
+    "aliases": [
+      "vela-speed-dial"
+    ],
+    "version": "2.0.2",
+    "sha256": "150d7686594892b3",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/speed-dial.tsx",
+    "importPath": "@/components/vela/ui/speed-dial",
+    "exports": [
+      "SpeedDial",
+      "SpeedDialAction",
+      "SpeedDialDirection",
+      "SpeedDialLabels",
+      "SpeedDialProps",
+      "SpeedDialType"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "SpeedDialLabels"
+  }
+}

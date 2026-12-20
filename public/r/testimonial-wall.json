@@ -1,0 +1,83 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "testimonial-wall",
+  "type": "registry:ui",
+  "title": "Testimonial Wall",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/testimonial-wall.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/testimonial-wall",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-fg-muted": "#535358",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-subtle": "#f4f4f5",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-fg-muted": "#a1a1aa",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-subtle": "#1c1c1c",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/testimonial-wall.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/testimonial-wall.tsx",
+      "content": "// @vela-source: testimonial-wall @2.0.2 sha256:9538b169cfe620b6\n'use client';\n\nimport * as React from 'react'\nimport { cn } from '@/lib/vela/utils'\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface TestimonialWallLabels {\n  customerTestimonials: string\n}\n\nexport const DEFAULT_TESTIMONIAL_WALL_LABELS: TestimonialWallLabels = {\n  customerTestimonials: \"Customer testimonials\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof TestimonialWallLabels>> = {\n  \"Customer testimonials\": \"customerTestimonials\",\n}\nfunction _useStandaloneLocale(labels?: Partial<TestimonialWallLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface TestimonialItem {\n  id: string\n  quote: string\n  author: string\n  role: string\n  initials?: string\n}\n\nexport interface TestimonialWallProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 评价列表 */\n  items?: readonly TestimonialItem[]\n  /** 纵向瀑布列数（2 或 3，默认 2） */\n  columns?: 2 | 3\n  /** 容器高度（px，默认 260） */\n  height?: number\n  /** 画廊悬停微剧本演示：加快轻微纵向流动节奏 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<TestimonialWallLabels>\n}\n\nexport const TestimonialWall = React.forwardRef<HTMLDivElement, TestimonialWallProps>(\n  ({ items, columns = 2, height = 260, playing = false, className, style, labels, ...props }, ref) => {\n    const { locale, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n\n    const resolvedItems = React.useMemo(\n      () => (items ?? []).filter((it) => Boolean(it && it.quote?.trim())),\n      [items],\n    )\n\n    const columnBuckets = React.useMemo(() => {\n      const buckets: TestimonialItem[][] = Array.from({ length: columns }, () => [])\n      resolvedItems.forEach((item, idx) => {\n        buckets[idx % columns].push(item)\n      })\n      return buckets\n    }, [resolvedItems, columns])\n\n    if (resolvedItems.length === 0) {\n      return null\n    }\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"testimonial-wall\"\n        data-columns={columns}\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        aria-label={props['aria-label'] ?? (select('用户口碑墙', 'Customer testimonials'))}\n        style={{\n          ...style,\n          height: `${height}px`,\n          WebkitMaskImage:\n            'linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%)',\n          maskImage:\n            'linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%)',\n        }}\n        className={cn(\n          'group relative grid overflow-hidden rounded-2xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-subtle,#f4f4f5)]/55 p-3 dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-subtle,#1c1c1c)]',\n          columns === 3 ? 'grid-cols-1 gap-3 sm:grid-cols-3' : 'grid-cols-1 gap-3 sm:grid-cols-2',\n          className,\n        )}\n        {...props}\n      >\n        {columnBuckets.map((bucket, colIdx) => {\n          const reverse = colIdx % 2 === 1\n          const duration = playing ? 16 + colIdx * 2 : 24 + colIdx * 3\n\n          const renderCards = (prefix: string) =>\n            bucket.map((item) => (\n              <figure\n                key={`${prefix}-${item.id}`}\n                data-slot=\"testimonial-card\"\n                className=\"flex flex-col gap-2.5 rounded-xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] p-3.5 text-xs text-[var(--vela-fg,#18181b)] shadow-[var(--vela-shadow-card)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)]\"\n              >\n                <blockquote className=\"leading-relaxed text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg,#ededed)]\">\n                  “{item.quote}”\n                </blockquote>\n                <figcaption className=\"flex items-center gap-2\">\n                  <span className=\"inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[10px] font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300\">\n                    {item.initials ?? item.author.slice(0, 1)}\n                  </span>\n                  <div className=\"min-w-0\">\n                    <div className=\"truncate text-[11px] font-semibold\">{item.author}</div>\n                    <div className=\"truncate text-[10px] text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                      {item.role}\n                    </div>\n                  </div>\n                </figcaption>\n              </figure>\n            ))\n\n          return (\n            <div key={colIdx} className=\"overflow-hidden\">\n              <div\n                style={\n                  {\n                    '--vela-marquee-duration': `${duration}s`,\n                  } as React.CSSProperties\n                }\n                className={cn(\n                  'flex flex-col gap-3',\n                  !reducedMotion &&\n                    (reverse\n                      ? 'animate-marquee-y-reverse group-hover:[animation-play-state:paused]'\n                      : 'animate-marquee-y group-hover:[animation-play-state:paused]'),\n                )}\n              >\n                <div className=\"flex flex-col gap-3\">{renderCards('a')}</div>\n                {!reducedMotion ? (\n                  <div className=\"flex flex-col gap-3\" aria-hidden=\"true\">\n                    {renderCards('b')}\n                  </div>\n                ) : null}\n              </div>\n            </div>\n          )\n        })}\n      </div>\n    )\n  },\n)\n\nTestimonialWall.displayName = 'TestimonialWall'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "testimonial-wall",
+    "legacySlug": "vela-testimonial-wall",
+    "aliases": [
+      "vela-testimonial-wall"
+    ],
+    "version": "2.0.2",
+    "sha256": "9538b169cfe620b6",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/testimonial-wall.tsx",
+    "importPath": "@/components/vela/ui/testimonial-wall",
+    "exports": [
+      "TestimonialItem",
+      "TestimonialWall",
+      "TestimonialWallLabels",
+      "TestimonialWallProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "TestimonialWallLabels"
+  }
+}

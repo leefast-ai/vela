@@ -1,0 +1,95 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "persona-switcher",
+  "type": "registry:component",
+  "title": "Persona Switcher",
+  "description": "Standalone @vela/ai module (ai/src/chat/persona-switcher.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/persona-switcher",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/chat-shared.json",
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/motion-primitives.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-subtle": "var(--v-subtle)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-subtle": "oklch(0.966 0.004 260)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-subtle": "oklch(0.195 0.009 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/persona-switcher.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/persona-switcher.tsx",
+      "content": "// @vela-source: persona-switcher @2.0.2 sha256:c6dc603bb7091bca\n'use client';\n\nimport { useEffect, useId, useMemo, useState } from 'react'\nimport { LayoutGroup, motion } from 'motion/react'\nimport { Gauge, GraduationCap, Heart, UserCheck, Zap } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { SlidingIndicator } from '@/lib/vela/motion-primitives'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { SURFACE_CARD, SUBTLE_PANEL } from '@/components/vela/ai/chat-shared'\n\nexport interface PersonaSwitcherLabels {\n  assistantPersona: string\n  chooseAssistantPersona: string\n  livePreview: string\n}\n\nexport const DEFAULT_PERSONA_SWITCHER_LABELS: PersonaSwitcherLabels = {\n  assistantPersona: \"Assistant Persona\",\n  chooseAssistantPersona: \"Choose assistant persona\",\n  livePreview: \"Live preview\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof PersonaSwitcherLabels>> = {\n  \"Assistant Persona\": \"assistantPersona\",\n  \"Choose assistant persona\": \"chooseAssistantPersona\",\n  \"Live preview\": \"livePreview\",\n}\nfunction _useStandaloneLocale(labels?: Partial<PersonaSwitcherLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type PersonaKey = 'concise' | 'friendly' | 'expert' | 'coach'\n\nexport interface PersonaOption {\n  key: PersonaKey\n  label: string\n  trait: string\n  sampleReply: string\n}\n\nexport interface PersonaSwitcherProps {\n  value?: PersonaKey\n  defaultValue?: PersonaKey\n  personas?: readonly PersonaOption[]\n  onChange?: (key: PersonaKey, option: PersonaOption) => void\n  playing?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<PersonaSwitcherLabels>\n}\n\nconst PERSONA_ORDER: readonly PersonaKey[] = ['concise', 'friendly', 'expert', 'coach']\n\nexport function PersonaSwitcher({\n  value,\n  defaultValue = 'concise',\n  personas,\n  onChange,\n  playing = false,\n  className,\n labels, }: PersonaSwitcherProps) {\n  const { isEn, select } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const id = useId()\n  const isControlled = value !== undefined\n  const [innerKey, setInnerKey] = useState<PersonaKey>(defaultValue)\n\n  const defaultPersonas: readonly PersonaOption[] = useMemo(\n    () =>\n      isEn\n        ? [\n            {\n              key: 'concise',\n              label: 'Concise',\n              trait: 'Direct & brief',\n              sampleReply: 'Raise pool max from 64 to 128 and enable 100ms connect timeout.',\n            },\n            {\n              key: 'friendly',\n              label: 'Friendly',\n              trait: 'Warm & clear',\n              sampleReply:\n                'Great catch! Bumping the pool ceiling to 128 with a 100ms timeout will smooth out those spikes right away.',\n            },\n            {\n              key: 'expert',\n              label: 'Expert',\n              trait: 'Deep telemetry',\n              sampleReply:\n                'Queue wait accounts for 78% of p99; resize maxOpenConns=128, cap idleConnLifetime=2m, and monitor wait_duration_ms.',\n            },\n            {\n              key: 'coach',\n              label: 'Coach',\n              trait: 'Guided steps',\n              sampleReply:\n                'First check pool saturation in Grafana—notice wait queue growth? Let’s double the cap to 128 and verify p99 together.',\n            },\n          ]\n        : [\n            {\n              key: 'concise',\n              label: '精炼',\n              trait: '直给结论',\n              sampleReply: '连接池上限由 64 扩至 128，并将建连超时收紧至 100ms。',\n            },\n            {\n              key: 'friendly',\n              label: '友好',\n              trait: '温和清晰',\n              sampleReply: '定位得很准！把连接池上限调到 128 并加上 100ms 超时，抖动马上就能稳下来。',\n            },\n            {\n              key: 'expert',\n              label: '专家',\n              trait: '深度指标',\n              sampleReply:\n                '排队等待占 p99 耗时的 78%；建议配置 maxOpenConns=128、idleLifetime=2m，并持续观测 wait_duration_ms。',\n            },\n            {\n              key: 'coach',\n              label: '导师',\n              trait: '循序引导',\n              sampleReply:\n                '我们先看 Grafana 里的连接等待队列：发现排队飙升了吗？试着扩容到 128 后再对比一轮 p99。',\n            },\n          ],\n    [isEn],\n  )\n\n  const list = personas && personas.length > 0 ? personas : defaultPersonas\n  const activeKey = isControlled ? value : innerKey\n  const activeOption = list.find((p) => p.key === activeKey) ?? list[0]!\n\n  useEffect(() => {\n    if (!playing || isControlled || typeof window === 'undefined') return\n    let idx = PERSONA_ORDER.indexOf(innerKey)\n    const timer = window.setInterval(() => {\n      idx = (idx + 1) % PERSONA_ORDER.length\n      setInnerKey(PERSONA_ORDER[idx] ?? 'concise')\n    }, 1700)\n    return () => window.clearInterval(timer)\n  }, [playing, isControlled, innerKey])\n\n  const selectPersona = (option: PersonaOption) => {\n    if (!isControlled) setInnerKey(option.key)\n    onChange?.(option.key, option)\n  }\n\n  const getIcon = (key: PersonaKey) => {\n    switch (key) {\n      case 'concise':\n        return <Zap className=\"size-3.5\" aria-hidden=\"true\" />\n      case 'friendly':\n        return <Heart className=\"size-3.5\" aria-hidden=\"true\" />\n      case 'expert':\n        return <Gauge className=\"size-3.5\" aria-hidden=\"true\" />\n      case 'coach':\n        return <GraduationCap className=\"size-3.5\" aria-hidden=\"true\" />\n    }\n  }\n\n  return (\n    <section\n      data-slot=\"persona-switcher\"\n      data-persona={activeOption.key}\n      className={cn(SURFACE_CARD, 'space-y-3.5 p-4 text-[var(--v-fg)]', className)}\n    >\n      <div className=\"flex items-center justify-between\">\n        <span className=\"text-xs font-semibold\">\n          {select('回复人格与语气', 'Assistant Persona')}\n        </span>\n        <span className=\"inline-flex items-center gap-1 text-[11px] text-v-accent-text\">\n          <UserCheck className=\"size-3.5\" aria-hidden=\"true\" />\n          <span>{activeOption.label}</span>\n        </span>\n      </div>\n\n      <LayoutGroup id={`${id}-personas`}>\n        <div\n          role=\"radiogroup\"\n          aria-label={select('选择助手语气', 'Choose assistant persona')}\n          className=\"grid grid-cols-2 gap-2 sm:grid-cols-4\"\n        >\n          {list.map((option) => {\n            const selected = option.key === activeOption.key\n            return (\n              <button\n                key={option.key}\n                type=\"button\"\n                role=\"radio\"\n                aria-checked={selected}\n                onClick={() => selectPersona(option)}\n                className={cn(\n                  'relative cursor-pointer rounded-xl p-2.5 text-left transition-colors',\n                  selected\n                    ? 'text-v-fg bg-v-accent-soft'\n                    : 'bg-v-subtle text-v-fg-muted hover:text-v-fg',\n                )}\n              >\n                {selected ? (\n                  <SlidingIndicator\n                    layoutId={`${id}-persona-ring`}\n                    className=\"rounded-xl ring-2 ring-v-accent\"\n                  />\n                ) : null}\n                <div className=\"relative z-10 flex items-center gap-1.5 text-xs font-semibold\">\n                  <span className={cn(selected ? 'text-v-accent-text' : '')}>\n                    {getIcon(option.key)}\n                  </span>\n                  <span>{option.label}</span>\n                </div>\n                <p className=\"relative z-10 mt-0.5 text-[10px] opacity-75\">{option.trait}</p>\n              </button>\n            )\n          })}\n        </div>\n      </LayoutGroup>\n\n      {/* Live Sample Reply Rewrite */}\n      <div className={cn(SUBTLE_PANEL, 'p-3')}>\n        <div className=\"mb-1 text-[10px] font-medium text-v-fg-subtle\">\n          {select('实时语气预览', 'Live preview')}\n        </div>\n        <motion.p\n          key={activeOption.key}\n          initial={reducedMotion ? false : { opacity: 0, y: 4 }}\n          animate={{ opacity: 1, y: 0 }}\n          transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n          className=\"text-xs leading-relaxed\"\n        >\n          {activeOption.sampleReply}\n        </motion.p>\n      </div>\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "persona-switcher",
+    "legacySlug": "vela-persona-switcher",
+    "aliases": [
+      "vela-persona-switcher"
+    ],
+    "version": "2.0.2",
+    "sha256": "c6dc603bb7091bca",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/persona-switcher.tsx",
+    "importPath": "@/components/vela/ai/persona-switcher",
+    "exports": [
+      "PersonaKey",
+      "PersonaOption",
+      "PersonaSwitcher",
+      "PersonaSwitcherLabels",
+      "PersonaSwitcherProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "PersonaSwitcherLabels",
+    "aliasedFrom": "vela-persona-switcher"
+  }
+}

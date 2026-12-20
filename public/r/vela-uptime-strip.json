@@ -1,0 +1,113 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "uptime-strip",
+  "type": "registry:component",
+  "title": "Uptime Strip",
+  "description": "Standalone @vela/charts module (charts/src/uptime-strip.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/components/uptime-strip",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-success": "var(--v-success)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "color-v-warning": "var(--v-warning)",
+      "color-v-warning-text": "var(--v-warning-text)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)",
+      "v-warning": "oklch(0.715 0.155 72)",
+      "v-warning-text": "oklch(0.450 0.120 62)"
+    },
+    "dark": {
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)",
+      "v-warning": "oklch(0.785 0.145 72)",
+      "v-warning-text": "oklch(0.855 0.125 74)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/charts/uptime-strip.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/charts/uptime-strip.tsx",
+      "content": "// @vela-source: uptime-strip @2.0.2 sha256:d04c9b41c5f341a4\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport type UptimeDayStatus = 'operational' | 'degraded' | 'outage' | 'unknown'\n\nexport interface UptimeDayEntry {\n  date: string\n  status: UptimeDayStatus\n  uptimePct?: number\n  note?: string\n}\n\nexport interface UptimeStripLabels {\n  operational: string\n  degraded: string\n  outage: string\n  unknown: string\n  uptimeSuffix: string\n  startLabel: string\n  endLabel: string\n}\n\nconst DEFAULT_UPTIME_LABELS: UptimeStripLabels = {\n  operational: 'Operational',\n  degraded: 'Degraded',\n  outage: 'Outage',\n  unknown: 'No data',\n  uptimeSuffix: 'uptime',\n  startLabel: '30 days ago',\n  endLabel: 'Today',\n}\n\nexport interface UptimeStripProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {\n  /** Service name or heading */\n  title?: React.ReactNode\n  /** Daily status entries (typically 30 or 90 days) */\n  days: readonly UptimeDayEntry[]\n  /** Optional explicit overall uptime percentage (computed automatically when omitted) */\n  overallUptimePct?: number\n  /** Strip bar height in px (default 32) */\n  barHeight?: number\n  /** Optional override labels (zero mandatory locale dependency) */\n  labels?: Partial<UptimeStripLabels>\n}\n\nconst STATUS_FILL: Record<UptimeDayStatus, string> = {\n  operational: 'var(--v-success)',\n  degraded: 'var(--v-warning)',\n  outage: 'var(--v-danger)',\n  unknown: 'var(--v-track)',\n}\n\nconst STATUS_TEXT_CLASS: Record<UptimeDayStatus, string> = {\n  operational: 'text-v-success-text',\n  degraded: 'text-v-warning-text',\n  outage: 'text-v-danger-text',\n  unknown: 'text-v-fg-subtle',\n}\n\n/**\n * UptimeStrip — zero-ApexCharts pure SVG + Motion 30/90-day service health bar strip\n * consuming OKLCH `--v-*` tokens and `useReducedMotionSafe()`.\n */\nexport const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(\n  (\n    {\n      title = 'API Gateway',\n      days,\n      overallUptimePct,\n      barHeight = 32,\n      labels,\n      className,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const resolvedLabels = { ...DEFAULT_UPTIME_LABELS, ...labels }\n    const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null)\n\n    const computedUptime = React.useMemo(() => {\n      if (overallUptimePct !== undefined) return overallUptimePct\n      const known = days.filter((d) => d.status !== 'unknown')\n      if (known.length === 0) return 100\n      const sum = known.reduce((acc, d) => {\n        if (d.uptimePct !== undefined) return acc + d.uptimePct\n        if (d.status === 'operational') return acc + 100\n        if (d.status === 'degraded') return acc + 96\n        return acc + 50\n      }, 0)\n      return Number((sum / known.length).toFixed(2))\n    }, [days, overallUptimePct])\n\n    const count = Math.max(1, days.length)\n    const gap = 2\n    const barW = 6\n    const vbWidth = count * (barW + gap) - gap\n    const activeDay = hoveredIdx !== null ? days[hoveredIdx] : null\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"uptime-strip\"\n        data-days={days.length}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn(\n          'rounded-2xl border border-v-border-card bg-v-surface p-4 text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          className,\n        )}\n        {...props}\n      >\n        <div className=\"mb-2.5 flex items-baseline justify-between gap-2 text-xs\">\n          <span className=\"truncate font-semibold text-v-fg\">{title}</span>\n          <span className=\"shrink-0 font-mono font-semibold tabular-nums text-v-success-text\">\n            {computedUptime.toFixed(2)}% {resolvedLabels.uptimeSuffix}\n          </span>\n        </div>\n\n        <div className=\"relative w-full\" onMouseLeave={() => setHoveredIdx(null)}>\n          <svg\n            role=\"img\"\n            aria-label={`${typeof title === 'string' ? title : 'Service'} ${computedUptime.toFixed(2)}% ${resolvedLabels.uptimeSuffix}`}\n            viewBox={`0 0 ${vbWidth} ${barHeight}`}\n            preserveAspectRatio=\"none\"\n            style={{ height: barHeight }}\n            className=\"w-full overflow-visible\"\n          >\n            {days.map((day, idx) => {\n              const x = idx * (barW + gap)\n              const isActive = hoveredIdx === idx\n              const isDimmed = hoveredIdx !== null && !isActive\n              return (\n                <motion.rect\n                  key={`${day.date}-${idx}`}\n                  x={x}\n                  y={isActive ? 0 : 2}\n                  width={barW}\n                  height={isActive ? barHeight : barHeight - 4}\n                  rx={2}\n                  fill={STATUS_FILL[day.status]}\n                  fillOpacity={isDimmed ? 0.4 : 1}\n                  initial={reducedMotion ? false : { opacity: 0, scaleY: 0.4 }}\n                  animate={{ opacity: 1, scaleY: 1 }}\n                  transition={\n                    reducedMotion\n                      ? VELA_REDUCED_TRANSITION\n                      : { ...VELA_SPRING.snappy, delay: Math.min(idx * 0.006, 0.25) }\n                  }\n                  style={{ transformOrigin: `${x + barW / 2}px ${barHeight}px` }}\n                  className=\"cursor-pointer\"\n                  onMouseEnter={() => setHoveredIdx(idx)}\n                  onFocus={() => setHoveredIdx(idx)}\n                  onBlur={() => setHoveredIdx(null)}\n                  tabIndex={0}\n                  aria-label={`${day.date}: ${resolvedLabels[day.status]}`}\n                />\n              )\n            })}\n          </svg>\n        </div>\n\n        <div className=\"mt-2 flex items-center justify-between text-[11px] text-v-fg-subtle\">\n          {activeDay ? (\n            <div\n              role=\"status\"\n              data-slot=\"uptime-strip-detail\"\n              className=\"flex w-full items-center justify-between gap-2 tabular-nums\"\n            >\n              <span className=\"font-mono text-v-fg\">{activeDay.date}</span>\n              <span className={cn('font-medium', STATUS_TEXT_CLASS[activeDay.status])}>\n                {resolvedLabels[activeDay.status]}\n                {activeDay.uptimePct !== undefined ? ` · ${activeDay.uptimePct}%` : ''}\n                {activeDay.note ? ` · ${activeDay.note}` : ''}\n              </span>\n            </div>\n          ) : (\n            <>\n              <span>{resolvedLabels.startLabel}</span>\n              <span>{resolvedLabels.endLabel}</span>\n            </>\n          )}\n        </div>\n      </div>\n    )\n  },\n)\nUptimeStrip.displayName = 'UptimeStrip'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "uptime-strip",
+    "legacySlug": "vela-uptime-strip",
+    "aliases": [
+      "vela-uptime-strip"
+    ],
+    "version": "2.0.2",
+    "sha256": "d04c9b41c5f341a4",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/uptime-strip.tsx",
+    "importPath": "@/components/vela/charts/uptime-strip",
+    "exports": [
+      "UptimeDayEntry",
+      "UptimeDayStatus",
+      "UptimeStrip",
+      "UptimeStripLabels",
+      "UptimeStripProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-uptime-strip"
+  }
+}

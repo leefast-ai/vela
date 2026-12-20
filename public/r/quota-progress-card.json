@@ -1,0 +1,73 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "quota-progress-card",
+  "type": "registry:component",
+  "title": "Quota Progress Card",
+  "description": "Standalone @vela/dashboard module (dashboard/src/quota-progress-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "dashboard"
+  ],
+  "docs": "https://vela.leefast.com/components/quota-progress-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/screen-context.json",
+    "https://vela.leefast.com/r/widget-card.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-500": "#465fff",
+      "color-orange-500": "#fb6514",
+      "color-warning-200": "#fedf89",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-800": "#93370d"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/dashboard/quota-progress-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/dashboard/quota-progress-card.tsx",
+      "content": "// @vela-source: quota-progress-card @2.0.2 sha256:bb47319da0c5ca8d\n'use client';\n\nimport type { ReactNode } from 'react'\nimport { AlertTriangle, Cpu, type LucideIcon } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { useScreenMode } from '@/components/vela/dashboard/screen-context'\nimport { WidgetCard } from '@/components/vela/dashboard/widget-card'\n\nexport interface QuotaProgressCardLabels {\n  healthy: string\n  noResourceQuotaData: string\n}\n\nexport const DEFAULT_QUOTA_PROGRESS_CARD_LABELS: QuotaProgressCardLabels = {\n  healthy: \"Healthy\",\n  noResourceQuotaData: \"No resource quota data\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof QuotaProgressCardLabels>> = {\n  \"Healthy\": \"healthy\",\n  \"No resource quota data\": \"noResourceQuotaData\",\n}\nfunction _useStandaloneLocale(labels?: Partial<QuotaProgressCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface QuotaDimensionItem {\n  id: string\n  label: string\n  used: number\n  limit: number\n  unit: string\n  warningThreshold?: number\n  criticalThreshold?: number\n  detail?: string\n}\n\nexport interface QuotaProgressCardProps {\n  title: string\n  subtitle?: string\n  icon?: LucideIcon | ReactNode\n  items: readonly QuotaDimensionItem[]\n  onRefresh?: () => void\n  expandable?: boolean\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<QuotaProgressCardLabels>\n}\n\nexport function QuotaProgressCard({\n  title,\n  subtitle,\n  icon = Cpu,\n  items,\n  onRefresh,\n  expandable = true,\n  loading = false,\n  error,\n  onRetry,\n  className,\n labels, }: QuotaProgressCardProps) {\n  const { isEn, text } = _useStandaloneLocale(labels)\n  const mode = useScreenMode()\n  const isScreen = mode === 'screen'\n\n  const enriched = items.map((item) => {\n    const safeLimit = Math.max(1, item.limit)\n    const pct = Math.min(100, Math.round((Math.max(0, item.used) / safeLimit) * 1000) / 10)\n    const warn = item.warningThreshold ?? 75\n    const crit = item.criticalThreshold ?? 90\n    const severity: 'normal' | 'warning' | 'critical' =\n      pct >= crit ? 'critical' : pct >= warn ? 'warning' : 'normal'\n    return { ...item, pct, severity }\n  })\n\n  const alertItems = enriched.filter((i) => i.severity !== 'normal')\n\n  return (\n    <WidgetCard\n      title={title}\n      subtitle={subtitle}\n      icon={icon}\n      status={\n        <Badge\n          variant=\"light\"\n          color={\n            enriched.some((i) => i.severity === 'critical')\n              ? 'error'\n              : alertItems.length > 0\n                ? 'warning'\n                : 'success'\n          }\n          size=\"sm\"\n        >\n          {alertItems.length > 0\n            ? isEn\n              ? `${alertItems.length} quota alerts`\n              : `${alertItems.length} 项容量预警`\n            : text('配额充足', 'Healthy')}\n        </Badge>\n      }\n      onRefresh={onRefresh}\n      expandable={expandable}\n      loading={loading}\n      empty={items.length === 0}\n      emptyText={text('暂无资源配额数据', 'No resource quota data')}\n      error={error}\n      onRetry={onRetry}\n      className={className}\n    >\n      <div className=\"space-y-3.5\">\n        {alertItems.length > 0 ? (\n          <div\n            role=\"status\"\n            className={cn(\n              'flex items-center gap-2 rounded-xl border px-3 py-2 text-xs',\n              isScreen\n                ? 'border-amber-500/30 bg-amber-500/10 text-amber-200'\n                : 'border-warning-200 bg-warning-50/70 text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-amber-200',\n            )}\n          >\n            <AlertTriangle className=\"size-4 shrink-0 text-amber-500\" aria-hidden=\"true\" />\n            <span>\n              {isEn\n                ? `Capacity alert: ${alertItems.map((i) => `${i.label} (${i.pct}%)`).join(', ')} nearing or exceeding threshold.`\n                : `容量提醒：${alertItems.map((i) => `${i.label} (${i.pct}%)`).join('、')} 接近或超过预警水位。`}\n            </span>\n          </div>\n        ) : null}\n\n        <ul className=\"space-y-3\" aria-label={title}>\n          {enriched.map((item) => {\n            const barColor =\n              item.severity === 'critical'\n                ? 'bg-gradient-to-r from-rose-500 to-red-500'\n                : item.severity === 'warning'\n                  ? 'bg-gradient-to-r from-amber-400 to-orange-500'\n                  : isScreen\n                    ? 'bg-gradient-to-r from-cyan-500 to-brand-500'\n                    : 'bg-brand-500'\n\n            return (\n              <li key={item.id} className=\"space-y-1.5\">\n                <div className=\"flex items-baseline justify-between gap-2 text-xs\">\n                  <div className=\"flex min-w-0 items-center gap-2\">\n                    <span\n                      className={cn(\n                        'truncate font-medium',\n                        isScreen ? 'text-slate-200' : 'text-gray-800 dark:text-gray-200',\n                      )}\n                    >\n                      {item.label}\n                    </span>\n                    {item.detail ? (\n                      <span className=\"truncate text-[11px] text-gray-400 dark:text-slate-400\">\n                        {item.detail}\n                      </span>\n                    ) : null}\n                  </div>\n\n                  <div className=\"flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums\">\n                    <strong\n                      className={cn(\n                        'font-semibold',\n                        item.severity === 'critical'\n                          ? 'text-rose-500 dark:text-rose-400'\n                          : item.severity === 'warning'\n                            ? 'text-amber-600 dark:text-amber-400'\n                            : isScreen\n                              ? 'text-white'\n                              : 'text-gray-900 dark:text-white',\n                      )}\n                    >\n                      {item.used.toLocaleString('en-US')}\n                    </strong>\n                    <span className=\"text-gray-400 dark:text-slate-400\">\n                      / {item.limit.toLocaleString('en-US')} {item.unit}\n                    </span>\n                    <span\n                      className={cn(\n                        'ml-1 rounded px-1.5 py-0.5 text-[11px] font-semibold',\n                        item.severity === 'critical'\n                          ? 'bg-rose-500/15 text-rose-500 dark:text-rose-300'\n                          : item.severity === 'warning'\n                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300'\n                            : isScreen\n                              ? 'bg-slate-800 text-cyan-300'\n                              : 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300',\n                      )}\n                    >\n                      {item.pct}%\n                    </span>\n                  </div>\n                </div>\n\n                <div\n                  role=\"progressbar\"\n                  aria-label={isEn ? `${item.label} quota usage` : `${item.label} 配额使用率`}\n                  aria-valuemin={0}\n                  aria-valuemax={100}\n                  aria-valuenow={item.pct}\n                  className={cn(\n                    'h-2 w-full overflow-hidden rounded-full',\n                    isScreen ? 'bg-slate-800' : 'bg-gray-100 dark:bg-gray-800',\n                  )}\n                >\n                  <div\n                    className={cn('h-full rounded-full transition-all duration-300', barColor)}\n                    style={{ width: `${item.pct}%` }}\n                  />\n                </div>\n              </li>\n            )\n          })}\n        </ul>\n      </div>\n    </WidgetCard>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "quota-progress-card",
+    "legacySlug": "vela-quota-progress-card",
+    "aliases": [
+      "vela-quota-progress-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "bb47319da0c5ca8d",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/dashboard",
+    "sourcePath": "dashboard/src/quota-progress-card.tsx",
+    "importPath": "@/components/vela/dashboard/quota-progress-card",
+    "exports": [
+      "QuotaDimensionItem",
+      "QuotaProgressCard",
+      "QuotaProgressCardLabels",
+      "QuotaProgressCardProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "QuotaProgressCardLabels"
+  }
+}

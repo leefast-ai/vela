@@ -1,0 +1,67 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero-section",
+  "type": "registry:component",
+  "title": "Hero Section",
+  "description": "Standalone @vela/growth module (growth/src/sections/hero-section.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "growth"
+  ],
+  "docs": "https://vela.leefast.com/components/hero-section",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/growth-theme.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/growth/hero-section.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/growth/hero-section.tsx",
+      "content": "// @vela-source: hero-section @2.0.2 sha256:4bd582d2abea718e\n'use client';\n\nimport type { MouseEvent, ReactNode } from 'react'\nimport { ArrowRight, CheckCircle2 } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\n\nexport interface GrowthAction {\n  label: string\n  href?: string\n  onClick?: (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void\n  icon?: ReactNode\n  external?: boolean\n}\n\nexport interface HeroSectionProps {\n  /** 顶部徽标（如版本提示、特性标签） */\n  badge?: ReactNode\n  /** 页面 H1 主标题 */\n  title: ReactNode\n  /** 副标题说明 */\n  subtitle?: ReactNode\n  /** 主行动按钮 */\n  primaryAction?: GrowthAction\n  /** 次行动按钮 */\n  secondaryAction?: GrowthAction\n  /** 行动按钮下方轻信任背书要点 */\n  highlights?: readonly string[]\n  /** 可选右侧或下方视觉演示插槽 */\n  media?: ReactNode\n  /** 布局模式：centered 居中（默认）或 split 左右分栏 */\n  layout?: 'centered' | 'split'\n  className?: string\n}\n\nfunction ActionButton({\n  action,\n  variant,\n}: {\n  action: GrowthAction\n  variant: 'primary' | 'outline'\n}) {\n  const content = (\n    <>\n      {action.icon}\n      <span>{action.label}</span>\n      {variant === 'primary' && !action.icon ? (\n        <ArrowRight className=\"size-4\" aria-hidden=\"true\" />\n      ) : null}\n    </>\n  )\n\n  if (action.href) {\n    return (\n      <Button\n        asChild\n        variant={variant}\n        size=\"sm\"\n        className=\"rounded-[var(--growth-radius-control,0.625rem)]\"\n      >\n        <a\n          href={action.href}\n          target={action.external ? '_blank' : undefined}\n          rel={action.external ? 'noopener noreferrer' : undefined}\n          onClick={action.onClick}\n        >\n          {content}\n        </a>\n      </Button>\n    )\n  }\n\n  return (\n    <Button\n      type=\"button\"\n      variant={variant}\n      size=\"sm\"\n      onClick={action.onClick}\n      className=\"rounded-[var(--growth-radius-control,0.625rem)]\"\n    >\n      {content}\n    </Button>\n  )\n}\n\nexport function HeroSection({\n  badge,\n  title,\n  subtitle,\n  primaryAction,\n  secondaryAction,\n  highlights = [],\n  media,\n  layout = 'centered',\n  className,\n}: HeroSectionProps) {\n  const isSplit = layout === 'split' && Boolean(media)\n\n  return (\n    <section\n      data-slot=\"hero-section\"\n      data-layout={layout}\n      className={cn(\n        'relative overflow-hidden rounded-[var(--growth-radius-card,1rem)] border border-gray-200/80 bg-gradient-to-b from-[var(--growth-accent-soft,#ecf3ff)]/55 via-white to-white px-6 py-10 sm:px-10 sm:py-14 dark:border-gray-800 dark:from-brand-500/10 dark:via-gray-900 dark:to-gray-900',\n        className,\n      )}\n    >\n      <div\n        className={cn(\n          'grid min-w-0 max-w-full gap-8',\n          isSplit ? 'lg:grid-cols-12 lg:items-center' : 'mx-auto max-w-3xl text-center',\n        )}\n      >\n        <div\n          className={cn(\n            'min-w-0 max-w-full space-y-5',\n            isSplit ? 'lg:col-span-7 lg:text-left' : 'flex flex-col items-center',\n          )}\n        >\n          {badge ? (\n            typeof badge === 'string' ? (\n              <Badge size=\"md\" color=\"primary\" variant=\"light\">\n                {badge}\n              </Badge>\n            ) : (\n              <div>{badge}</div>\n            )\n          ) : null}\n\n          <h1 className=\"text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl lg:text-5xl dark:text-white\">\n            {title}\n          </h1>\n\n          {subtitle ? (\n            <p\n              className={cn(\n                'text-base leading-7 text-gray-600 sm:text-lg dark:text-gray-300',\n                !isSplit && 'max-w-2xl',\n              )}\n            >\n              {subtitle}\n            </p>\n          ) : null}\n\n          {primaryAction || secondaryAction ? (\n            <div\n              className={cn(\n                'flex flex-wrap items-center gap-3 pt-1',\n                !isSplit && 'justify-center',\n              )}\n            >\n              {primaryAction ? <ActionButton action={primaryAction} variant=\"primary\" /> : null}\n              {secondaryAction ? (\n                <ActionButton action={secondaryAction} variant=\"outline\" />\n              ) : null}\n            </div>\n          ) : null}\n\n          {highlights.length > 0 ? (\n            <ul\n              className={cn(\n                'flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-gray-500 dark:text-gray-400',\n                !isSplit && 'justify-center',\n              )}\n            >\n              {highlights.map((item) => (\n                <li key={item} className=\"inline-flex items-center gap-1.5\">\n                  <CheckCircle2\n                    className=\"size-3.5 text-brand-500 dark:text-brand-400\"\n                    aria-hidden=\"true\"\n                  />\n                  <span>{item}</span>\n                </li>\n              ))}\n            </ul>\n          ) : null}\n        </div>\n\n        {media ? (\n          <div className={cn('min-w-0 max-w-full', isSplit ? 'lg:col-span-5' : 'mt-2 w-full')}>{media}</div>\n        ) : null}\n      </div>\n    </section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "hero-section",
+    "legacySlug": "vela-hero-section",
+    "aliases": [
+      "vela-hero-section"
+    ],
+    "version": "2.0.2",
+    "sha256": "4bd582d2abea718e",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/growth",
+    "sourcePath": "growth/src/sections/hero-section.tsx",
+    "importPath": "@/components/vela/growth/hero-section",
+    "exports": [
+      "GrowthAction",
+      "HeroSection",
+      "HeroSectionProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

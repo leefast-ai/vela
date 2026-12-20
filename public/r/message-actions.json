@@ -1,0 +1,103 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-actions",
+  "type": "registry:component",
+  "title": "Message Actions",
+  "description": "Standalone @vela/ai module (ai/src/chat/message-actions.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/message-actions",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/motion-primitives.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)"
+    },
+    "light": {
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/message-actions.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/message-actions.tsx",
+      "content": "// @vela-source: message-actions @2.0.2 sha256:e2c4b6b074eaea7a\n'use client';\n\nimport * as React from 'react'\nimport { motion } from 'motion/react'\nimport { RotateCw, ThumbsDown, ThumbsUp } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { CopyMorph } from '@/lib/vela/motion-primitives'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport type MessageVote = 'up' | 'down' | null\n\nexport interface MessageActionsLabels {\n  copy: string\n  copied: string\n  thumbsUp: string\n  thumbsDown: string\n  retry: string\n}\n\nconst DEFAULT_MESSAGE_ACTION_LABELS: MessageActionsLabels = {\n  copy: 'Copy message',\n  copied: 'Copied',\n  thumbsUp: 'Helpful',\n  thumbsDown: 'Not helpful',\n  retry: 'Regenerate response',\n}\n\nexport interface MessageActionsProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** Message text copied when clicking the Copy button */\n  copyText?: string\n  /** Custom copy handler */\n  onCopy?: () => void | Promise<void>\n  /** Controlled vote state */\n  vote?: MessageVote\n  /** Uncontrolled initial vote */\n  defaultVote?: MessageVote\n  /** Vote change callback */\n  onVoteChange?: (vote: MessageVote) => void\n  /** Retry / regenerate callback (renders Retry button when provided) */\n  onRetry?: () => void\n  /** Show copy button (default true) */\n  showCopy?: boolean\n  /** Show thumbs up/down buttons (default true) */\n  showFeedback?: boolean\n  /** Optional trailing extra actions */\n  extra?: React.ReactNode\n  /** Optional override labels (zero mandatory locale dependency) */\n  labels?: Partial<MessageActionsLabels>\n}\n\n/**\n * MessageActions — compact AI response action toolbar with `<CopyMorph />`,\n * thumbs up/down spring feedback, and regenerate trigger.\n */\nexport const MessageActions = React.forwardRef<HTMLDivElement, MessageActionsProps>(\n  (\n    {\n      copyText = '',\n      onCopy,\n      vote: controlledVote,\n      defaultVote = null,\n      onVoteChange,\n      onRetry,\n      showCopy = true,\n      showFeedback = true,\n      extra,\n      labels,\n      className,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const resolvedLabels = { ...DEFAULT_MESSAGE_ACTION_LABELS, ...labels }\n    const [copied, setCopied] = React.useState(false)\n    const [uncontrolledVote, setUncontrolledVote] = React.useState<MessageVote>(defaultVote)\n    const [retrySpinCount, setRetrySpinCount] = React.useState(0)\n    const activeVote = controlledVote !== undefined ? controlledVote : uncontrolledVote\n\n    const handleCopy = async () => {\n      try {\n        if (onCopy) {\n          await onCopy()\n        } else if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {\n          await navigator.clipboard.writeText(copyText)\n        }\n        setCopied(true)\n        setTimeout(() => setCopied(false), 1600)\n      } catch {\n        // Ignore blocked clipboard permissions\n      }\n    }\n\n    const toggleVote = (next: 'up' | 'down') => {\n      const resolved: MessageVote = activeVote === next ? null : next\n      if (controlledVote === undefined) setUncontrolledVote(resolved)\n      onVoteChange?.(resolved)\n    }\n\n    const handleRetry = () => {\n      setRetrySpinCount((c) => c + 1)\n      onRetry?.()\n    }\n\n    const btnBase =\n      'inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-v-fg-muted transition-colors hover:bg-v-hover-tint hover:text-v-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring'\n\n    return (\n      <div\n        ref={ref}\n        role=\"toolbar\"\n        aria-label=\"Message actions\"\n        data-slot=\"message-actions\"\n        data-vote={activeVote ?? 'none'}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn('inline-flex items-center gap-1 text-[var(--v-fg-muted)]', className)}\n        {...props}\n      >\n        {showCopy ? (\n          <motion.button\n            type=\"button\"\n            data-slot=\"message-action-copy\"\n            aria-label={copied ? resolvedLabels.copied : resolvedLabels.copy}\n            whileTap={reducedMotion ? undefined : { scale: 0.92 }}\n            transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n            onClick={handleCopy}\n            className={cn(btnBase, copied && 'bg-v-success-soft text-v-success-text')}\n          >\n            <CopyMorph copied={copied} size={14} copiedLabel={resolvedLabels.copied} />\n          </motion.button>\n        ) : null}\n\n        {showFeedback ? (\n          <>\n            <motion.button\n              type=\"button\"\n              data-slot=\"message-action-up\"\n              aria-label={resolvedLabels.thumbsUp}\n              aria-pressed={activeVote === 'up'}\n              whileTap={reducedMotion ? undefined : { scale: 0.9 }}\n              animate={\n                !reducedMotion && activeVote === 'up'\n                  ? { scale: [1, 1.15, 1] }\n                  : { scale: 1 }\n              }\n              transition={\n                reducedMotion\n                  ? VELA_REDUCED_TRANSITION\n                  : activeVote === 'up'\n                    ? { duration: 0.24, ease: [0.22, 1, 0.36, 1] }\n                    : VELA_SPRING.snappy\n              }\n              onClick={() => toggleVote('up')}\n              className={cn(btnBase, activeVote === 'up' && 'bg-v-accent-soft text-v-accent-text')}\n            >\n              <ThumbsUp className=\"size-3.5\" aria-hidden=\"true\" />\n            </motion.button>\n\n            <motion.button\n              type=\"button\"\n              data-slot=\"message-action-down\"\n              aria-label={resolvedLabels.thumbsDown}\n              aria-pressed={activeVote === 'down'}\n              whileTap={reducedMotion ? undefined : { scale: 0.9 }}\n              animate={\n                !reducedMotion && activeVote === 'down'\n                  ? { scale: [1, 1.15, 1] }\n                  : { scale: 1 }\n              }\n              transition={\n                reducedMotion\n                  ? VELA_REDUCED_TRANSITION\n                  : activeVote === 'down'\n                    ? { duration: 0.24, ease: [0.22, 1, 0.36, 1] }\n                    : VELA_SPRING.snappy\n              }\n              onClick={() => toggleVote('down')}\n              className={cn(btnBase, activeVote === 'down' && 'bg-v-danger-soft text-v-danger-text')}\n            >\n              <ThumbsDown className=\"size-3.5\" aria-hidden=\"true\" />\n            </motion.button>\n          </>\n        ) : null}\n\n        {onRetry ? (\n          <motion.button\n            type=\"button\"\n            data-slot=\"message-action-retry\"\n            aria-label={resolvedLabels.retry}\n            whileTap={reducedMotion ? undefined : { scale: 0.92 }}\n            onClick={handleRetry}\n            className={btnBase}\n          >\n            <motion.span\n              animate={reducedMotion ? undefined : { rotate: retrySpinCount * 360 }}\n              transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n              className=\"inline-flex items-center justify-center\"\n            >\n              <RotateCw className=\"size-3.5\" aria-hidden=\"true\" />\n            </motion.span>\n          </motion.button>\n        ) : null}\n\n        {extra}\n      </div>\n    )\n  },\n)\nMessageActions.displayName = 'MessageActions'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "message-actions",
+    "legacySlug": "vela-message-actions",
+    "aliases": [
+      "vela-message-actions"
+    ],
+    "version": "2.0.2",
+    "sha256": "e2c4b6b074eaea7a",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/message-actions.tsx",
+    "importPath": "@/components/vela/ai/message-actions",
+    "exports": [
+      "MessageActions",
+      "MessageActionsLabels",
+      "MessageActionsProps",
+      "MessageVote"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

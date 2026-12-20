@@ -1,0 +1,130 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Standalone @vela/ui module (ui/src/ui/navigation/tabs.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/tabs",
+  "dependencies": [
+    "@radix-ui/react-tabs",
+    "class-variance-authority",
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/motion-primitives.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/tabs.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/tabs.tsx",
+      "content": "// @vela-source: tabs @2.0.2 sha256:e5214809fce16cb4\n'use client';\n\nimport * as React from \"react\";\nimport * as TabsPrimitive from \"@radix-ui/react-tabs\";\nimport { Plus, X } from \"lucide-react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from '@/lib/vela/utils'\n\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { SlidingIndicator } from '@/lib/vela/motion-primitives'\n\nexport interface TabsLabels {\n  addTab: string\n  closeTab: string\n}\n\nexport const DEFAULT_TABS_LABELS: TabsLabels = {\n  addTab: \"Add tab\",\n  closeTab: \"Close tab\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof TabsLabels>> = {\n  \"Add tab\": \"addTab\",\n  \"Close tab\": \"closeTab\",\n}\nfunction _useStandaloneLocale(labels?: Partial<TabsLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type TabsVariant =\n  | \"underline\"\n  | \"pills\"\n  | \"pill\"\n  | \"segmented\"\n  | \"card\"\n  | \"line\"\n  | \"enclosed\"\n  | \"outline\"\n  | \"plain\";\n\nexport type TabsOrientation = \"horizontal\" | \"vertical\";\n\nfunction normalizeVariant(variant?: TabsVariant | null): \"underline\" | \"pills\" | \"card\" | \"outline\" | \"plain\" {\n  if (!variant || variant === \"line\" || variant === \"underline\") return \"underline\";\n  if (variant === \"enclosed\" || variant === \"pills\" || variant === \"pill\" || variant === \"segmented\") return \"pills\";\n  return variant;\n}\n\nconst tabsListVariants = cva(\"flex text-v-fg-muted\", {\n  variants: {\n    variant: {\n      underline: \"\",\n      line: \"\",\n      pills: \"\",\n      pill: \"\",\n      segmented: \"\",\n      enclosed: \"\",\n      card: \"\",\n      outline: \"gap-1 rounded-xl p-1 ring-1 ring-inset ring-v-border-hairline\",\n      plain: \"gap-4 bg-transparent\",\n    },\n    size: { sm: \"text-xs\", md: \"text-sm\", lg: \"text-base\" },\n    orientation: {\n      horizontal:\n        \"inline-flex flex-row items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden\",\n      vertical:\n        \"flex-row overflow-x-auto overflow-y-hidden sm:w-52 sm:shrink-0 sm:flex-col sm:items-stretch sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden\",\n    },\n    fitted: { true: \"grid w-full auto-cols-fr grid-flow-col\", false: \"\" },\n  },\n  compoundVariants: [\n    {\n      variant: [\"underline\", \"line\"],\n      orientation: \"horizontal\",\n      className:\n        \"w-full gap-6 shadow-[inset_0_-1px_0_0_var(--v-border-hairline)]\",\n    },\n    {\n      variant: [\"underline\", \"line\"],\n      orientation: \"vertical\",\n      className:\n        \"gap-1 border-b border-v-border-hairline pb-2 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-0\",\n    },\n    {\n      variant: [\"pills\", \"pill\", \"segmented\", \"enclosed\"],\n      orientation: \"horizontal\",\n      className: \"gap-1 rounded-xl bg-v-subtle p-1\",\n    },\n    {\n      variant: [\"pills\", \"pill\", \"segmented\", \"enclosed\"],\n      orientation: \"vertical\",\n      className: \"gap-1.5 rounded-xl bg-v-subtle p-1.5 sm:bg-transparent sm:p-0\",\n    },\n    {\n      variant: \"card\",\n      orientation: \"horizontal\",\n      className:\n        \"w-full gap-1.5 px-1 pt-1 shadow-[inset_0_-1px_0_0_var(--v-border-hairline)]\",\n    },\n    {\n      variant: \"card\",\n      orientation: \"vertical\",\n      className: \"gap-1.5 rounded-xl border border-v-border-card bg-v-subtle p-2\",\n    },\n  ],\n  defaultVariants: {\n    variant: \"underline\",\n    size: \"md\",\n    orientation: \"horizontal\",\n    fitted: false,\n  },\n});\n\nconst tabsTriggerVariants = cva(\n  \"group/tab relative inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-v-accent-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0\",\n  {\n    variants: {\n      variant: {\n        underline: \"\",\n        line: \"\",\n        pills: \"\",\n        pill: \"\",\n        segmented: \"\",\n        enclosed: \"\",\n        card: \"\",\n        outline:\n          \"rounded-lg px-3 py-2 data-[state=active]:bg-v-muted data-[state=active]:text-v-fg\",\n        plain: \"px-0 pb-1 data-[state=active]:text-v-fg\",\n      },\n      size: { sm: \"min-h-9 px-2.5 text-xs\", md: \"min-h-[46px] px-3.5 text-sm\", lg: \"min-h-12 px-4 text-base\" },\n      orientation: {\n        horizontal: \"\",\n        vertical: \"sm:w-full sm:justify-start\",\n      },\n    },\n    compoundVariants: [\n      {\n        variant: [\"underline\", \"line\"],\n        orientation: \"horizontal\",\n        className:\n          \"rounded-none border-b-2 border-transparent px-1 py-3.5 text-v-fg-muted hover:text-v-fg data-[state=active]:border-v-accent data-[state=active]:font-semibold data-[state=active]:text-v-accent-text\",\n      },\n      {\n        variant: [\"underline\", \"line\"],\n        orientation: \"vertical\",\n        className:\n          \"rounded-l-lg border-b-2 border-transparent px-3.5 py-3 text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg sm:-mr-px sm:border-b-0 sm:border-r-2 data-[state=active]:border-v-accent data-[state=active]:bg-v-accent-soft data-[state=active]:font-semibold data-[state=active]:text-v-accent-text\",\n      },\n      {\n        variant: [\"pills\", \"pill\", \"segmented\", \"enclosed\"],\n        orientation: \"horizontal\",\n        className:\n          \"min-h-9 rounded-lg px-3.5 py-2 text-v-fg-muted hover:text-v-fg data-[state=active]:bg-v-surface data-[state=active]:text-v-fg data-[state=active]:shadow-v-btn-secondary\",\n      },\n      {\n        variant: [\"pills\", \"pill\", \"segmented\", \"enclosed\"],\n        orientation: \"vertical\",\n        className:\n          \"rounded-lg px-3.5 py-2.5 text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg data-[state=active]:bg-v-accent-soft data-[state=active]:text-v-accent-text\",\n      },\n      {\n        variant: \"card\",\n        orientation: \"horizontal\",\n        className:\n          \"rounded-t-xl border border-transparent bg-v-subtle px-4 py-3 text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg data-[state=active]:border-v-border-card data-[state=active]:border-b-v-surface data-[state=active]:bg-v-surface data-[state=active]:text-v-accent-text\",\n      },\n      {\n        variant: \"card\",\n        orientation: \"vertical\",\n        className:\n          \"rounded-lg border border-transparent px-3.5 py-2.5 text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg data-[state=active]:border-v-border-card data-[state=active]:bg-v-surface data-[state=active]:text-v-accent-text data-[state=active]:shadow-v-btn-secondary\",\n      },\n    ],\n    defaultVariants: {\n      variant: \"underline\",\n      size: \"md\",\n      orientation: \"horizontal\",\n    },\n  },\n);\n\ntype TabsSharedContextValue = {\n  variant: TabsVariant;\n  size: \"sm\" | \"md\" | \"lg\";\n  orientation: TabsOrientation;\n  contained?: boolean;\n  editable?: boolean;\n  onEdit?: (targetKey: string, action: \"add\" | \"remove\") => void;\n  activeValue?: string;\n  indicatorId?: string;\n};\n\nconst TabsContext = React.createContext<TabsSharedContextValue>({\n  variant: \"underline\",\n  size: \"md\",\n  orientation: \"horizontal\",\n  contained: false,\n});\n\n/** True while a component renders inside `<Tabs contained>` (or `surface=\"card\"`). */\nexport const TabsContainedContext = React.createContext(false);\n\nexport type TabsProps = Omit<React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>, \"orientation\"> & {\n  orientation?: TabsOrientation;\n  variant?: TabsVariant;\n  size?: \"sm\" | \"md\" | \"lg\";\n  /** 一体化卡片容器模式：外层自带圆角边框白/暗底，头部 TabsList 自动启用 px-5 flush 并与内容面板无缝衔接 */\n  contained?: boolean;\n  /** 容器外观别名：`'card'` 等价于 `contained={true}` */\n  surface?: \"plain\" | \"card\";\n};\n\nconst Tabs = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Root>, TabsProps>(\n  (\n    {\n      className,\n      orientation = \"horizontal\",\n      variant = \"underline\",\n      size = \"md\",\n      contained = false,\n      surface,\n      value,\n      defaultValue,\n      onValueChange,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe();\n    const indicatorId = React.useId();\n    const [innerValue, setInnerValue] = React.useState<string | undefined>(defaultValue);\n    const activeValue = value !== undefined ? value : innerValue;\n    const isContained = contained || surface === \"card\";\n    return (\n      <TabsContainedContext.Provider value={isContained}>\n      <TabsContext.Provider value={{ variant, size, orientation, contained: isContained, activeValue, indicatorId }}>\n        <TabsPrimitive.Root\n          ref={ref}\n          value={value}\n          defaultValue={defaultValue}\n          onValueChange={(next) => {\n            if (value === undefined) setInnerValue(next);\n            onValueChange?.(next);\n          }}\n          orientation={orientation}\n          data-slot=\"tabs\"\n          data-orientation={orientation}\n          data-variant={normalizeVariant(variant)}\n          data-contained={isContained ? \"true\" : undefined}\n          data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n          className={cn(\n            orientation === \"vertical\"\n              ? \"flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:gap-6\"\n              : \"flex min-w-0 flex-col\",\n            isContained &&\n              \"overflow-hidden rounded-2xl border border-v-border-card bg-v-surface shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]\",\n            className,\n          )}\n          {...props}\n        />\n      </TabsContext.Provider>\n      </TabsContainedContext.Provider>\n    );\n  },\n);\nTabs.displayName = TabsPrimitive.Root.displayName;\n\nexport type TabsListProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> &\n  VariantProps<typeof tabsListVariants> & {\n    /** antd editable-card：显示 tab 关闭与末尾添加按钮 */\n    editable?: boolean;\n    onEdit?: (targetKey: string, action: \"add\" | \"remove\") => void;\n    hideAdd?: boolean;\n    /** 置于卡片头部无缝衔接搜索条与表格时开启，提供标准水平内边距与底部细分割线 */\n    flush?: boolean;\n  \n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<TabsLabels>\n};\n\nconst TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, TabsListProps>(\n  (\n    {\n      className,\n      variant: variantProp,\n      size: sizeProp,\n      orientation: orientationProp,\n      fitted,\n      editable,\n      onEdit,\n      hideAdd,\n      flush: flushProp,\n      children,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { select } = _useStandaloneLocale(labels);\n    const parent = React.useContext(TabsContext);\n    const variant = variantProp ?? parent.variant ?? \"underline\";\n    const size = sizeProp ?? parent.size ?? \"md\";\n    const orientation = orientationProp ?? parent.orientation ?? \"horizontal\";\n    const flush = flushProp ?? Boolean(parent.contained);\n\n    const handleAdd = () => {\n      onEdit?.(\"\", \"add\");\n    };\n\n    return (\n      <TabsContext.Provider\n        value={{\n          variant,\n          size,\n          orientation,\n          contained: parent.contained,\n          editable,\n          onEdit,\n          activeValue: parent.activeValue,\n          indicatorId: parent.indicatorId,\n        }}\n      >\n        <TabsPrimitive.List\n          ref={ref}\n          data-flush={flush ? \"true\" : undefined}\n          className={cn(\n            tabsListVariants({ variant, size, orientation, fitted }),\n            flush && orientation === \"horizontal\" && \"px-5\",\n            parent.contained &&\n              orientation === \"horizontal\" &&\n              normalizeVariant(variant) !== \"underline\" &&\n              \"pt-1\",\n            className,\n          )}\n          {...props}\n        >\n          {children}\n          {editable && !hideAdd ? (\n            <button\n              type=\"button\"\n              className={cn(\n                tabsTriggerVariants({ variant, size, orientation }),\n                \"aspect-square px-2 text-gray-500 hover:text-brand-600 dark:hover:text-brand-400\",\n              )}\n              aria-label={select(\"添加标签页\", \"Add tab\")}\n              onClick={handleAdd}\n            >\n              <Plus className=\"size-4\" />\n            </button>\n          ) : null}\n        </TabsPrimitive.List>\n      </TabsContext.Provider>\n    );\n  },\n);\nTabsList.displayName = TabsPrimitive.List.displayName;\n\nexport type TabsTriggerProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {\n  icon?: React.ReactNode;\n  /** 紧凑数字计数徽标（如 `集群成员 3`、`复制日志进度 2`，对齐 underline 标准样式） */\n  count?: number | string;\n  badge?: React.ReactNode;\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<TabsLabels>\n};\n\nconst TabsTrigger = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Trigger>, TabsTriggerProps>(\n  ({ className, icon, count, badge, children, value, labels, ...props }, ref) => {\n    const { select } = _useStandaloneLocale(labels);\n    const { variant, size, orientation, editable, onEdit, activeValue, indicatorId } = React.useContext(TabsContext);\n    const isActive = activeValue !== undefined && value === activeValue;\n    const normalizedVariant = normalizeVariant(variant);\n\n    const handleClose = (event: React.MouseEvent<HTMLSpanElement>) => {\n      event.stopPropagation();\n      const list = event.currentTarget.closest('[role=\"tablist\"]');\n      if (value != null) {\n        onEdit?.(String(value), \"remove\");\n      }\n      requestAnimationFrame(() => {\n        const active = list?.querySelector<HTMLElement>('[data-state=\"active\"]');\n        active?.focus();\n      });\n    };\n\n    const renderedCount =\n      count !== undefined && count !== null ? (\n        <span\n          data-slot=\"tabs-trigger-count\"\n          className={cn(\n            \"inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-medium leading-none tabular-nums transition-colors\",\n            \"bg-v-muted text-v-fg-muted group-data-[state=active]/tab:bg-v-accent-soft group-data-[state=active]/tab:text-v-accent-text\",\n            orientation === \"vertical\" && \"ml-auto\",\n          )}\n        >\n          {count}\n        </span>\n      ) : null;\n\n    const renderedBadge =\n      badge !== undefined && badge !== null ? (\n        typeof badge === \"string\" || typeof badge === \"number\" ? (\n          <span\n            className={cn(\n              \"inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-medium leading-4 tabular-nums transition-colors\",\n              \"bg-gray-100 text-gray-600 group-data-[state=active]/tab:bg-brand-50 group-data-[state=active]/tab:text-brand-600\",\n              \"dark:bg-white/10 dark:text-gray-300 dark:group-data-[state=active]/tab:bg-brand-500/20 dark:group-data-[state=active]/tab:text-brand-300\",\n              orientation === \"vertical\" && !renderedCount && \"ml-auto\",\n            )}\n          >\n            {badge}\n          </span>\n        ) : (\n          <span\n            className={cn(\n              \"inline-flex shrink-0\",\n              orientation === \"vertical\" && !renderedCount && \"ml-auto\",\n            )}\n          >\n            {badge}\n          </span>\n        )\n      ) : null;\n\n    return (\n      <TabsPrimitive.Trigger\n        ref={ref}\n        value={value}\n        className={cn(\n          tabsTriggerVariants({ variant, size, orientation }),\n          editable && \"gap-1\",\n          className,\n        )}\n        {...props}\n      >\n        {icon ? <span className=\"relative z-10 inline-flex shrink-0 items-center\">{icon}</span> : null}\n        <span className=\"relative z-10 inline-flex items-center gap-1.5\">{children}</span>\n        {renderedCount}\n        {renderedBadge}\n        {isActive && indicatorId && orientation === \"horizontal\" && normalizedVariant === \"underline\" ? (\n          <SlidingIndicator\n            layoutId={`vela-tabs-line-${indicatorId}`}\n            className=\"top-auto bottom-0 h-0.5 rounded-full bg-v-accent\"\n          />\n        ) : null}\n        {editable ? (\n          <span\n            aria-label={select(\"关闭标签页\", \"Close tab\")}\n            className=\"ml-0.5 inline-flex rounded-sm p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-white\"\n            onClick={handleClose}\n            onPointerDown={(event) => event.stopPropagation()}\n          >\n            <X className=\"size-3\" />\n          </span>\n        ) : null}\n      </TabsPrimitive.Trigger>\n    );\n  },\n);\nTabsTrigger.displayName = TabsPrimitive.Trigger.displayName;\n\nconst TabsContent = React.forwardRef<\n  React.ElementRef<typeof TabsPrimitive.Content>,\n  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>\n>(({ className, ...props }, ref) => {\n  const { orientation, contained } = React.useContext(TabsContext);\n  return (\n    <TabsPrimitive.Content\n      ref={ref}\n      className={cn(\n        \"min-w-0 focus-visible:outline-hidden\",\n        orientation === \"vertical\" ? \"mt-0 flex-1\" : contained ? \"mt-0\" : \"mt-4\",\n        className,\n      )}\n      {...props}\n    />\n  );\n});\nTabsContent.displayName = TabsPrimitive.Content.displayName;\n\nexport { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants, tabsTriggerVariants };\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "tabs",
+    "legacySlug": "vela-tabs",
+    "aliases": [
+      "vela-tabs"
+    ],
+    "version": "2.0.2",
+    "sha256": "e5214809fce16cb4",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/navigation/tabs.tsx",
+    "importPath": "@/components/vela/ui/tabs",
+    "exports": [
+      "Tabs",
+      "TabsContainedContext",
+      "TabsContent",
+      "TabsLabels",
+      "TabsList",
+      "TabsListProps",
+      "TabsOrientation",
+      "TabsProps",
+      "TabsTrigger",
+      "TabsTriggerProps",
+      "TabsVariant",
+      "tabsListVariants",
+      "tabsTriggerVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "TabsLabels"
+  }
+}

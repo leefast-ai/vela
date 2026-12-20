@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-utils",
+  "type": "registry:lib",
+  "title": "Chart Utils",
+  "description": "Standalone @vela/charts module (charts/src/chart-utils.ts).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "lib",
+    "charts"
+  ],
+  "docs": "https://vela.leefast.com/docs/standalone",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/chart-card.json",
+    "https://vela.leefast.com/r/chart-theme.json",
+    "https://vela.leefast.com/r/charts-theme.json",
+    "https://vela.leefast.com/r/series.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/charts/chart-utils.ts",
+      "type": "registry:lib",
+      "target": "src/components/vela/charts/chart-utils.ts",
+      "content": "// @vela-source: chart-utils @2.0.2 sha256:cefa6247f29d7711\nimport type { ReactNode } from 'react'\nimport type { ChartTrendBadge } from '@/components/vela/charts/chart-card'\nimport type { ChartPaletteName } from '@/components/vela/charts/chart-theme'\nimport { formatChartValue } from '@/components/vela/charts/series'\n\nexport interface SharedChartCardProps {\n  title?: string\n  description?: string\n  metricValue?: ReactNode\n  metricLabel?: string\n  unit?: string\n  trend?: ChartTrendBadge\n  timeRange?: string\n  status?: ReactNode\n  actions?: ReactNode\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  expandable?: boolean\n  /** 强制启用暗色图表主题 */\n  forceDark?: boolean\n  /** 嵌入式模式：去除外层边框与重复标题栏 */\n  embedded?: boolean\n  palette?: ChartPaletteName\n  className?: string\n}\n\nexport function hexToRgba(hex: string, alpha: number): string {\n  const clean = hex.trim().replace(/^#/, '')\n  if (clean.length === 3) {\n    const r = Number.parseInt(clean[0] + clean[0], 16)\n    const g = Number.parseInt(clean[1] + clean[1], 16)\n    const b = Number.parseInt(clean[2] + clean[2], 16)\n    if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {\n      return `rgba(${r}, ${g}, ${b}, ${alpha})`\n    }\n  }\n  if (clean.length === 6) {\n    const r = Number.parseInt(clean.slice(0, 2), 16)\n    const g = Number.parseInt(clean.slice(2, 4), 16)\n    const b = Number.parseInt(clean.slice(4, 6), 16)\n    if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {\n      return `rgba(${r}, ${g}, ${b}, ${alpha})`\n    }\n  }\n  return hex\n}\n\nexport function formatValueWithUnit(\n  value: number | null | undefined,\n  unit = '',\n  formatter?: (value: number) => string,\n): string {\n  if (value === null || value === undefined || !Number.isFinite(value)) return '—'\n  const text = formatter ? formatter(value) : formatChartValue(value)\n  return unit ? `${text} ${unit}` : text\n}\n\nexport function computeNiceDomain(\n  values: readonly number[],\n  options?: { includeZero?: boolean; padRatio?: number; tickCount?: number },\n): { min: number; max: number; ticks: number[] } {\n  const includeZero = options?.includeZero ?? false\n  const padRatio = options?.padRatio ?? 0.08\n  const tickCount = Math.max(2, options?.tickCount ?? 5)\n\n  const finite = values.filter(Number.isFinite)\n  if (finite.length === 0) {\n    return { min: 0, max: 100, ticks: [0, 25, 50, 75, 100] }\n  }\n\n  let rawMin = Math.min(...finite)\n  let rawMax = Math.max(...finite)\n  if (includeZero) {\n    rawMin = Math.min(0, rawMin)\n    rawMax = Math.max(0, rawMax)\n  }\n\n  if (rawMin === rawMax) {\n    const delta = rawMin === 0 ? 10 : Math.abs(rawMin) * 0.2\n    rawMin = includeZero && rawMin >= 0 ? 0 : rawMin - delta\n    rawMax = rawMax + delta\n  } else {\n    const span = rawMax - rawMin\n    const pad = span * padRatio\n    rawMin = rawMin >= 0 && rawMin - pad < 0 ? 0 : rawMin - pad\n    rawMax = rawMax <= 0 && rawMax + pad > 0 ? 0 : rawMax + pad\n  }\n\n  const rawStep = (rawMax - rawMin) / (tickCount - 1)\n  const magnitude = 10 ** Math.floor(Math.log10(Math.abs(rawStep) || 1))\n  const residual = rawStep / magnitude\n  const niceFactor = residual <= 1 ? 1 : residual <= 2 ? 2 : residual <= 5 ? 5 : 10\n  const step = niceFactor * magnitude\n\n  const min = Math.floor(rawMin / step) * step\n  const max = Math.ceil(rawMax / step) * step\n  const ticks: number[] = []\n  const count = Math.min(12, Math.max(2, Math.round((max - min) / step) + 1))\n  for (let i = 0; i < count; i += 1) {\n    const v = Number((min + i * step).toFixed(6))\n    ticks.push(Object.is(v, -0) ? 0 : v)\n  }\n  return { min, max: ticks[ticks.length - 1] ?? max, ticks }\n}\n\nexport function clamp(value: number, min: number, max: number): number {\n  return Math.min(max, Math.max(min, value))\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "chart-utils",
+    "legacySlug": "vela-chart-utils",
+    "aliases": [
+      "vela-chart-utils"
+    ],
+    "version": "2.0.2",
+    "sha256": "cefa6247f29d7711",
+    "layer": "lib",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/charts",
+    "sourcePath": "charts/src/chart-utils.ts",
+    "importPath": "@/components/vela/charts/chart-utils",
+    "exports": [
+      "SharedChartCardProps",
+      "clamp",
+      "computeNiceDomain",
+      "formatValueWithUnit",
+      "hexToRgba"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

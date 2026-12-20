@@ -1,0 +1,71 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "unit-input",
+  "type": "registry:ui",
+  "title": "Unit Input",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/unit-input.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/unit-input",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/input.json",
+    "https://vela.leefast.com/r/select.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-700": "#2a31d8"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/unit-input.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/unit-input.tsx",
+      "content": "// @vela-source: unit-input @2.0.2 sha256:e78df6f560d1b123\n'use client';\n\nimport { cn } from '@/lib/vela/utils'\n\nimport { Input } from '@/components/vela/ui/input'\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from '@/components/vela/ui/select'\n\nexport interface UnitInputLabels {\n  placeholder: string\n  ariaLabel: string\n  unitAriaLabel: string\n  quickPresets: string\n}\n\nexport const DEFAULT_UNIT_INPUT_LABELS: UnitInputLabels = {\n  placeholder: \"Enter value\",\n  ariaLabel: \"Value\",\n  unitAriaLabel: \"Unit\",\n  quickPresets: \"Quick presets\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof UnitInputLabels>> = {\n  \"Enter value\": \"placeholder\",\n  \"Value\": \"ariaLabel\",\n  \"Unit\": \"unitAriaLabel\",\n  \"Quick presets\": \"quickPresets\",\n}\nfunction _useStandaloneLocale(labels?: Partial<UnitInputLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface UnitOption {\n  value: string\n  label: string\n  disabled?: boolean\n}\n\nexport interface UnitPreset {\n  label: string\n  value: string | number\n  unit: string\n}\n\nexport const BYTE_UNITS: readonly UnitOption[] = [\n  { value: 'B', label: 'B' },\n  { value: 'KiB', label: 'KiB' },\n  { value: 'MiB', label: 'MiB' },\n  { value: 'GiB', label: 'GiB' },\n  { value: 'TiB', label: 'TiB' },\n]\n\nexport const DURATION_UNITS: readonly UnitOption[] = [\n  { value: 'ms', label: 'ms' },\n  { value: 's', label: 's' },\n  { value: 'm', label: 'm' },\n  { value: 'h', label: 'h' },\n  { value: 'd', label: 'd' },\n]\n\nexport interface UnitInputProps {\n  value: string | number\n  onValueChange: (value: string) => void\n  unit: string\n  onUnitChange: (unit: string) => void\n  units: readonly UnitOption[]\n  presets?: readonly UnitPreset[]\n  placeholder?: string\n  min?: number\n  max?: number\n  step?: number | 'any'\n  disabled?: boolean\n  id?: string\n  'aria-label'?: string\n  unitAriaLabel?: string\n  className?: string\n  'data-testid'?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<UnitInputLabels>\n}\n\nexport function UnitInput({\n  value,\n  onValueChange,\n  unit,\n  onUnitChange,\n  units,\n  presets = [],\n  placeholder,\n  min,\n  max,\n  step,\n  disabled = false,\n  id,\n  'aria-label': ariaLabel,\n  unitAriaLabel,\n  className,\n  'data-testid': dataTestId,\n labels, }: UnitInputProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedPlaceholder = placeholder ?? select('请输入数值', 'Enter value')\n  const resolvedAriaLabel = ariaLabel ?? select('数值', 'Value')\n  const resolvedUnitAriaLabel = unitAriaLabel ?? select('单位', 'Unit')\n  const strValue = value === undefined || value === null ? '' : String(value)\n\n  return (\n    <div data-slot=\"unit-input\" className={cn('flex flex-col gap-2', className)}>\n      <div className=\"flex items-stretch\">\n        <Input\n          id={id}\n          data-testid={dataTestId}\n          type=\"number\"\n          inputMode=\"decimal\"\n          aria-label={resolvedAriaLabel}\n          value={strValue}\n          min={min}\n          max={max}\n          step={step}\n          disabled={disabled}\n          placeholder={resolvedPlaceholder}\n          onChange={(e) => onValueChange(e.target.value)}\n          className=\"rounded-r-none border-r-0 tabular-nums focus-visible:z-10\"\n        />\n        <Select value={unit} onValueChange={onUnitChange} disabled={disabled}>\n          <SelectTrigger\n            aria-label={resolvedUnitAriaLabel}\n            className=\"w-26 shrink-0 rounded-l-none bg-gray-50/80 px-3 font-mono text-xs font-medium dark:bg-gray-800/80\"\n          >\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent align=\"end\">\n            {units.map((u) => (\n              <SelectItem key={u.value} value={u.value} disabled={u.disabled}>\n                {u.label}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n      </div>\n\n      {presets.length > 0 ? (\n        <div\n          className=\"flex flex-wrap items-center gap-1.5\"\n          role=\"group\"\n          aria-label={select('快捷预设', 'Quick presets')}\n        >\n          {presets.map((preset) => {\n            const active = String(preset.value) === strValue && preset.unit === unit\n            return (\n              <button\n                key={`${preset.label}-${preset.value}-${preset.unit}`}\n                type=\"button\"\n                disabled={disabled}\n                aria-pressed={active}\n                onClick={() => {\n                  onValueChange(String(preset.value))\n                  onUnitChange(preset.unit)\n                }}\n                className={cn(\n                  'rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-45',\n                  active\n                    ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-300'\n                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/5',\n                )}\n              >\n                {preset.label}\n              </button>\n            )\n          })}\n        </div>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "unit-input",
+    "legacySlug": "vela-unit-input",
+    "aliases": [
+      "vela-unit-input"
+    ],
+    "version": "2.0.2",
+    "sha256": "e78df6f560d1b123",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/unit-input.tsx",
+    "importPath": "@/components/vela/ui/unit-input",
+    "exports": [
+      "BYTE_UNITS",
+      "DURATION_UNITS",
+      "UnitInput",
+      "UnitInputLabels",
+      "UnitInputProps",
+      "UnitOption",
+      "UnitPreset"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "UnitInputLabels"
+  }
+}

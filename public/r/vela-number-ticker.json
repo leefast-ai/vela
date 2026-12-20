@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-ticker",
+  "type": "registry:ui",
+  "title": "Number Ticker",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/number-ticker.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/number-ticker",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/components/vela/ui/number-ticker.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/number-ticker.tsx",
+      "content": "// @vela-source: number-ticker @2.0.2 sha256:161dd671e7ca4e29\n'use client';\n\nimport * as React from 'react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface NumberTickerProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {\n  /** 目标数值 */\n  value: number\n  /** 首次挂载起始数值（仅在 animateOnMount=true 时生效，默认 0） */\n  from?: number\n  /** 挂载时是否从 from 平滑滚动到 value（默认 false，保证首屏/SSR 稳定直出） */\n  animateOnMount?: boolean\n  /** 过渡时长（毫秒，默认 600） */\n  durationMs?: number\n  /** 小数保留位数（默认 0） */\n  decimals?: number\n  /** 前缀（如 `¥`、`$`） */\n  prefix?: string\n  /** 后缀（如 `%`、`ms`） */\n  suffix?: string\n  /** 是否开启千分位分组（默认 true） */\n  grouping?: boolean\n  /** 区域格式化语言（默认 `'zh-CN'`） */\n  locale?: string\n  /** 自定义数值格式化函数 */\n  formatValue?: (val: number) => string\n}\n\nfunction defaultFormat(\n  val: number,\n  decimals: number,\n  grouping: boolean,\n  locale: string,\n): string {\n  if (!Number.isFinite(val)) return '0'\n  const fixed = decimals > 0 ? Number(val.toFixed(decimals)) : Math.round(val)\n  try {\n    return new Intl.NumberFormat(locale, {\n      useGrouping: grouping,\n      minimumFractionDigits: decimals,\n      maximumFractionDigits: decimals,\n    }).format(fixed)\n  } catch {\n    return fixed.toFixed(decimals)\n  }\n}\n\n/**\n * 数字滚动计数器：数值变化时平滑递增/递减过渡的等宽数字组件，\n * 支持前缀、后缀、千分位、小数位与 reduced-motion 降级。\n */\nexport const NumberTicker = React.forwardRef<HTMLSpanElement, NumberTickerProps>(\n  (\n    {\n      value,\n      from = 0,\n      animateOnMount = false,\n      durationMs = 600,\n      decimals = 0,\n      prefix = '',\n      suffix = '',\n      grouping = true,\n      locale = 'zh-CN',\n      formatValue,\n      className,\n      'aria-label': ariaLabel,\n      ...props\n    },\n    ref,\n  ) => {\n    const safeValue = Number.isFinite(value) ? value : 0\n    const [displayValue, setDisplayValue] = React.useState<number>(() =>\n      animateOnMount ? from : safeValue,\n    )\n    const currentValueRef = React.useRef<number>(animateOnMount ? from : safeValue)\n\n    React.useEffect(() => {\n      const startValue = currentValueRef.current\n      if (startValue === safeValue) {\n        setDisplayValue(safeValue)\n        return\n      }\n\n      const prefersReduced =\n        typeof window !== 'undefined' &&\n        typeof window.matchMedia === 'function' &&\n        window.matchMedia('(prefers-reduced-motion: reduce)').matches\n\n      if (\n        prefersReduced ||\n        durationMs <= 0 ||\n        typeof window === 'undefined' ||\n        typeof window.requestAnimationFrame !== 'function'\n      ) {\n        currentValueRef.current = safeValue\n        setDisplayValue(safeValue)\n        return\n      }\n\n      let rafId = 0\n      let startTime: number | null = null\n      const delta = safeValue - startValue\n\n      const step = (timestamp: number) => {\n        if (startTime === null) startTime = timestamp\n        const elapsed = timestamp - startTime\n        const progress = Math.min(1, elapsed / durationMs)\n        const eased = 1 - Math.pow(1 - progress, 3)\n        const next = progress >= 1 ? safeValue : startValue + delta * eased\n        currentValueRef.current = next\n        setDisplayValue(next)\n        if (progress < 1) {\n          rafId = window.requestAnimationFrame(step)\n        }\n      }\n\n      rafId = window.requestAnimationFrame(step)\n      return () => {\n        if (rafId) window.cancelAnimationFrame(rafId)\n      }\n    }, [safeValue, durationMs])\n\n    const format = (num: number) =>\n      formatValue\n        ? formatValue(num)\n        : defaultFormat(num, decimals, grouping, locale)\n\n    const formattedDisplay = `${prefix}${format(displayValue)}${suffix}`\n    const formattedTarget = `${prefix}${format(safeValue)}${suffix}`\n\n    return (\n      <span\n        ref={ref}\n        data-slot=\"number-ticker\"\n        data-value={safeValue}\n        aria-label={ariaLabel ?? formattedTarget}\n        className={cn(\n          'inline-flex items-baseline font-mono tabular-nums tracking-tight',\n          className,\n        )}\n        {...props}\n      >\n        {formattedDisplay}\n      </span>\n    )\n  },\n)\nNumberTicker.displayName = 'NumberTicker'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "number-ticker",
+    "legacySlug": "vela-number-ticker",
+    "aliases": [
+      "vela-number-ticker"
+    ],
+    "version": "2.0.2",
+    "sha256": "161dd671e7ca4e29",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/number-ticker.tsx",
+    "importPath": "@/components/vela/ui/number-ticker",
+    "exports": [
+      "NumberTicker",
+      "NumberTickerProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-number-ticker"
+  }
+}

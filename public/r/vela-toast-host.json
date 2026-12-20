@@ -1,0 +1,138 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast-host",
+  "type": "registry:ui",
+  "title": "Toast Host",
+  "description": "Standalone @vela/ui module (ui/src/ui/overlays/toast-host.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/toast-host",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/toast.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-raised": "var(--v-raised)",
+      "color-v-success": "var(--v-success)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-warning": "var(--v-warning)",
+      "color-v-warning-soft": "var(--v-warning-soft)",
+      "color-v-warning-text": "var(--v-warning-text)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-raised": "oklch(1.000 0.000 0)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-warning": "oklch(0.715 0.155 72)",
+      "v-warning-soft": "oklch(0.715 0.155 72 / 0.14)",
+      "v-warning-text": "oklch(0.450 0.120 62)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-raised": "oklch(0.258 0.012 265)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-warning": "oklch(0.785 0.145 72)",
+      "v-warning-soft": "oklch(0.785 0.145 72 / 0.16)",
+      "v-warning-text": "oklch(0.855 0.125 74)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/toast-host.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/toast-host.tsx",
+      "content": "// @vela-source: toast-host @2.0.2 sha256:31a4e17fbda7f37d\n'use client';\n\nimport { useEffect, useRef, useState } from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { AlertTriangle, CheckCircle2, Info, Loader2, X, XCircle } from 'lucide-react'\nimport {\n  dismissToast,\n  isPrimaryToastHost,\n  registerToastHost,\n  subscribeToastHostLeader,\n  subscribeToasts,\n  type ToastHostPriority,\n  type ToastMessage,\n  type ToastVariant,\n} from '@/lib/vela/toast'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface ToastHostLabels {\n  close: string\n}\n\nexport const DEFAULT_TOAST_HOST_LABELS: ToastHostLabels = {\n  close: \"Close\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ToastHostLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    common: {\n      close: labels?.close ?? \"Close\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\nfunction resolveFallbackLocaleMessages(ctx: ReturnType<typeof _useStandaloneLocale>) {\n  return ctx.messages\n}\n\nexport type ToasterPosition = 'top-right' | 'top-center' | 'bottom-right' | 'bottom-center'\n\nexport interface ToasterProps {\n  /** 停靠位置（默认 `'top-right'` 右上角不遮挡 64px 顶栏与主操作区） */\n  position?: ToasterPosition\n  /** 最大同时展示条数（默认 5） */\n  maxVisible?: number\n  /** 单例仲裁优先级：`'root'`（应用根部显式挂载，默认）高于 `'shell'`（AppShell / AuthLayout 内置） */\n  priority?: ToastHostPriority\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ToastHostLabels>\n}\n\nconst POSITION_CLASSES: Record<ToasterPosition, string> = {\n  'top-right': 'top-[calc(4.5rem+env(safe-area-inset-top,0px))] right-4 items-end sm:top-[4.5rem]',\n  'top-center':\n    'top-[calc(4.5rem+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 items-center sm:top-[4.5rem]',\n  'bottom-right': 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-4 items-end sm:bottom-4',\n  'bottom-center':\n    'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 items-center sm:bottom-4',\n}\n\nconst VARIANT_META: Record<\n  ToastVariant,\n  {\n    Icon: typeof CheckCircle2\n    spin?: boolean\n    borderClass: string\n    iconWrapClass: string\n    barClass: string\n  }\n> = {\n  success: {\n    Icon: CheckCircle2,\n    borderClass: 'border-v-success/30',\n    iconWrapClass: 'bg-v-success-soft text-v-success-text',\n    barClass: 'bg-v-success',\n  },\n  error: {\n    Icon: XCircle,\n    borderClass: 'border-v-danger/30',\n    iconWrapClass: 'bg-v-danger-soft text-v-danger-text',\n    barClass: 'bg-v-danger',\n  },\n  warning: {\n    Icon: AlertTriangle,\n    borderClass: 'border-v-warning/35',\n    iconWrapClass: 'bg-v-warning-soft text-v-warning-text',\n    barClass: 'bg-v-warning',\n  },\n  info: {\n    Icon: Info,\n    borderClass: 'border-v-accent/30',\n    iconWrapClass: 'bg-v-accent-soft text-v-accent-text',\n    barClass: 'bg-v-accent',\n  },\n  loading: {\n    Icon: Loader2,\n    spin: true,\n    borderClass: 'border-v-accent/30',\n    iconWrapClass: 'bg-v-accent-soft text-v-accent-text',\n    barClass: 'bg-v-accent',\n  },\n}\n\n/**\n * Vela 统一 OKLCH 三质感全局 Toast 容器（堆叠弹入 + 拖拽关闭 + 倒计时条 + 全局单例协调）。\n */\nexport function Toaster({\n  position = 'top-right',\n  maxVisible = 5,\n  priority = 'root',\n  className,\n labels, }: ToasterProps) {\n  const localeCtx = _useStandaloneLocale(labels)\n  const { select } = localeCtx\n  const fallbackMessages = resolveFallbackLocaleMessages(localeCtx)\n  const reducedMotion = useReducedMotionSafe()\n  const tokenRef = useRef<symbol | null>(null)\n  if (tokenRef.current === null) {\n    tokenRef.current = Symbol('vela-toaster')\n  }\n  const token = tokenRef.current\n\n  const [items, setItems] = useState<ToastMessage[]>([])\n  const [isPrimary, setIsPrimary] = useState(false)\n\n  useEffect(() => {\n    const syncPrimary = () => setIsPrimary(isPrimaryToastHost(token))\n    const unregister = registerToastHost(token, priority)\n    syncPrimary()\n    const unsubscribeLeader = subscribeToastHostLeader(syncPrimary)\n    return () => {\n      unsubscribeLeader()\n      unregister()\n    }\n  }, [token, priority])\n\n  useEffect(() => subscribeToasts(setItems), [])\n\n  if (!isPrimary || items.length === 0) return null\n\n  const visibleItems = items.slice(-Math.max(1, maxVisible))\n  const isBottom = position.startsWith('bottom')\n\n  return (\n    <div\n      data-slot=\"vela-toaster\"\n      data-position={position}\n      data-priority={priority}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      aria-live=\"polite\"\n      aria-label={select('系统消息提示', 'Notifications')}\n      className={cn(\n        'pointer-events-none fixed z-[100040] flex w-[min(100vw-2rem,24rem)] flex-col gap-2.5',\n        POSITION_CLASSES[position],\n        className,\n      )}\n    >\n      <AnimatePresence initial={false} mode=\"popLayout\">\n        {visibleItems.map((item) => {\n          const { Icon, spin, borderClass, iconWrapClass, barClass } = VARIANT_META[item.variant]\n          return (\n            <motion.div\n              key={item.id}\n              layout={!reducedMotion}\n              role={item.variant === 'error' ? 'alert' : 'status'}\n              aria-busy={item.variant === 'loading' ? true : undefined}\n              data-slot=\"vela-toast\"\n              data-variant={item.variant}\n              initial={\n                reducedMotion\n                  ? { opacity: 0 }\n                  : { opacity: 0, y: isBottom ? 14 : -14, scale: 0.96 }\n              }\n              animate={{ opacity: 1, y: 0, scale: 1 }}\n              exit={\n                reducedMotion\n                  ? { opacity: 0 }\n                  : { opacity: 0, x: 24, scale: 0.95 }\n              }\n              transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n              drag={reducedMotion ? false : 'x'}\n              dragConstraints={{ left: 0, right: 160 }}\n              dragElastic={0.15}\n              onDragEnd={(_, info) => {\n                if (info.offset.x > 64 || info.velocity.x > 300) {\n                  dismissToast(item.id)\n                }\n              }}\n              className={cn(\n                'pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-xl border bg-v-raised px-3.5 py-3 text-v-fg shadow-v-overlay backdrop-blur-[var(--v-glass-blur,0px)]',\n                borderClass,\n              )}\n            >\n              <span\n                data-slot=\"vela-toast-icon\"\n                className={cn(\n                  'mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full',\n                  iconWrapClass,\n                )}\n              >\n                <Icon\n                  className={cn('size-3.5', spin && !reducedMotion && 'animate-spin')}\n                  aria-hidden=\"true\"\n                />\n              </span>\n\n              <div className=\"min-w-0 flex-1\">\n                <p className=\"text-sm font-medium leading-5 text-v-fg\">\n                  {item.message}\n                </p>\n                {item.description ? (\n                  <p className=\"mt-0.5 text-xs leading-4 text-v-fg-muted\">\n                    {item.description}\n                  </p>\n                ) : null}\n              </div>\n\n              <button\n                type=\"button\"\n                data-slot=\"vela-toast-close\"\n                aria-label={fallbackMessages.common.close}\n                onClick={() => dismissToast(item.id)}\n                className=\"inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-lg text-v-fg-subtle transition-colors hover:bg-v-hover-tint hover:text-v-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring\"\n              >\n                <X className=\"size-3.5\" aria-hidden=\"true\" />\n              </button>\n\n              {item.variant !== 'loading' && !reducedMotion ? (\n                <motion.span\n                  aria-hidden=\"true\"\n                  initial={{ scaleX: 1 }}\n                  animate={{ scaleX: 0 }}\n                  transition={{ duration: 4, ease: 'linear' }}\n                  style={{ transformOrigin: 'left center' }}\n                  className={cn('pointer-events-none absolute inset-x-0 bottom-0 h-0.5 opacity-60', barClass)}\n                />\n              ) : null}\n            </motion.div>\n          )\n        })}\n      </AnimatePresence>\n    </div>\n  )\n}\n\nexport { Toaster as VelaToaster, Toaster as ToastHost }\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "toast-host",
+    "legacySlug": "vela-toast-host",
+    "aliases": [
+      "vela-toast-host"
+    ],
+    "version": "2.0.2",
+    "sha256": "31a4e17fbda7f37d",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/overlays/toast-host.tsx",
+    "importPath": "@/components/vela/ui/toast-host",
+    "exports": [
+      "ToastHost",
+      "ToastHostLabels",
+      "Toaster",
+      "ToasterPosition",
+      "ToasterProps",
+      "VelaToaster"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ToastHostLabels",
+    "aliasedFrom": "vela-toast-host"
+  }
+}

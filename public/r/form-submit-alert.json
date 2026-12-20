@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-submit-alert",
+  "type": "registry:ui",
+  "title": "Form Submit Alert",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/form-submit-alert.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/form-submit-alert",
+  "dependencies": [],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/alert.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/ui/form-submit-alert.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/form-submit-alert.tsx",
+      "content": "// @vela-source: form-submit-alert @2.0.2 sha256:6344a6e6759c105f\nimport { Alert, AlertDescription } from '@/components/vela/ui/alert'\n\nexport type FormSubmitAlertProps = {\n  message?: string | null\n}\n\nexport function FormSubmitAlert({ message }: FormSubmitAlertProps) {\n  if (!message) return null\n  return (\n    <Alert severity=\"error\">\n      <AlertDescription>{message}</AlertDescription>\n    </Alert>\n  )\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "form-submit-alert",
+    "legacySlug": "vela-form-submit-alert",
+    "aliases": [
+      "vela-form-submit-alert"
+    ],
+    "version": "2.0.2",
+    "sha256": "6344a6e6759c105f",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/form-submit-alert.tsx",
+    "importPath": "@/components/vela/ui/form-submit-alert",
+    "exports": [
+      "FormSubmitAlert",
+      "FormSubmitAlertProps"
+    ],
+    "needsUseClient": false,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

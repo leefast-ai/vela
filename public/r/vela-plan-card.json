@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "plan-card",
+  "type": "registry:component",
+  "title": "Plan Card",
+  "description": "Standalone @vela/ai module (ai/src/agents/plan-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/plan-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/plan-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/plan-card.tsx",
+      "content": "// @vela-source: plan-card @2.0.2 sha256:4ef111f5f4dc070e\n'use client';\n\nimport { Clock, Database, ListChecks, Play, SlidersHorizontal, Wrench } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface PlanCardLabels {\n  title: string\n  approveLabel: string\n  reviseLabel: string\n  label1Step: string\n  steps: string\n  est: string\n}\n\nexport const DEFAULT_PLAN_CARD_LABELS: PlanCardLabels = {\n  title: \"Execution Plan\",\n  approveLabel: \"Start\",\n  reviseLabel: \"Revise\",\n  label1Step: \"1 step\",\n  steps: \"{count} steps\",\n  est: \"Est. {duration}\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof PlanCardLabels>> = {\n  \"Execution Plan\": \"title\",\n  \"Start\": \"approveLabel\",\n  \"Revise\": \"reviseLabel\",\n  \"1 step\": \"label1Step\",\n  \"{count} steps\": \"steps\",\n  \"Est. {duration}\": \"est\",\n}\nfunction _useStandaloneLocale(labels?: Partial<PlanCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface PlanStepItem {\n  id: string\n  /** 步骤标题 */\n  title: string\n  /** 步骤说明 */\n  description?: string\n  /** 目标调用工具 */\n  tool?: string\n  /** 涉及数据源 */\n  dataSource?: string\n  /** 预计耗时（如 `~8s`） */\n  estimatedDuration?: string\n}\n\nexport interface PlanCardProps {\n  /** 计划标题 */\n  title?: string\n  /** 计划摘要说明 */\n  description?: string\n  /** 分步计划清单 */\n  steps: readonly PlanStepItem[]\n  /** 总预计耗时 */\n  estimatedTotal?: string\n  /** 点击「开始执行」回调 */\n  onApprove?: () => void\n  /** 点击「调整计划」回调 */\n  onRevise?: () => void\n  approveLabel?: string\n  reviseLabel?: string\n  loading?: boolean\n  disabled?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<PlanCardLabels>\n}\n\nexport function PlanCard({\n  title,\n  description,\n  steps,\n  estimatedTotal,\n  onApprove,\n  onRevise,\n  approveLabel,\n  reviseLabel,\n  loading = false,\n  disabled = false,\n  className,\n labels, }: PlanCardProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { text } = _useStandaloneLocale(labels)\n  const resolvedTitle = title ?? text('执行前分步计划', 'Execution Plan')\n  const resolvedApproveLabel = approveLabel ?? text('开始执行', 'Start')\n  const resolvedReviseLabel = reviseLabel ?? text('调整计划', 'Revise')\n  return (\n    <motion.section\n      data-slot=\"plan-card\"\n      className={cn(\n        'overflow-hidden rounded-2xl border border-v-border-hairline bg-v-surface shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n        className,\n      )}\n    \n      initial={reducedMotion ? false : { opacity: 0.96, y: 4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n    >\n      <div className=\"flex flex-wrap items-start justify-between gap-3 border-b border-v-border-hairline bg-v-subtle px-4 py-3.5\">\n        <div className=\"flex min-w-0 items-start gap-2.5\">\n          <span className=\"mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-v-accent-soft text-v-accent-text\">\n            <ListChecks className=\"size-4\" aria-hidden=\"true\" />\n          </span>\n          <div className=\"min-w-0\">\n            <div className=\"flex flex-wrap items-center gap-2\">\n              <h3 className=\"text-sm font-semibold text-v-fg\">{resolvedTitle}</h3>\n              <Badge size=\"xs\" variant=\"subtle\" color=\"primary\">\n                {steps.length === 1\n                  ? text('共 1 步', '1 step')\n                  : text('共 {count} 步', '{count} steps', { count: steps.length })}\n              </Badge>\n            </div>\n            {description ? (\n              <p className=\"mt-0.5 text-xs text-v-fg-muted\">{description}</p>\n            ) : null}\n          </div>\n        </div>\n\n        {estimatedTotal ? (\n          <span className=\"inline-flex items-center gap-1 rounded-lg border bg-v-surface px-2.5 py-1 text-xs text-v-fg-muted border-v-border-strong\">\n            <Clock className=\"size-3.5 text-v-fg-subtle\" aria-hidden=\"true\" />\n            <span>{text('预计 {duration}', 'Est. {duration}', { duration: estimatedTotal })}</span>\n          </span>\n        ) : null}\n      </div>\n\n      <ol className=\"divide-y divide-v-border-hairline px-4 py-1\">\n        {steps.map((step, index) => (\n          <li key={step.id} className=\"flex items-start gap-3 py-3\">\n            <span className=\"mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-v-accent/30 bg-v-accent-soft font-mono text-xs font-semibold text-v-accent-text\">\n              {index + 1}\n            </span>\n            <div className=\"min-w-0 flex-1 space-y-1.5\">\n              <div className=\"flex flex-wrap items-center justify-between gap-2\">\n                <span className=\"text-sm font-medium text-v-fg\">\n                  {step.title}\n                </span>\n                {step.estimatedDuration ? (\n                  <span className=\"font-mono text-[11px] text-v-fg-subtle\">\n                    {step.estimatedDuration}\n                  </span>\n                ) : null}\n              </div>\n\n              {step.description ? (\n                <p className=\"text-xs leading-5 text-v-fg-muted\">\n                  {step.description}\n                </p>\n              ) : null}\n\n              {step.tool || step.dataSource ? (\n                <div className=\"flex flex-wrap items-center gap-1.5 pt-0.5\">\n                  {step.tool ? (\n                    <Badge\n                      size=\"xs\"\n                      variant=\"surface\"\n                      color=\"info\"\n                      startIcon={<Wrench className=\"size-3\" aria-hidden=\"true\" />}\n                      className=\"font-mono\"\n                    >\n                      {step.tool}\n                    </Badge>\n                  ) : null}\n                  {step.dataSource ? (\n                    <Badge\n                      size=\"xs\"\n                      variant=\"surface\"\n                      color=\"light\"\n                      startIcon={<Database className=\"size-3\" aria-hidden=\"true\" />}\n                    >\n                      {step.dataSource}\n                    </Badge>\n                  ) : null}\n                </div>\n              ) : null}\n            </div>\n          </li>\n        ))}\n      </ol>\n\n      {onApprove || onRevise ? (\n        <div className=\"flex flex-wrap items-center justify-end gap-2 border-t border-v-border-hairline bg-v-subtle px-4 py-3\">\n          {onRevise ? (\n            <Button\n              type=\"button\"\n              size=\"xs\"\n              variant=\"outline\"\n              disabled={disabled || loading}\n              onClick={onRevise}\n              className=\"h-8 gap-1.5\"\n            >\n              <SlidersHorizontal className=\"size-3.5\" aria-hidden=\"true\" />\n              <span>{resolvedReviseLabel}</span>\n            </Button>\n          ) : null}\n          {onApprove ? (\n            <Button\n              type=\"button\"\n              size=\"xs\"\n              variant=\"primary\"\n              loading={loading}\n              disabled={disabled}\n              onClick={onApprove}\n              className=\"h-8 gap-1.5\"\n            >\n              <Play className=\"size-3.5\" aria-hidden=\"true\" />\n              <span>{resolvedApproveLabel}</span>\n            </Button>\n          ) : null}\n        </div>\n      ) : null}\n    </motion.section>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "plan-card",
+    "legacySlug": "vela-plan-card",
+    "aliases": [
+      "vela-plan-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "4ef111f5f4dc070e",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/agents/plan-card.tsx",
+    "importPath": "@/components/vela/ai/plan-card",
+    "exports": [
+      "PlanCard",
+      "PlanCardLabels",
+      "PlanCardProps",
+      "PlanStepItem"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "PlanCardLabels",
+    "aliasedFrom": "vela-plan-card"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sheet",
+  "type": "registry:ui",
+  "title": "Sheet",
+  "description": "Standalone @vela/ui module (ui/src/ui/overlays/sheet.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/sheet",
+  "dependencies": [
+    "@radix-ui/react-dialog",
+    "class-variance-authority",
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-raised": "var(--v-raised)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-raised": "oklch(1.000 0.000 0)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-raised": "oklch(0.258 0.012 265)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/sheet.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/sheet.tsx",
+      "content": "// @vela-source: sheet @2.0.2 sha256:7ba6c50fa6b8326e\n'use client';\n\nimport * as React from \"react\";\nimport * as SheetPrimitive from \"@radix-ui/react-dialog\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { X } from \"lucide-react\";\nimport { cn } from '@/lib/vela/utils'\n\nimport { useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface SheetLabels {\n  close: string\n}\n\nexport const DEFAULT_SHEET_LABELS: SheetLabels = {\n  close: \"Close\",\n}\nfunction _useStandaloneLocale(labels?: Partial<SheetLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    common: {\n      close: labels?.close ?? \"Close\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\nfunction resolveFallbackLocaleMessages(ctx: ReturnType<typeof _useStandaloneLocale>) {\n  return ctx.messages\n}\n\nconst SheetTrigger = SheetPrimitive.Trigger;\nconst SheetClose = SheetPrimitive.Close;\nconst SheetPortal = SheetPrimitive.Portal;\n\nconst SheetRoot = SheetPrimitive.Root;\n\nexport type SheetOverlayProps = React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay> & {\n  blur?: boolean;\n};\n\nconst SheetOverlay = React.forwardRef<\n  React.ElementRef<typeof SheetPrimitive.Overlay>,\n  SheetOverlayProps\n>(({ className, blur = true, ...props }, ref) => {\n  const reducedMotion = useReducedMotionSafe();\n  return (\n    <SheetPrimitive.Overlay\n      data-slot=\"sheet-overlay\"\n      data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n      className={cn(\n        \"fixed inset-0 z-[99990] bg-black/35\",\n        !reducedMotion &&\n          \"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0\",\n        blur && \"backdrop-blur-[12px]\",\n        className,\n      )}\n      {...props}\n      ref={ref}\n    />\n  );\n});\nSheetOverlay.displayName = SheetPrimitive.Overlay.displayName;\n\nconst sheetVariants = cva(\n  \"fixed z-[99991] flex max-w-full flex-col bg-v-raised text-v-fg shadow-v-overlay backdrop-blur-[var(--v-glass-blur,0px)] transition ease-in-out\",\n  {\n    variants: {\n      side: {\n        top: \"inset-x-0 top-0 border-b border-v-border-card\",\n        bottom: \"inset-x-0 bottom-0 border-t border-v-border-card\",\n        left: \"inset-y-0 left-0 h-full w-3/4 border-r border-v-border-card sm:max-w-sm\",\n        right: \"inset-y-0 right-0 h-full border-l border-v-border-card\",\n      },\n      size: {\n        filter: \"w-[400px] sm:max-w-[400px]\",\n        edit: \"w-[480px] sm:max-w-[480px]\",\n        default: \"w-[378px] sm:max-w-[378px]\",\n        large: \"w-[736px] sm:max-w-[736px]\",\n        full: \"w-full sm:max-w-lg\",\n      },\n      variant: {\n        /** 浮层 + 遮罩（默认） */\n        temporary: \"\",\n        /**\n         * 无遮罩，挤占主内容区；父级需 flex/grid 布局为 Sheet 留出空间。\n         */\n        persistent: \"shadow-none ring-1 ring-v-border-card\",\n        /** 窄侧栏面板，宽度对齐 AppSidebar 折叠态 w-[90px] */\n        mini: \"w-[90px] sm:max-w-[90px]\",\n      },\n    },\n    defaultVariants: {\n      side: \"right\",\n      size: \"filter\",\n      variant: \"temporary\",\n    },\n  },\n);\n\nexport interface SheetContentProps\n  extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,\n    VariantProps<typeof sheetVariants> {\n  resizable?: boolean;\n  push?: boolean;\n  stackIndex?: number;\n  overlayBlur?: boolean;\n  overlayClassName?: string;\n  /** 默认：临时抽屉有遮罩；`variant=\"persistent\"` 无遮罩。右侧用轻遮罩（无强模糊） */\n  showOverlay?: boolean;\n  /** 禁用右上角关闭按钮（例如抽屉提交中） */\n  closeDisabled?: boolean;\n  /** Custom accessible close button label; defaults to the active 15-locale `common.close` message */\n  closeLabel?: string;\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<SheetLabels>\n}\n\nconst MIN_SHEET_WIDTH = 320;\nconst MAX_SHEET_WIDTH = 960;\n\nconst SheetContent = React.forwardRef<\n  React.ElementRef<typeof SheetPrimitive.Content>,\n  SheetContentProps\n>(\n  (\n    {\n      side = \"right\",\n      size = \"filter\",\n      variant = \"temporary\",\n      className,\n      children,\n      resizable = false,\n      push = false,\n      stackIndex = 0,\n      overlayBlur,\n      overlayClassName,\n      showOverlay: showOverlayProp,\n      closeDisabled = false,\n      closeLabel,\n      style,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const localeCtx = _useStandaloneLocale(labels);\n    const { select } = localeCtx;\n    const reducedMotion = useReducedMotionSafe();\n    const resolvedCloseLabel =\n      closeLabel ?? resolveFallbackLocaleMessages(localeCtx).common.close;\n    const [width, setWidth] = React.useState<number | null>(null);\n    const isHorizontal = side === \"left\" || side === \"right\";\n\n    const drag = React.useRef<{ x: number; width: number } | null>(null);\n\n    const handleResizePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {\n      event.preventDefault();\n      event.currentTarget.setPointerCapture(event.pointerId);\n      drag.current = { x: event.clientX, width: event.currentTarget.parentElement?.offsetWidth ?? 400 };\n    };\n\n    const handleResizePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {\n      if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;\n      const delta = (event.clientX - drag.current.x) * (side === \"right\" ? -1 : 1);\n      setWidth(Math.min(MAX_SHEET_WIDTH, Math.max(MIN_SHEET_WIDTH, drag.current.width + delta)));\n    };\n\n    const isMini = variant === \"mini\";\n    const showOverlay = showOverlayProp ?? variant !== \"persistent\";\n    const resolvedBlur = overlayBlur ?? side !== \"right\";\n\n    return (\n      <SheetPortal>\n        {showOverlay ? (\n          <SheetOverlay\n            blur={resolvedBlur}\n            className={cn(side === \"right\" && \"bg-black/25\", overlayClassName)}\n          />\n        ) : null}\n        <SheetPrimitive.Content\n          ref={ref}\n          data-slot=\"sheet-content\"\n          data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n          data-stack-index={push ? stackIndex : undefined}\n          className={cn(\n            sheetVariants({ side, size: isMini ? undefined : size, variant: isMini ? \"mini\" : variant }),\n            !reducedMotion &&\n              cn(\n                \"data-[state=closed]:duration-250 data-[state=open]:duration-250 data-[state=open]:animate-in data-[state=closed]:animate-out\",\n                side === \"top\" && \"data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top\",\n                side === \"bottom\" && \"data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom\",\n                side === \"left\" && \"data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left\",\n                side === \"right\" && \"data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right\",\n              ),\n            \"p-0\",\n            push && stackIndex > 0 && \"translate-x-[calc(var(--sheet-stack-index,0)*-12px)]\",\n            className,\n          )}\n          style={{\n            ...style,\n            ...(width != null && isHorizontal\n              ? { width, maxWidth: \"100vw\" }\n              : undefined),\n            ...(push ? ({ \"--sheet-stack-index\": stackIndex } as React.CSSProperties) : undefined),\n          }}\n          {...props}\n        >\n          {resizable && isHorizontal ? (\n            <div\n              role=\"separator\"\n              aria-orientation=\"vertical\"\n              aria-label={select(\"调整面板宽度\", \"Resize panel\")}\n              className={cn(\n                \"absolute top-0 z-10 h-full w-1 touch-none cursor-col-resize bg-transparent hover:bg-v-accent/30\",\n                side === \"right\" ? \"left-0\" : \"right-0\",\n              )}\n              onPointerDown={handleResizePointerDown}\n              onPointerMove={handleResizePointerMove}\n              onLostPointerCapture={() => { drag.current = null; }}\n            />\n          ) : null}\n          {children}\n          <SheetPrimitive.Close\n            disabled={closeDisabled}\n            aria-label={resolvedCloseLabel}\n            className=\"absolute right-3 top-3 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg p-1 text-v-fg-muted opacity-75 ring-offset-v-surface transition-opacity hover:bg-v-hover-tint hover:text-v-fg hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring disabled:pointer-events-none disabled:opacity-35 sm:right-4 sm:top-4 sm:min-h-8 sm:min-w-8\"\n          >\n            <X className=\"size-4\" />\n            <span className=\"sr-only\">{resolvedCloseLabel}</span>\n          </SheetPrimitive.Close>\n        </SheetPrimitive.Content>\n      </SheetPortal>\n    );\n  },\n);\nSheetContent.displayName = SheetPrimitive.Content.displayName;\n\nconst SheetHeader = ({\n  className,\n  ...props\n}: React.HTMLAttributes<HTMLDivElement>) => (\n  <div\n    className={cn(\n      \"flex shrink-0 flex-col gap-0.5 border-b border-v-border-hairline px-5 py-3.5\",\n      className,\n    )}\n    {...props}\n  />\n);\nSheetHeader.displayName = \"SheetHeader\";\n\nconst SheetFooter = ({\n  className,\n  ...props\n}: React.HTMLAttributes<HTMLDivElement>) => (\n  <div\n    className={cn(\n      \"mt-auto flex shrink-0 flex-col-reverse gap-2 border-t border-v-border-hairline bg-v-surface px-5 py-3 sm:flex-row sm:justify-end sm:gap-2.5\",\n      className,\n    )}\n    {...props}\n  />\n);\nSheetFooter.displayName = \"SheetFooter\";\n\nconst SheetTitle = React.forwardRef<\n  React.ElementRef<typeof SheetPrimitive.Title>,\n  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>\n>(({ className, ...props }, ref) => (\n  <SheetPrimitive.Title\n    ref={ref}\n    className={cn(\n      \"text-base font-semibold leading-6 text-v-fg\",\n      className,\n    )}\n    {...props}\n  />\n));\nSheetTitle.displayName = SheetPrimitive.Title.displayName;\n\nconst SheetDescription = React.forwardRef<\n  React.ElementRef<typeof SheetPrimitive.Description>,\n  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description>\n>(({ className, ...props }, ref) => (\n  <SheetPrimitive.Description\n    ref={ref}\n    className={cn(\"text-xs leading-5 text-v-fg-muted\", className)}\n    {...props}\n  />\n));\nSheetDescription.displayName = SheetPrimitive.Description.displayName;\n\nexport {\n  SheetRoot as Sheet,\n  SheetPortal,\n  SheetOverlay,\n  SheetTrigger,\n  SheetClose,\n  SheetContent,\n  SheetHeader,\n  SheetFooter,\n  SheetTitle,\n  SheetDescription,\n  sheetVariants,\n};\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "sheet",
+    "legacySlug": "vela-sheet",
+    "aliases": [
+      "vela-sheet"
+    ],
+    "version": "2.0.2",
+    "sha256": "7ba6c50fa6b8326e",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/overlays/sheet.tsx",
+    "importPath": "@/components/vela/ui/sheet",
+    "exports": [
+      "Sheet",
+      "SheetClose",
+      "SheetContent",
+      "SheetContentProps",
+      "SheetDescription",
+      "SheetFooter",
+      "SheetHeader",
+      "SheetLabels",
+      "SheetOverlay",
+      "SheetOverlayProps",
+      "SheetPortal",
+      "SheetTitle",
+      "SheetTrigger",
+      "sheetVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "SheetLabels",
+    "aliasedFrom": "vela-sheet"
+  }
+}

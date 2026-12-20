@@ -1,0 +1,93 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "console-surface",
+  "type": "registry:ui",
+  "title": "Console Surface",
+  "description": "Standalone @vela/ui module (ui/src/layouts/console-surface.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/console-surface",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/card.json",
+    "https://vela.leefast.com/r/navigation.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-blue-light-300": "#7cd4fd",
+      "color-blue-light-400": "#36bffa",
+      "color-blue-light-50": "#f0f9ff",
+      "color-blue-light-500": "#0ba5ec",
+      "color-blue-light-600": "#0086c9",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-success-300": "#6ce9a6",
+      "color-success-400": "#32d583",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-600": "#039855",
+      "color-theme-purple-500": "#7a5af8",
+      "color-warning-300": "#fec84b",
+      "color-warning-400": "#fdb022",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803",
+      "shadow-theme-sm": "0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06)",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)",
+      "text-theme-sm": "14px",
+      "text-theme-sm--line-height": "20px",
+      "text-theme-xs": "12px",
+      "text-theme-xs--line-height": "18px"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/console-surface.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/console-surface.tsx",
+      "content": "// @vela-source: console-surface @2.0.2 sha256:76cc83fcb30c9bea\n'use client';\n\nimport type { LucideIcon } from 'lucide-react'\nimport type { ReactElement, ReactNode } from 'react'\nimport { ChevronRight } from 'lucide-react'\nimport { renderAnchor, type LinkRenderer } from '@/components/vela/ui/navigation'\nimport { Card, CardContent } from '@/components/vela/ui/card'\nimport { cn } from '@/lib/vela/utils'\n\nfunction _useStandaloneLocale() {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type ConsoleSurfaceTone = 'brand' | 'sky' | 'violet' | 'emerald' | 'amber' | 'slate'\n\nexport const CONSOLE_SURFACE_TONES: Record<\n  ConsoleSurfaceTone,\n  { icon: string; accent: string; hoverBorder: string; hoverChevron: string }\n> = {\n  brand: {\n    icon: 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400',\n    accent: 'bg-brand-500',\n    hoverBorder: 'hover:border-brand-300 dark:hover:border-brand-500/40',\n    hoverChevron: 'group-hover:text-brand-500 dark:group-hover:text-brand-400',\n  },\n  sky: {\n    icon: 'bg-blue-light-50 text-blue-light-600 dark:bg-blue-light-500/15 dark:text-blue-light-400',\n    accent: 'bg-blue-light-500',\n    hoverBorder: 'hover:border-blue-light-300 dark:hover:border-blue-light-500/40',\n    hoverChevron: 'group-hover:text-blue-light-600 dark:group-hover:text-blue-light-400',\n  },\n  violet: {\n    icon: 'bg-theme-purple-500/10 text-theme-purple-500 dark:bg-theme-purple-500/15 dark:text-theme-purple-500',\n    accent: 'bg-theme-purple-500',\n    hoverBorder: 'hover:border-theme-purple-500/30 dark:hover:border-theme-purple-500/40',\n    hoverChevron: 'group-hover:text-theme-purple-500 dark:group-hover:text-theme-purple-400',\n  },\n  emerald: {\n    icon: 'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-400',\n    accent: 'bg-success-500',\n    hoverBorder: 'hover:border-success-300 dark:hover:border-success-500/40',\n    hoverChevron: 'group-hover:text-success-600 dark:group-hover:text-success-400',\n  },\n  amber: {\n    icon: 'bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-warning-400',\n    accent: 'bg-warning-500',\n    hoverBorder: 'hover:border-warning-300 dark:hover:border-warning-500/40',\n    hoverChevron: 'group-hover:text-warning-600 dark:group-hover:text-warning-400',\n  },\n  slate: {\n    icon: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-400',\n    accent: 'bg-gray-400',\n    hoverBorder: 'hover:border-gray-300 dark:hover:border-gray-600',\n    hoverChevron: 'group-hover:text-gray-600 dark:group-hover:text-gray-300',\n  },\n}\n\nexport function ConsoleMetricCard({\n  title,\n  value,\n  hint,\n  icon: Icon,\n  tone = 'brand',\n  onClick,\n}: {\n  title: string\n  value: number | string\n  hint?: string\n  icon: LucideIcon\n  tone?: ConsoleSurfaceTone\n  onClick?: () => void\n}): ReactElement {\n  const { select } = _useStandaloneLocale()\n  const surface = CONSOLE_SURFACE_TONES[tone]\n\n  return (\n    <Card\n      className={cn(\n        'group relative overflow-hidden shadow-theme-xs transition-all',\n        onClick && 'cursor-pointer hover:shadow-theme-sm',\n        onClick && surface.hoverBorder,\n      )}\n      role={onClick ? 'button' : undefined}\n      tabIndex={onClick ? 0 : undefined}\n      aria-label={onClick ? select(`${title}，点击筛选`, `${title}, click to filter`) : undefined}\n      onClick={onClick}\n      onKeyDown={(e) => {\n        if (onClick && (e.key === 'Enter' || e.key === ' ')) {\n          e.preventDefault()\n          onClick()\n        }\n      }}\n    >\n      <div\n        className={cn('absolute inset-x-0 top-0 h-0.5 opacity-80', surface.accent)}\n        aria-hidden\n      />\n      <CardContent className=\"flex items-start justify-between gap-3 p-4 pt-[calc(1rem+2px)]\">\n        <div className=\"flex min-w-0 items-start gap-3\">\n          <span\n            className={cn(\n              'inline-flex size-10 shrink-0 items-center justify-center rounded-lg',\n              surface.icon,\n            )}\n          >\n            <Icon className=\"size-5\" aria-hidden />\n          </span>\n          <div className=\"min-w-0\">\n            <p className=\"text-theme-sm font-medium text-gray-500 dark:text-gray-400\">{title}</p>\n            <p className=\"mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-gray-900 dark:text-white/90\">\n              {value}\n            </p>\n            {hint ? (\n              <p className=\"mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400\">{hint}</p>\n            ) : null}\n          </div>\n        </div>\n        {onClick ? (\n          <ChevronRight\n            className={cn(\n              'mt-1 size-4 shrink-0 text-gray-300 transition-transform group-hover:translate-x-0.5 dark:text-gray-600',\n              surface.hoverChevron,\n            )}\n            aria-hidden\n          />\n        ) : null}\n      </CardContent>\n    </Card>\n  )\n}\n\nexport type ConsoleQuickLinkDensity = 'default' | 'compact'\n\nexport function ConsoleQuickLink({\n  title,\n  description,\n  href,\n  renderLink = renderAnchor,\n  icon: Icon,\n  tone = 'brand',\n  density = 'default',\n  className,\n}: {\n  title: string\n  description: string\n  href: string\n  renderLink?: LinkRenderer\n  icon: LucideIcon\n  tone?: ConsoleSurfaceTone\n  /** 卡片密度：`default` 标准或 `compact` 紧凑单行截断（杜绝窄列单字孤行换行） */\n  density?: ConsoleQuickLinkDensity\n  className?: string\n}): ReactNode {\n  const surface = CONSOLE_SURFACE_TONES[tone]\n  const isCompact = density === 'compact'\n  return renderLink({\n    href,\n    'data-slot': 'console-quick-link',\n    'data-density': density,\n    className: cn(\n      'group flex h-full items-center rounded-xl border border-gray-200 bg-white shadow-theme-xs transition-all hover:shadow-theme-sm focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/20 dark:border-gray-800 dark:bg-white/[0.03]',\n      isCompact ? 'gap-2.5 p-3' : 'gap-3 p-4',\n      surface.hoverBorder,\n      className,\n    ),\n    children: (\n      <>\n        <span\n          className={cn(\n            'inline-flex shrink-0 items-center justify-center rounded-lg',\n            isCompact ? 'size-9' : 'size-10',\n            surface.icon,\n          )}\n        >\n          <Icon className={isCompact ? 'size-4' : 'size-5'} aria-hidden />\n        </span>\n        <span className=\"min-w-0 flex-1\">\n          <span className=\"block truncate text-sm font-semibold text-gray-900 dark:text-white/90\">\n            {title}\n          </span>\n          <span\n            title={isCompact ? description : undefined}\n            className={cn(\n              'mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400',\n              isCompact && 'truncate',\n            )}\n          >\n            {description}\n          </span>\n        </span>\n        <ChevronRight\n          className={cn(\n            'size-4 shrink-0 text-gray-300 transition-transform group-hover:translate-x-0.5 dark:text-gray-600',\n            surface.hoverChevron,\n          )}\n          aria-hidden\n        />\n      </>\n    ),\n  })\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "console-surface",
+    "legacySlug": "vela-console-surface",
+    "aliases": [
+      "vela-console-surface"
+    ],
+    "version": "2.0.2",
+    "sha256": "76cc83fcb30c9bea",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/layouts/console-surface.tsx",
+    "importPath": "@/components/vela/ui/console-surface",
+    "exports": [
+      "CONSOLE_SURFACE_TONES",
+      "ConsoleMetricCard",
+      "ConsoleQuickLink",
+      "ConsoleQuickLinkDensity",
+      "ConsoleSurfaceTone"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "aliasedFrom": "vela-console-surface"
+  }
+}

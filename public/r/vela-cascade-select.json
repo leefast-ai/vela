@@ -1,0 +1,74 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cascade-select",
+  "type": "registry:ui",
+  "title": "Cascade Select",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/cascade-select.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/cascade-select",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/popover.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "color-brand-800": "#252dae",
+      "color-error-500": "#f04438",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/cascade-select.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/cascade-select.tsx",
+      "content": "// @vela-source: cascade-select @2.0.2 sha256:a53dabcaedf0e3dc\n'use client';\n\nimport { useEffect, useMemo, useState, type AriaAttributes, type ReactNode } from 'react'\nimport { Check, ChevronDown, ChevronRight, X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Popover, PopoverContent, PopoverTrigger } from '@/components/vela/ui/popover'\n\nexport interface CascadeSelectLabels {\n  placeholder: string\n  emptyMessage: string\n  clearSelection: string\n}\n\nexport const DEFAULT_CASCADE_SELECT_LABELS: CascadeSelectLabels = {\n  placeholder: \"Select hierarchy…\",\n  emptyMessage: \"No options available\",\n  clearSelection: \"Clear selection\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof CascadeSelectLabels>> = {\n  \"Select hierarchy…\": \"placeholder\",\n  \"No options available\": \"emptyMessage\",\n  \"Clear selection\": \"clearSelection\",\n}\nfunction _useStandaloneLocale(labels?: Partial<CascadeSelectLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface CascadeOption {\n  value: string\n  label: string\n  description?: string\n  icon?: ReactNode\n  disabled?: boolean\n  children?: readonly CascadeOption[]\n}\n\nfunction findPathByValue(\n  options: readonly CascadeOption[],\n  targetValue: string,\n): CascadeOption[] | null {\n  if (!targetValue) return null\n  for (const item of options) {\n    if (item.value === targetValue) return [item]\n    if (item.children?.length) {\n      const sub = findPathByValue(item.children, targetValue)\n      if (sub) return [item, ...sub]\n    }\n  }\n  return null\n}\n\nexport interface CascadeSelectProps extends AriaAttributes {\n  id?: string\n  options: readonly CascadeOption[]\n  value?: string\n  defaultValue?: string\n  onChange?: (value: string, path: CascadeOption[]) => void\n  changeOnSelect?: boolean\n  separator?: string\n  clearable?: boolean\n  placeholder?: string\n  emptyMessage?: ReactNode\n  disabled?: boolean\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<CascadeSelectLabels>\n}\n\nexport function CascadeSelect({\n  id,\n  options,\n  value: controlledValue,\n  defaultValue = '',\n  onChange,\n  changeOnSelect = false,\n  separator = ' / ',\n  clearable = true,\n  placeholder,\n  emptyMessage,\n  disabled = false,\n  className,\n  labels, ...aria\n}: CascadeSelectProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedPlaceholder = placeholder ?? select('请选择层级…', 'Select hierarchy…')\n  const resolvedEmptyMessage = emptyMessage ?? select('暂无可选项', 'No options available')\n  const [internal, setInternal] = useState(defaultValue)\n  const currentValue = controlledValue ?? internal\n  const [open, setOpen] = useState(false)\n\n  const selectedPath = useMemo(\n    () => findPathByValue(options, currentValue) ?? [],\n    [options, currentValue],\n  )\n\n  const [activePath, setActivePath] = useState<string[]>(() =>\n    selectedPath.map((o) => o.value),\n  )\n\n  useEffect(() => {\n    if (selectedPath.length > 0) {\n      setActivePath(selectedPath.map((o) => o.value))\n    }\n  }, [selectedPath])\n\n  const columns = useMemo(() => {\n    const cols: { level: number; items: readonly CascadeOption[] }[] = [\n      { level: 0, items: options },\n    ]\n    let currentList = options\n    for (let lvl = 0; lvl < activePath.length; lvl++) {\n      const activeVal = activePath[lvl]\n      const matched = currentList.find((o) => o.value === activeVal)\n      if (matched?.children && matched.children.length > 0) {\n        cols.push({ level: lvl + 1, items: matched.children })\n        currentList = matched.children\n      } else {\n        break\n      }\n    }\n    return cols\n  }, [activePath, options])\n\n  const commitSelection = (val: string, path: CascadeOption[]) => {\n    if (controlledValue === undefined) setInternal(val)\n    onChange?.(val, path)\n  }\n\n  const handleItemClick = (level: number, option: CascadeOption) => {\n    if (option.disabled) return\n    const nextActiveKeys = [...activePath.slice(0, level), option.value]\n    setActivePath(nextActiveKeys)\n\n    const resolvedChain: CascadeOption[] = []\n    let list = options\n    for (const k of nextActiveKeys) {\n      const found = list.find((o) => o.value === k)\n      if (!found) break\n      resolvedChain.push(found)\n      list = found.children ?? []\n    }\n\n    const isLeaf = !option.children || option.children.length === 0\n    if (isLeaf) {\n      commitSelection(option.value, resolvedChain)\n      setOpen(false)\n    } else if (changeOnSelect) {\n      commitSelection(option.value, resolvedChain)\n    }\n  }\n\n  const displayText =\n    selectedPath.length > 0\n      ? selectedPath.map((o) => o.label).join(separator)\n      : currentValue || ''\n  const showClear = clearable && Boolean(displayText) && !disabled\n  const isInvalid = Boolean(aria['aria-invalid'] && aria['aria-invalid'] !== 'false')\n\n  return (\n    <Popover open={open && !disabled} onOpenChange={setOpen}>\n      <div className=\"relative w-full\">\n        <PopoverTrigger asChild>\n          <button\n            {...aria}\n            id={id}\n            type=\"button\"\n            role=\"combobox\"\n            disabled={disabled}\n            aria-expanded={open}\n            className={cn(\n              'flex h-11 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3.5 text-left text-sm shadow-theme-xs transition-colors outline-hidden dark:bg-gray-900',\n              showClear && 'pr-14',\n              isInvalid\n                ? 'border-error-500 focus-visible:ring-3 focus-visible:ring-error-500/20'\n                : 'border-gray-300 focus-visible:border-brand-300 focus-visible:ring-3 focus-visible:ring-brand-500/20 dark:border-gray-700 dark:focus-visible:border-brand-800',\n              disabled && 'cursor-not-allowed bg-gray-100 opacity-45 dark:bg-gray-800',\n              className,\n            )}\n          >\n            <span\n              className={cn(\n                'min-w-0 flex-1 truncate',\n                displayText ? 'text-gray-800 dark:text-white/90' : 'text-gray-400 dark:text-gray-500',\n              )}\n            >\n              {displayText || resolvedPlaceholder}\n            </span>\n            <ChevronDown\n              className={cn(\n                'size-4 shrink-0 text-gray-400 transition-transform dark:text-gray-500',\n                open && 'rotate-180',\n              )}\n            />\n          </button>\n        </PopoverTrigger>\n\n        {showClear ? (\n          <button\n            type=\"button\"\n            aria-label={select('清空联级选择', 'Clear selection')}\n            onClick={(e) => {\n              e.stopPropagation()\n              setActivePath([])\n              commitSelection('', [])\n            }}\n            className=\"absolute right-8 top-1/2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-gray-200\"\n          >\n            <X className=\"size-3.5\" />\n          </button>\n        ) : null}\n      </div>\n\n      <PopoverContent\n        align=\"start\"\n        onCloseAutoFocus={(e) => {\n          if (document.activeElement && document.activeElement !== document.body) {\n            e.preventDefault()\n          }\n        }}\n        className=\"w-auto max-w-[calc(100vw-1.5rem)] overflow-x-auto p-0\"\n      >\n        {options.length === 0 ? (\n          <div className=\"px-6 py-4 text-xs text-gray-500 dark:text-gray-400\">{resolvedEmptyMessage}</div>\n        ) : (\n          <div className=\"flex divide-x divide-gray-100 dark:divide-gray-800\">\n            {columns.map(({ level, items }) => (\n              <ul\n                key={level}\n                role=\"listbox\"\n                aria-label={select(`第 ${level + 1} 级选项`, `Level ${level + 1} options`)}\n                className=\"custom-scrollbar max-h-64 min-w-42 overflow-y-auto p-1.5 space-y-0.5\"\n              >\n                {items.map((opt) => {\n                  const hasSub = Boolean(opt.children && opt.children.length > 0)\n                  const isActiveBranch = activePath[level] === opt.value\n                  const isSelectedLeaf = currentValue === opt.value\n\n                  return (\n                    <li key={opt.value} role=\"presentation\">\n                      <button\n                        type=\"button\"\n                        role=\"option\"\n                        aria-selected={isActiveBranch || isSelectedLeaf}\n                        aria-disabled={opt.disabled || undefined}\n                        disabled={opt.disabled}\n                        onClick={() => handleItemClick(level, opt)}\n                        className={cn(\n                          'flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45',\n                          isActiveBranch || isSelectedLeaf\n                            ? 'bg-brand-50 font-medium text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'\n                            : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5',\n                        )}\n                      >\n                        <span className=\"flex min-w-0 items-center gap-2\">\n                          {opt.icon ? (\n                            <span className=\"inline-flex shrink-0 [&_svg]:size-4\">{opt.icon}</span>\n                          ) : null}\n                          <span className=\"truncate\">{opt.label}</span>\n                        </span>\n                        {hasSub ? (\n                          <ChevronRight className=\"size-4 shrink-0 text-gray-400\" />\n                        ) : isSelectedLeaf ? (\n                          <Check className=\"size-4 shrink-0 text-brand-600 dark:text-brand-400\" />\n                        ) : null}\n                      </button>\n                    </li>\n                  )\n                })}\n              </ul>\n            ))}\n          </div>\n        )}\n      </PopoverContent>\n    </Popover>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "cascade-select",
+    "legacySlug": "vela-cascade-select",
+    "aliases": [
+      "vela-cascade-select"
+    ],
+    "version": "2.0.2",
+    "sha256": "a53dabcaedf0e3dc",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/cascade-select.tsx",
+    "importPath": "@/components/vela/ui/cascade-select",
+    "exports": [
+      "CascadeOption",
+      "CascadeSelect",
+      "CascadeSelectLabels",
+      "CascadeSelectProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "CascadeSelectLabels",
+    "aliasedFrom": "vela-cascade-select"
+  }
+}

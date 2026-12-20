@@ -1,0 +1,87 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "order-tracker",
+  "type": "registry:ui",
+  "title": "Order Tracker",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/order-tracker.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/order-tracker",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/drawn-check.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5"
+    },
+    "light": {
+      "vela-border": "rgb(0 0 0 / 0.08)",
+      "vela-fg": "#18181b",
+      "vela-fg-muted": "#535358",
+      "vela-shadow-card": "0 0 0 1px rgb(0 0 0 / 0.115), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.05)",
+      "vela-subtle": "#f4f4f5",
+      "vela-surface": "#ffffff"
+    },
+    "dark": {
+      "vela-border": "rgb(255 255 255 / 0.11)",
+      "vela-fg": "#ededed",
+      "vela-fg-muted": "#a1a1aa",
+      "vela-shadow-card": "0 0 0 1px rgb(255 255 255 / 0.13), 0 4px 16px rgb(0 0 0 / 0.4)",
+      "vela-subtle": "#1c1c1c",
+      "vela-surface": "#222222"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/order-tracker.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/order-tracker.tsx",
+      "content": "// @vela-source: order-tracker @2.0.2 sha256:94aa9e6b32ec0e9f\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { ChevronDown, Copy, Package } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport { DrawnCheck } from '@/lib/vela/drawn-check'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface OrderTrackerLabels {\n  vl88294102: string\n  copyTrackingNumber: string\n  copied: string\n  copyId: string\n  hideScanLog: string\n  viewScanLog: string\n}\n\nexport const DEFAULT_ORDER_TRACKER_LABELS: OrderTrackerLabels = {\n  vl88294102: \"VL-8829-4102\",\n  copyTrackingNumber: \"Copy tracking number\",\n  copied: \"Copied\",\n  copyId: \"Copy ID\",\n  hideScanLog: \"Hide scan log\",\n  viewScanLog: \"View scan log\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof OrderTrackerLabels>> = {\n  \"VL-8829-4102\": \"vl88294102\",\n  \"Copy tracking number\": \"copyTrackingNumber\",\n  \"Copied\": \"copied\",\n  \"Copy ID\": \"copyId\",\n  \"Hide scan log\": \"hideScanLog\",\n  \"View scan log\": \"viewScanLog\",\n}\nfunction _useStandaloneLocale(labels?: Partial<OrderTrackerLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface OrderScanEvent {\n  time: string\n  location: string\n  detail: string\n}\n\nexport interface OrderTrackerProps extends React.HTMLAttributes<HTMLDivElement> {\n  /** 当前所处步骤索引 0..4（默认 2，即第 3 步运输中） */\n  currentStep?: number\n  /** 5 个步骤标签覆盖 */\n  steps?: readonly string[]\n  /** 运单编号 */\n  trackingNumber?: string\n  /** 扫描轨迹明细 */\n  scanLogs?: readonly OrderScanEvent[]\n  /** 默认展开轨迹 */\n  defaultExpanded?: boolean\n  /** 画廊悬停微剧本演示：沿轨道顺序推进物流节点 */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<OrderTrackerLabels>\n}\n\nexport const OrderTracker = React.forwardRef<HTMLDivElement, OrderTrackerProps>(\n  (\n    {\n      currentStep = 2,\n      steps,\n      trackingNumber,\n      scanLogs,\n      defaultExpanded = false,\n      playing = false,\n      className,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { locale, isEn, select } = _useStandaloneLocale(labels)\n    const reducedMotion = useReducedMotionSafe()\n    const [expanded, setExpanded] = React.useState(defaultExpanded)\n    const [copied, setCopied] = React.useState(false)\n    const [demoStep, setDemoStep] = React.useState<number | null>(null)\n\n    const defaultSteps = React.useMemo<readonly string[]>(\n      () =>\n        isEn\n          ? ['Ordered', 'Packed', 'In Transit', 'Out for Delivery', 'Delivered']\n          : ['已下单', '已打包', '运输中', '派送中', '已签收'],\n      [isEn],\n    )\n\n    const defaultLogs = React.useMemo<readonly OrderScanEvent[]>(\n      () =>\n        isEn\n          ? [\n              { time: '14:22', location: 'Shanghai Hub', detail: 'Departed regional sorting facility' },\n              { time: '09:10', location: 'Suzhou Depot', detail: 'Parcel sealed & manifest verified' },\n              { time: 'Yesterday', location: 'Online Store', detail: 'Order confirmed & label printed' },\n            ]\n          : [\n              { time: '14:22', location: '上海分拨中心', detail: '已发出，下一站华东转运枢纽' },\n              { time: '09:10', location: '苏州前置仓', detail: '打包完成并完成电子面单校验' },\n              { time: '昨日', location: '官方商城', detail: '订单确认，等待揽收出库' },\n            ],\n      [isEn],\n    )\n\n    const resolvedSteps = steps ?? defaultSteps\n    const resolvedLogs = scanLogs ?? defaultLogs\n    const resolvedTracking = trackingNumber ?? (select('SF-8829-4102', 'VL-8829-4102'))\n    const maxStepIndex = Math.max(1, resolvedSteps.length - 1)\n    const activeStep = Math.max(0, Math.min(maxStepIndex, demoStep ?? currentStep))\n    const progressPercent = (activeStep / maxStepIndex) * 100\n\n    React.useEffect(() => {\n      if (!playing) {\n        setDemoStep(null)\n        return\n      }\n      let next = Math.min(maxStepIndex, currentStep + 1)\n      setDemoStep(next)\n      const timer = window.setInterval(() => {\n        next = next >= maxStepIndex ? 0 : next + 1\n        setDemoStep(next)\n      }, 1150)\n      return () => {\n        window.clearInterval(timer)\n        setDemoStep(null)\n      }\n    }, [playing, currentStep, maxStepIndex])\n\n    const handleCopyTracking = () => {\n      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {\n        void navigator.clipboard.writeText(resolvedTracking).catch(() => {})\n      }\n      setCopied(true)\n      window.setTimeout(() => setCopied(false), 1600)\n    }\n\n    return (\n      <div\n        ref={ref}\n        data-slot=\"order-tracker\"\n        data-step={activeStep}\n        data-locale={locale}\n        data-playing={playing ? 'true' : 'false'}\n        className={cn(\n          'flex flex-col gap-3.5 rounded-2xl border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-surface,#ffffff)] p-4 text-[var(--vela-fg,#18181b)] shadow-[var(--vela-shadow-card)] dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-surface,#222222)] dark:text-[var(--vela-fg,#ededed)]',\n          className,\n        )}\n        {...props}\n      >\n        <div className=\"flex flex-wrap items-center justify-between gap-2\">\n          <div className=\"flex items-center gap-2\">\n            <span className=\"inline-flex size-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400\">\n              <Package className=\"size-4\" />\n            </span>\n            <div>\n              <div className=\"text-xs font-semibold\">\n                {resolvedSteps[activeStep]}\n              </div>\n              <div className=\"font-mono text-[11px] text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                {resolvedTracking}\n              </div>\n            </div>\n          </div>\n\n          <button\n            type=\"button\"\n            onClick={handleCopyTracking}\n            aria-label={select('复制运单号', 'Copy tracking number')}\n            className=\"inline-flex items-center gap-1 rounded-full border border-[var(--vela-border,rgba(0,0,0,0.08))] bg-[var(--vela-subtle,#f4f4f5)] px-2.5 py-1 text-[11px] font-medium text-[var(--vela-fg,#18181b)] transition-colors hover:border-brand-300 hover:text-brand-600 dark:border-[var(--vela-border,rgba(255,255,255,0.11))] dark:bg-[var(--vela-subtle,#1c1c1c)] dark:text-[var(--vela-fg,#ededed)]\"\n          >\n            {copied ? (\n              <>\n                <DrawnCheck size={12} />\n                <span>{select('已复制', 'Copied')}</span>\n              </>\n            ) : (\n              <>\n                <Copy className=\"size-3\" />\n                <span>{select('复制单号', 'Copy ID')}</span>\n              </>\n            )}\n          </button>\n        </div>\n\n        {/* 5-step horizontal progress rail */}\n        <div className=\"relative pt-2 pb-1\">\n          <div className=\"relative mx-2 h-1.5 rounded-full bg-[var(--vela-subtle,#f4f4f5)] dark:bg-[var(--vela-subtle,#1c1c1c)]\">\n            <motion.div\n              data-slot=\"order-tracker-fill\"\n              animate={{ width: `${progressPercent}%` }}\n              transition={reducedMotion ? { duration: 0 } : VELA_SPRING.smooth}\n              className=\"h-full rounded-full bg-brand-600 dark:bg-brand-500\"\n            />\n            <motion.span\n              aria-hidden=\"true\"\n              data-slot=\"order-tracker-dot\"\n              animate={{ left: `${progressPercent}%` }}\n              transition={reducedMotion ? { duration: 0 } : VELA_SPRING.smooth}\n              className=\"absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand-600 shadow-[0_0_0_4px_rgba(70,95,255,0.18)] dark:border-[#222222] dark:bg-brand-400\"\n            />\n          </div>\n\n          <ol className=\"mt-3 grid grid-cols-5 gap-1 text-center\">\n            {resolvedSteps.map((stepLabel, idx) => {\n              const reached = idx <= activeStep\n              const current = idx === activeStep\n              return (\n                <li\n                  key={stepLabel}\n                  className={cn(\n                    'truncate text-[10px] font-medium transition-colors',\n                    current\n                      ? 'font-semibold text-brand-600 dark:text-brand-400'\n                      : reached\n                        ? 'text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg,#ededed)]'\n                        : 'text-[var(--vela-fg-muted,#535358)] opacity-65 dark:text-[var(--vela-fg-muted,#a1a1aa)]',\n                  )}\n                >\n                  {stepLabel}\n                </li>\n              )\n            })}\n          </ol>\n        </div>\n\n        {/* Expandable scan log */}\n        <div className=\"border-t border-[var(--vela-border,rgba(0,0,0,0.06))] pt-2 dark:border-[var(--vela-border,rgba(255,255,255,0.08))]\">\n          <button\n            type=\"button\"\n            aria-expanded={expanded}\n            onClick={() => setExpanded((e) => !e)}\n            className=\"flex w-full items-center justify-between text-[11px] font-medium text-[var(--vela-fg-muted,#535358)] transition-colors hover:text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg-muted,#a1a1aa)] dark:hover:text-white\"\n          >\n            <span>\n              {expanded\n                ? select('收起物流轨迹', 'Hide scan log')\n                : select('查看物流轨迹', 'View scan log')}\n            </span>\n            <ChevronDown\n              className={cn('size-3.5 transition-transform duration-200', expanded && 'rotate-180')}\n            />\n          </button>\n\n          <AnimatePresence initial={false}>\n            {expanded ? (\n              <motion.ul\n                data-slot=\"order-tracker-logs\"\n                initial={reducedMotion ? false : { opacity: 0, height: 0 }}\n                animate={{ opacity: 1, height: 'auto' }}\n                exit={reducedMotion ? undefined : { opacity: 0, height: 0 }}\n                transition={reducedMotion ? { duration: 0 } : VELA_SPRING.smooth}\n                className=\"mt-2 space-y-2 overflow-hidden text-[11px]\"\n              >\n                {resolvedLogs.map((log, idx) => (\n                  <li key={`${log.time}-${idx}`} className=\"flex items-start justify-between gap-2\">\n                    <div className=\"min-w-0\">\n                      <span className=\"font-semibold text-[var(--vela-fg,#18181b)] dark:text-[var(--vela-fg,#ededed)]\">\n                        {log.location}\n                      </span>\n                      <span className=\"mx-1.5 text-[var(--vela-fg-muted,#535358)]\">·</span>\n                      <span className=\"text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                        {log.detail}\n                      </span>\n                    </div>\n                    <span className=\"shrink-0 font-mono text-[10px] text-[var(--vela-fg-muted,#535358)] dark:text-[var(--vela-fg-muted,#a1a1aa)]\">\n                      {log.time}\n                    </span>\n                  </li>\n                ))}\n              </motion.ul>\n            ) : null}\n          </AnimatePresence>\n        </div>\n      </div>\n    )\n  },\n)\n\nOrderTracker.displayName = 'OrderTracker'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "order-tracker",
+    "legacySlug": "vela-order-tracker",
+    "aliases": [
+      "vela-order-tracker"
+    ],
+    "version": "2.0.2",
+    "sha256": "94aa9e6b32ec0e9f",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/order-tracker.tsx",
+    "importPath": "@/components/vela/ui/order-tracker",
+    "exports": [
+      "OrderScanEvent",
+      "OrderTracker",
+      "OrderTrackerLabels",
+      "OrderTrackerProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "OrderTrackerLabels"
+  }
+}

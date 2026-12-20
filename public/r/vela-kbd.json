@@ -1,0 +1,104 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/kbd.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/kbd",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-specular": "var(--v-specular)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-specular": "oklch(1.000 0.000 0 / 0.68)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-specular": "oklch(1.000 0.000 0 / 0.14)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/kbd.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/kbd.tsx",
+      "content": "// @vela-source: kbd @2.0.2 sha256:9c9568c579456f32\n'use client';\n\nimport * as React from 'react'\nimport { cva, type VariantProps } from 'class-variance-authority'\nimport { motion } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nconst kbdVariants = cva(\n  'inline-flex shrink-0 select-none items-center justify-center rounded-md font-mono font-medium leading-none tracking-tight transition-[background-color,color,border-color,box-shadow] duration-150',\n  {\n    variants: {\n      variant: {\n        default:\n          'border border-v-border-strong border-b-2 bg-v-subtle text-v-fg shadow-[inset_0_1px_0_var(--v-specular)]',\n        subtle:\n          'bg-v-muted text-v-fg-muted',\n        outline:\n          'border border-v-border-strong bg-v-surface text-v-fg-muted backdrop-blur-[var(--v-glass-blur,0px)]',\n      },\n      size: {\n        xs: 'min-h-4.5 min-w-4.5 px-1 text-[10px]',\n        sm: 'min-h-5.5 min-w-5.5 px-1.5 text-[11px]',\n        md: 'min-h-6.5 min-w-6.5 px-2 text-xs',\n      },\n    },\n    defaultVariants: {\n      variant: 'default',\n      size: 'sm',\n    },\n  },\n)\n\nconst KEY_ALIAS_MAP: Record<string, readonly string[]> = {\n  '⌘': ['meta'],\n  cmd: ['meta'],\n  command: ['meta'],\n  meta: ['meta'],\n  '⌃': ['control'],\n  ctrl: ['control'],\n  control: ['control'],\n  '⌥': ['alt'],\n  opt: ['alt'],\n  option: ['alt'],\n  alt: ['alt'],\n  '⇧': ['shift'],\n  shift: ['shift'],\n  '↵': ['enter'],\n  '⏎': ['enter'],\n  return: ['enter'],\n  enter: ['enter'],\n  esc: ['escape'],\n  escape: ['escape'],\n  '⌫': ['backspace'],\n  backspace: ['backspace'],\n  del: ['delete'],\n  delete: ['delete'],\n  tab: ['tab'],\n  '⇥': ['tab'],\n  space: [' ', 'space'],\n  '␣': [' ', 'space'],\n  '↑': ['arrowup'],\n  '↓': ['arrowdown'],\n  '←': ['arrowleft'],\n  '→': ['arrowright'],\n}\n\nfunction normalizeKeyToken(label: React.ReactNode): string[] {\n  if (typeof label !== 'string' && typeof label !== 'number') return []\n  const token = String(label).trim().toLowerCase()\n  if (!token) return []\n  return [...(KEY_ALIAS_MAP[token] ?? [token])]\n}\n\nfunction useKeyPressed(tokens: readonly string[], listen: boolean): boolean {\n  const [pressed, setPressed] = React.useState(false)\n  const tokenKey = tokens.join('|')\n\n  React.useEffect(() => {\n    if (!listen || tokens.length === 0 || typeof window === 'undefined') {\n      setPressed(false)\n      return\n    }\n    const targetSet = new Set(tokens)\n    const onKeyDown = (event: KeyboardEvent) => {\n      const k = event.key?.toLowerCase()\n      if (k && targetSet.has(k)) {\n        setPressed(true)\n      }\n    }\n    const onKeyUp = (event: KeyboardEvent) => {\n      const k = event.key?.toLowerCase()\n      if (k && targetSet.has(k)) {\n        setPressed(false)\n      }\n    }\n    const onBlur = () => setPressed(false)\n\n    window.addEventListener('keydown', onKeyDown)\n    window.addEventListener('keyup', onKeyUp)\n    window.addEventListener('blur', onBlur)\n    return () => {\n      window.removeEventListener('keydown', onKeyDown)\n      window.removeEventListener('keyup', onKeyUp)\n      window.removeEventListener('blur', onBlur)\n    }\n  }, [listen, tokenKey])\n\n  return pressed\n}\n\ninterface SingleKbdProps {\n  label: React.ReactNode\n  variant?: VariantProps<typeof kbdVariants>['variant']\n  size?: VariantProps<typeof kbdVariants>['size']\n  listen: boolean\n  active?: boolean\n  className?: string\n  restProps?: React.HTMLAttributes<HTMLElement>\n}\n\nfunction SingleKbd({\n  label,\n  variant,\n  size,\n  listen,\n  active,\n  className,\n  restProps,\n}: SingleKbdProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const tokens = React.useMemo(() => normalizeKeyToken(label), [label])\n  const detected = useKeyPressed(tokens, listen && active === undefined)\n  const isPressed = active ?? detected\n\n  return (\n    <motion.kbd\n      data-slot=\"kbd\"\n      data-pressed={isPressed ? 'true' : 'false'}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      animate={\n        reducedMotion\n          ? { opacity: isPressed ? 0.78 : 1 }\n          : { y: isPressed ? 1.5 : 0, scale: isPressed ? 0.95 : 1 }\n      }\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n      className={cn(\n        kbdVariants({ variant, size }),\n        isPressed &&\n          'border-v-accent/60 bg-v-accent-soft text-v-accent-text shadow-none',\n        className,\n      )}\n      {...(restProps as Record<string, unknown>)}\n    >\n      {label}\n    </motion.kbd>\n  )\n}\n\nexport interface KbdProps\n  extends React.HTMLAttributes<HTMLElement>,\n    VariantProps<typeof kbdVariants> {\n  keys?: readonly React.ReactNode[]\n  separator?: React.ReactNode\n  /** Listen to live keyboard keydown/keyup events to depress matching keycaps (default true) */\n  listen?: boolean\n  /** Controlled active/pressed visual override */\n  pressed?: boolean\n}\n\nexport function Kbd({\n  keys,\n  separator,\n  variant,\n  size,\n  listen = true,\n  pressed,\n  className,\n  children,\n  ...props\n}: KbdProps) {\n  const reducedMotion = useReducedMotionSafe()\n\n  if (keys && keys.length > 0) {\n    return (\n      <span\n        data-slot=\"kbd-combo\"\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn('inline-flex items-center gap-1', className)}\n        {...props}\n      >\n        {keys.map((keyItem, idx) => (\n          <span key={idx} className=\"inline-flex items-center gap-1\">\n            {idx > 0 && separator ? (\n              <span className=\"text-[10px] text-v-fg-subtle\">{separator}</span>\n            ) : null}\n            <SingleKbd\n              label={keyItem}\n              variant={variant}\n              size={size}\n              listen={listen}\n              active={pressed}\n            />\n          </span>\n        ))}\n      </span>\n    )\n  }\n\n  return (\n    <SingleKbd\n      label={children}\n      variant={variant}\n      size={size}\n      listen={listen}\n      active={pressed}\n      className={className}\n      restProps={props}\n    />\n  )\n}\n\nexport function KbdGroup({\n  className,\n  children,\n  ...props\n}: React.HTMLAttributes<HTMLSpanElement>) {\n  return (\n    <span\n      data-slot=\"kbd-group\"\n      className={cn('inline-flex items-center gap-1', className)}\n      {...props}\n    >\n      {children}\n    </span>\n  )\n}\n\nexport { kbdVariants }\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "kbd",
+    "legacySlug": "vela-kbd",
+    "aliases": [
+      "vela-kbd"
+    ],
+    "version": "2.0.2",
+    "sha256": "9c9568c579456f32",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/kbd.tsx",
+    "importPath": "@/components/vela/ui/kbd",
+    "exports": [
+      "Kbd",
+      "KbdGroup",
+      "KbdProps",
+      "kbdVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false,
+    "aliasedFrom": "vela-kbd"
+  }
+}

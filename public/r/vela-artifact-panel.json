@@ -1,0 +1,127 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "artifact-panel",
+  "type": "registry:component",
+  "title": "Artifact Panel",
+  "description": "Standalone @vela/ai module (ai/src/chat/artifact-panel.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/artifact-panel — Requires @tailwindcss/typography (@plugin \"@tailwindcss/typography\";).",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [
+    "@tailwindcss/typography"
+  ],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-code-bg": "var(--v-code-bg)",
+      "color-v-code-fg": "var(--v-code-fg)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-card": "var(--v-shadow-card)",
+      "shadow-v-overlay": "var(--v-shadow-overlay)"
+    },
+    "light": {
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-code-bg": "oklch(0.175 0.010 265)",
+      "v-code-fg": "oklch(0.945 0.006 260)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), 0 8px 20px -4px oklch(0.15 0.01 260 / 0.12), 0 20px 44px -8px oklch(0.15 0.01 260 / 0.14)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-code-bg": "oklch(0.145 0.008 265)",
+      "v-code-fg": "oklch(0.955 0.005 260)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-shadow-overlay": "0 0 0 1px var(--v-border-strong), inset 0 1px 0 0 oklch(1 0 0 / 0.08), 0 12px 28px -4px oklch(0 0 0 / 0.55), 0 24px 48px -8px oklch(0 0 0 / 0.65)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/artifact-panel.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/artifact-panel.tsx",
+      "content": "// @vela-source: artifact-panel @2.0.2 sha256:1eaf45deed966c4e\n'use client';\n\nimport { useEffect, useRef, useState, type ReactNode } from 'react'\nimport {\n  Check,\n  ChevronDown,\n  Code2,\n  Copy,\n  Download,\n  Eye,\n  FileCode2,\n  FileText,\n  PanelRightClose,\n  PanelRightOpen,\n  Table2,\n} from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { Button } from '@/components/vela/ui/button'\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface ArtifactPanelLabels {\n  expandArtifactPanel: string\n  expand: string\n  switchVersion: string\n  versionList: string\n  switchArtifactView: string\n  preview: string\n  source: string\n  sourceCopied: string\n  copySource: string\n  copied: string\n  copy: string\n  downloadArtifact: string\n  download: string\n  collapseArtifactPanel: string\n  noPreviewAvailable: string\n}\n\nexport const DEFAULT_ARTIFACT_PANEL_LABELS: ArtifactPanelLabels = {\n  expandArtifactPanel: \"Expand artifact panel\",\n  expand: \"Expand\",\n  switchVersion: \"Switch version\",\n  versionList: \"Version list\",\n  switchArtifactView: \"Switch artifact view\",\n  preview: \"Preview\",\n  source: \"Source\",\n  sourceCopied: \"Source copied\",\n  copySource: \"Copy source\",\n  copied: \"Copied\",\n  copy: \"Copy\",\n  downloadArtifact: \"Download artifact\",\n  download: \"Download\",\n  collapseArtifactPanel: \"Collapse artifact panel\",\n  noPreviewAvailable: \"No preview available\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ArtifactPanelLabels>> = {\n  \"Expand artifact panel\": \"expandArtifactPanel\",\n  \"Expand\": \"expand\",\n  \"Switch version\": \"switchVersion\",\n  \"Version list\": \"versionList\",\n  \"Switch artifact view\": \"switchArtifactView\",\n  \"Preview\": \"preview\",\n  \"Source\": \"source\",\n  \"Source copied\": \"sourceCopied\",\n  \"Copy source\": \"copySource\",\n  \"Copied\": \"copied\",\n  \"Copy\": \"copy\",\n  \"Download artifact\": \"downloadArtifact\",\n  \"Download\": \"download\",\n  \"Collapse artifact panel\": \"collapseArtifactPanel\",\n  \"No preview available\": \"noPreviewAvailable\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ArtifactPanelLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type ArtifactType = 'code' | 'document' | 'preview' | 'table' | 'diagram' | 'json'\n\nexport interface ArtifactVersion {\n  id: string\n  label: string\n  timestamp?: string\n  content?: string\n  preview?: ReactNode\n}\n\nexport interface ArtifactPanelProps {\n  /** Artifact 标题 */\n  title: string\n  /** 类型徽章 */\n  type?: ArtifactType\n  /** 语言或格式标签（如 `tsx` / `sql` / `markdown`） */\n  language?: string\n  /** 可选多版本列表 */\n  versions?: readonly ArtifactVersion[]\n  /** 受控当前版本 ID */\n  activeVersionId?: string\n  /** 切换版本回调 */\n  onVersionChange?: (versionId: string) => void\n  /** 源码/纯文本内容 */\n  content?: string\n  /** 渲染态预览节点 */\n  preview?: ReactNode\n  /** 受控视图模式 */\n  mode?: 'preview' | 'source'\n  /** 非受控默认视图模式 */\n  defaultMode?: 'preview' | 'source'\n  /** 模式切换回调 */\n  onModeChange?: (mode: 'preview' | 'source') => void\n  /** 受控展开/收起状态 */\n  open?: boolean\n  /** 非受控默认展开状态 */\n  defaultOpen?: boolean\n  /** 展开/收起回调 */\n  onOpenChange?: (open: boolean) => void\n  /** 一键复制回调 */\n  onCopy?: (content: string) => void | Promise<void>\n  /** 下载回调 */\n  onDownload?: (content: string, filename: string) => void\n  /** 默认下载文件名 */\n  filename?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ArtifactPanelLabels>\n}\n\nconst TYPE_META: Record<ArtifactType, { zh: string; en: string; icon: ReactNode }> = {\n  code: { zh: '代码', en: 'Code', icon: <FileCode2 className=\"size-3.5\" aria-hidden=\"true\" /> },\n  document: { zh: '文档', en: 'Document', icon: <FileText className=\"size-3.5\" aria-hidden=\"true\" /> },\n  preview: { zh: '页面预览', en: 'Preview', icon: <Eye className=\"size-3.5\" aria-hidden=\"true\" /> },\n  table: { zh: '数据表', en: 'Table', icon: <Table2 className=\"size-3.5\" aria-hidden=\"true\" /> },\n  diagram: { zh: '图表', en: 'Diagram', icon: <Eye className=\"size-3.5\" aria-hidden=\"true\" /> },\n  json: { zh: 'JSON', en: 'JSON', icon: <Code2 className=\"size-3.5\" aria-hidden=\"true\" /> },\n}\n\nexport function ArtifactPanel({\n  title,\n  type = 'code',\n  language,\n  versions = [],\n  activeVersionId,\n  onVersionChange,\n  content,\n  preview,\n  mode,\n  defaultMode,\n  onModeChange,\n  open,\n  defaultOpen = true,\n  onOpenChange,\n  onCopy,\n  onDownload,\n  filename,\n  className,\n labels, }: ArtifactPanelProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { isEn, text } = _useStandaloneLocale(labels)\n  const isOpenControlled = open !== undefined\n  const [innerOpen, setInnerOpen] = useState(defaultOpen)\n  const isOpen = isOpenControlled ? open : innerOpen\n\n  const [innerVersionId, setInnerVersionId] = useState(versions[0]?.id ?? '')\n  const currentVersionId = activeVersionId ?? innerVersionId\n  const currentVersion = versions.find((v) => v.id === currentVersionId) ?? versions[0]\n\n  const effectiveContent = currentVersion?.content ?? content ?? ''\n  const effectivePreview = currentVersion?.preview ?? preview\n\n  const initialMode = defaultMode ?? (effectivePreview ? 'preview' : 'source')\n  const isModeControlled = mode !== undefined\n  const [innerMode, setInnerMode] = useState<'preview' | 'source'>(initialMode)\n  const currentMode = isModeControlled ? mode : innerMode\n\n  const [versionMenuOpen, setVersionMenuOpen] = useState(false)\n  const [copied, setCopied] = useState(false)\n  const versionMenuRef = useRef<HTMLDivElement | null>(null)\n  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)\n\n  useEffect(() => {\n    return () => {\n      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)\n    }\n  }, [])\n\n  useEffect(() => {\n    if (!versionMenuOpen) return\n    const handleOutside = (event: MouseEvent) => {\n      if (versionMenuRef.current && !versionMenuRef.current.contains(event.target as Node)) {\n        setVersionMenuOpen(false)\n      }\n    }\n    const handleKey = (event: KeyboardEvent) => {\n      if (event.key === 'Escape') setVersionMenuOpen(false)\n    }\n    document.addEventListener('mousedown', handleOutside)\n    document.addEventListener('keydown', handleKey)\n    return () => {\n      document.removeEventListener('mousedown', handleOutside)\n      document.removeEventListener('keydown', handleKey)\n    }\n  }, [versionMenuOpen])\n\n  const setOpenState = (next: boolean) => {\n    if (!isOpenControlled) setInnerOpen(next)\n    onOpenChange?.(next)\n  }\n\n  const setModeState = (next: 'preview' | 'source') => {\n    if (!isModeControlled) setInnerMode(next)\n    onModeChange?.(next)\n  }\n\n  const handleSelectVersion = (id: string) => {\n    if (activeVersionId === undefined) setInnerVersionId(id)\n    onVersionChange?.(id)\n    setVersionMenuOpen(false)\n  }\n\n  const handleCopy = async () => {\n    try {\n      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {\n        await navigator.clipboard.writeText(effectiveContent)\n      }\n      await onCopy?.(effectiveContent)\n      setCopied(true)\n      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)\n      copyTimerRef.current = setTimeout(() => setCopied(false), 1800)\n    } catch {\n      await onCopy?.(effectiveContent)\n    }\n  }\n\n  const resolvedFilename =\n    filename ?? `${title.replace(/\\s+/g, '-').toLowerCase()}.${language ?? 'txt'}`\n\n  const handleDownload = () => {\n    if (onDownload) {\n      onDownload(effectiveContent, resolvedFilename)\n      return\n    }\n    if (typeof document === 'undefined' || typeof URL === 'undefined') return\n    const blob = new Blob([effectiveContent], { type: 'text/plain;charset=utf-8' })\n    const url = URL.createObjectURL(blob)\n    const link = document.createElement('a')\n    link.href = url\n    link.download = resolvedFilename\n    document.body.appendChild(link)\n    link.click()\n    link.remove()\n    URL.revokeObjectURL(url)\n  }\n\n  const typeMeta = TYPE_META[type]\n  const typeLabel = isEn ? typeMeta.en : typeMeta.zh\n\n  if (!isOpen) {\n    return (\n      <motion.div\n        data-slot=\"artifact-panel\"\n        data-open=\"false\"\n        className={cn(\n          'flex items-center justify-between gap-3 rounded-2xl border border-v-border-hairline bg-v-surface px-4 py-2.5 shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          className,\n        )}\n      \n      initial={reducedMotion ? false : { opacity: 0.96, y: 4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n    >\n        <div className=\"flex min-w-0 items-center gap-2\">\n          <span className=\"flex size-7 shrink-0 items-center justify-center rounded-lg bg-v-accent-soft text-v-accent-text\">\n            {typeMeta.icon}\n          </span>\n          <span className=\"truncate text-sm font-semibold text-v-fg\">\n            {title}\n          </span>\n          <Badge size=\"xs\" variant=\"subtle\" color=\"primary\">\n            {typeLabel}\n          </Badge>\n        </div>\n\n        <Button\n          type=\"button\"\n          size=\"xs\"\n          variant=\"outline\"\n          onClick={() => setOpenState(true)}\n          aria-label={text('展开 Artifact 面板', 'Expand artifact panel')}\n          className=\"h-7 gap-1.5\"\n        >\n          <PanelRightOpen className=\"size-3.5\" aria-hidden=\"true\" />\n          <span>{text('展开面板', 'Expand')}</span>\n        </Button>\n      </motion.div>\n    )\n  }\n\n  return (\n    <aside\n      data-slot=\"artifact-panel\"\n      data-open=\"true\"\n      data-mode={currentMode}\n      aria-label={isEn ? `Artifact: ${title}` : `Artifact：${title}`}\n      className={cn(\n        'flex flex-col overflow-hidden rounded-2xl border border-v-border-hairline bg-v-surface shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n        className,\n      )}\n    >\n      <header className=\"flex flex-wrap items-center justify-between gap-2.5 border-b border-v-border-hairline bg-v-subtle px-4 py-3\">\n        <div className=\"flex min-w-0 items-center gap-2\">\n          <span className=\"flex size-7 shrink-0 items-center justify-center rounded-lg bg-v-accent-soft text-v-accent-text\">\n            {typeMeta.icon}\n          </span>\n          <div className=\"min-w-0\">\n            <div className=\"flex items-center gap-1.5\">\n              <h3 className=\"truncate text-sm font-semibold text-v-fg\">\n                {title}\n              </h3>\n              <Badge size=\"xs\" variant=\"subtle\" color=\"primary\">\n                {typeLabel}\n              </Badge>\n              {language ? (\n                <Badge size=\"xs\" variant=\"subtle\" color=\"light\" className=\"font-mono uppercase\">\n                  {language}\n                </Badge>\n              ) : null}\n            </div>\n          </div>\n        </div>\n\n        <div className=\"flex flex-wrap items-center gap-1.5\">\n          {versions.length > 0 ? (\n            <div ref={versionMenuRef} className=\"relative\">\n              <button\n                type=\"button\"\n                aria-haspopup=\"menu\"\n                aria-expanded={versionMenuOpen}\n                aria-label={text('切换版本', 'Switch version')}\n                onClick={() => setVersionMenuOpen((prev) => !prev)}\n                className=\"inline-flex h-7 items-center gap-1 rounded-lg border bg-v-surface px-2.5 text-xs font-medium hover:bg-v-hover-tint border-v-border-strong text-v-fg\"\n              >\n                <span>{currentVersion?.label ?? 'v1'}</span>\n                <ChevronDown className=\"size-3.5 text-v-fg-subtle\" aria-hidden=\"true\" />\n              </button>\n\n              {versionMenuOpen ? (\n                <div\n                  role=\"menu\"\n                  aria-label={text('版本列表', 'Version list')}\n                  className=\"absolute right-0 z-30 mt-1.5 min-w-36 rounded-xl border bg-v-surface p-1 shadow-v-overlay border-v-border-strong\"\n                >\n                  {versions.map((ver) => {\n                    const selected = ver.id === currentVersion?.id\n                    return (\n                      <button\n                        key={ver.id}\n                        type=\"button\"\n                        role=\"menuitem\"\n                        onClick={() => handleSelectVersion(ver.id)}\n                        className={cn(\n                          'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors',\n                          selected\n                            ? 'bg-v-accent-soft font-medium text-v-accent-text'\n                            : 'hover:bg-v-hover-tint text-v-fg',\n                        )}\n                      >\n                        <span>\n                          <span className=\"block\">{ver.label}</span>\n                          {ver.timestamp ? (\n                            <span className=\"block text-[10px] text-v-fg-subtle\">\n                              {ver.timestamp}\n                            </span>\n                          ) : null}\n                        </span>\n                        {selected ? <Check className=\"size-3.5 shrink-0\" aria-hidden=\"true\" /> : null}\n                      </button>\n                    )\n                  })}\n                </div>\n              ) : null}\n            </div>\n          ) : null}\n\n          <div\n            role=\"tablist\"\n            aria-label={text('Artifact 视图切换', 'Switch artifact view')}\n            className=\"inline-flex rounded-lg border p-0.5 border-v-border-strong bg-v-surface\"\n          >\n            <button\n              type=\"button\"\n              role=\"tab\"\n              aria-selected={currentMode === 'preview'}\n              onClick={() => setModeState('preview')}\n              className={cn(\n                'inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors',\n                currentMode === 'preview'\n                  ? 'bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]'\n                  : 'text-v-fg-muted hover:text-v-fg',\n              )}\n            >\n              <Eye className=\"size-3\" aria-hidden=\"true\" />\n              <span>{text('预览', 'Preview')}</span>\n            </button>\n            <button\n              type=\"button\"\n              role=\"tab\"\n              aria-selected={currentMode === 'source'}\n              onClick={() => setModeState('source')}\n              className={cn(\n                'inline-flex h-6 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors',\n                currentMode === 'source'\n                  ? 'bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]'\n                  : 'text-v-fg-muted hover:text-v-fg',\n              )}\n            >\n              <Code2 className=\"size-3\" aria-hidden=\"true\" />\n              <span>{text('源码', 'Source')}</span>\n            </button>\n          </div>\n\n          <button\n            type=\"button\"\n            onClick={() => void handleCopy()}\n            aria-label={copied ? text('已复制源码', 'Source copied') : text('复制源码', 'Copy source')}\n            className=\"inline-flex h-7 items-center gap-1 rounded-lg border bg-v-surface px-2 text-xs font-medium transition-colors hover:bg-v-hover-tint border-v-border-strong text-v-fg\"\n          >\n            {copied ? (\n              <Check className=\"size-3.5 text-v-success-text\" aria-hidden=\"true\" />\n            ) : (\n              <Copy className=\"size-3.5\" aria-hidden=\"true\" />\n            )}\n            <span>{copied ? text('已复制', 'Copied') : text('复制', 'Copy')}</span>\n          </button>\n\n          <button\n            type=\"button\"\n            onClick={handleDownload}\n            aria-label={text('下载 Artifact', 'Download artifact')}\n            className=\"inline-flex h-7 items-center gap-1 rounded-lg border bg-v-surface px-2 text-xs font-medium transition-colors hover:bg-v-hover-tint border-v-border-strong text-v-fg\"\n          >\n            <Download className=\"size-3.5\" aria-hidden=\"true\" />\n            <span>{text('下载', 'Download')}</span>\n          </button>\n\n          <button\n            type=\"button\"\n            onClick={() => setOpenState(false)}\n            aria-label={text('收起 Artifact 面板', 'Collapse artifact panel')}\n            className=\"inline-flex size-7 items-center justify-center rounded-lg text-v-fg-muted transition-colors hover:text-v-fg hover:bg-v-hover-tint\"\n          >\n            <PanelRightClose className=\"size-4\" aria-hidden=\"true\" />\n          </button>\n        </div>\n      </header>\n\n      <div className=\"min-h-48 flex-1 overflow-auto p-4 custom-scrollbar\">\n        {currentMode === 'preview' ? (\n          effectivePreview ? (\n            <div data-slot=\"artifact-preview\">{effectivePreview}</div>\n          ) : (\n            <div\n              data-slot=\"artifact-preview\"\n              className=\"prose prose-sm max-w-none whitespace-pre-wrap text-sm leading-6 dark:prose-invert text-v-fg\"\n            >\n              {effectiveContent || text('暂无可预览内容', 'No preview available')}\n            </div>\n          )\n        ) : (\n          <pre\n            data-slot=\"artifact-source\"\n            className=\"overflow-x-auto rounded-xl border border-v-border-hairline bg-v-code-bg p-4 font-mono text-xs leading-6 text-v-code-fg\"\n          >\n            <code>{effectiveContent}</code>\n          </pre>\n        )}\n      </div>\n    </aside>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "artifact-panel",
+    "legacySlug": "vela-artifact-panel",
+    "aliases": [
+      "vela-artifact-panel"
+    ],
+    "version": "2.0.2",
+    "sha256": "1eaf45deed966c4e",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/artifact-panel.tsx",
+    "importPath": "@/components/vela/ai/artifact-panel",
+    "exports": [
+      "ArtifactPanel",
+      "ArtifactPanelLabels",
+      "ArtifactPanelProps",
+      "ArtifactType",
+      "ArtifactVersion"
+    ],
+    "needsUseClient": true,
+    "usesProse": true,
+    "localeDecoupled": true,
+    "labelsInterface": "ArtifactPanelLabels",
+    "aliasedFrom": "vela-artifact-panel"
+  }
+}

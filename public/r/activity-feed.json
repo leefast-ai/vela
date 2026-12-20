@@ -1,0 +1,85 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "activity-feed",
+  "type": "registry:ui",
+  "title": "Activity Feed",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/activity-feed.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/activity-feed",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/avatar.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-200": "#c2d6ff",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-brand-700": "#2a31d8",
+      "color-error-300": "#fda29b",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-success-300": "#6ce9a6",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-600": "#039855",
+      "color-warning-300": "#fec84b",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803",
+      "shadow-theme-xs": "0px 1px 2px 0px rgba(16, 24, 40, 0.05)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/activity-feed.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/activity-feed.tsx",
+      "content": "// @vela-source: activity-feed @2.0.2 sha256:07a667200f6c86ca\n'use client';\n\nimport * as React from 'react'\nimport { Activity } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { getFallbackColorClass, getInitials } from '@/components/vela/ui/avatar'\n\nexport interface ActivityFeedLabels {\n  emptyText: string\n  all: string\n  filterByActivityType: string\n}\n\nexport const DEFAULT_ACTIVITY_FEED_LABELS: ActivityFeedLabels = {\n  emptyText: \"No activity yet\",\n  all: \"All\",\n  filterByActivityType: \"Filter by activity type\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ActivityFeedLabels>> = {\n  \"No activity yet\": \"emptyText\",\n  \"All\": \"all\",\n  \"Filter by activity type\": \"filterByActivityType\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ActivityFeedLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ActivityFeedTarget {\n  label: string\n  href?: string\n}\n\nexport interface ActivityFeedItem {\n  id: string\n  /** 动态类型标识（用于顶部分类筛选） */\n  type: string\n  /** 类型中文显示名（未传时回退使用 type） */\n  typeLabel?: string\n  /** 操作者姓名 */\n  actor: string\n  /** 操作者头像地址 */\n  actorAvatar?: string\n  /** 动作描述文案 */\n  action: React.ReactNode\n  /** 动作图标 */\n  icon?: React.ReactNode\n  /** 关联对象芯片列表 */\n  targets?: readonly ActivityFeedTarget[]\n  /** 相对时间（如 `'3 分钟前'`） */\n  timestamp: string\n  /** 语义色调 */\n  tone?: 'default' | 'brand' | 'success' | 'warning' | 'error'\n}\n\nexport interface ActivityFeedFilterOption {\n  value: string\n  label: string\n}\n\nexport interface ActivityFeedProps {\n  /** 动态条目列表 */\n  items: readonly ActivityFeedItem[]\n  /** 是否开启顶部类型筛选条（默认 true） */\n  filterable?: boolean\n  /** 自定义类型筛选项（不传则依据 items 自动聚合） */\n  filters?: readonly ActivityFeedFilterOption[]\n  /** 受控当前筛选类型（`'all'` 表示全部） */\n  activeType?: string\n  /** 非受控默认筛选类型（默认 `'all'`） */\n  defaultActiveType?: string\n  /** 筛选切换回调 */\n  onTypeChange?: (type: string) => void\n  /** 空态提示文案 */\n  emptyText?: string\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ActivityFeedLabels>\n}\n\nconst TONE_ICON_BG: Record<NonNullable<ActivityFeedItem['tone']>, string> = {\n  default: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300',\n  brand: 'bg-brand-50 text-brand-600 dark:bg-brand-500/20 dark:text-brand-300',\n  success: 'bg-success-50 text-success-600 dark:bg-success-500/20 dark:text-success-300',\n  warning: 'bg-warning-50 text-warning-600 dark:bg-warning-500/20 dark:text-warning-300',\n  error: 'bg-error-50 text-error-600 dark:bg-error-500/20 dark:text-error-300',\n}\n\n/**\n * 团队动态时间流：展示操作者头像、动作图标、关联对象芯片与相对时间的紧凑动态流，\n * 支持按动态类型一键筛选。\n */\nexport function ActivityFeed({\n  items,\n  filterable = true,\n  filters,\n  activeType: controlledType,\n  defaultActiveType = 'all',\n  onTypeChange,\n  emptyText,\n  className,\n labels, }: ActivityFeedProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const resolvedEmptyText = emptyText ?? select('暂无动态记录', 'No activity yet')\n  const [internalType, setInternalType] = React.useState(defaultActiveType)\n  const currentType = controlledType !== undefined ? controlledType : internalType\n\n  const computedFilters = React.useMemo<ActivityFeedFilterOption[]>(() => {\n    if (filters && filters.length > 0) return [...filters]\n    const seen = new Map<string, string>()\n    for (const item of items) {\n      if (!seen.has(item.type)) {\n        seen.set(item.type, item.typeLabel ?? item.type)\n      }\n    }\n    return [\n      { value: 'all', label: select('全部', 'All') },\n      ...Array.from(seen.entries()).map(([value, label]) => ({ value, label })),\n    ]\n  }, [filters, items, select])\n\n  const filteredItems = React.useMemo(\n    () => (currentType === 'all' ? items : items.filter((item) => item.type === currentType)),\n    [currentType, items],\n  )\n\n  const handleFilterClick = (val: string) => {\n    if (controlledType === undefined) setInternalType(val)\n    onTypeChange?.(val)\n  }\n\n  return (\n    <div\n      data-slot=\"activity-feed\"\n      data-active-type={currentType}\n      className={cn(\n        'rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-xs dark:border-gray-800 dark:bg-gray-900',\n        className,\n      )}\n    >\n      {filterable && computedFilters.length > 1 ? (\n        <div\n          role=\"tablist\"\n          aria-label={select('动态类型筛选', 'Filter by activity type')}\n          className=\"mb-4 flex flex-wrap items-center gap-1.5 border-b border-gray-100 pb-3 dark:border-gray-800\"\n        >\n          {computedFilters.map((f) => {\n            const isActive = f.value === currentType\n            const count =\n              f.value === 'all'\n                ? items.length\n                : items.filter((i) => i.type === f.value).length\n            return (\n              <button\n                key={f.value}\n                type=\"button\"\n                role=\"tab\"\n                aria-selected={isActive}\n                onClick={() => handleFilterClick(f.value)}\n                className={cn(\n                  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors',\n                  isActive\n                    ? 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-500/20 dark:text-brand-300 dark:ring-brand-500/35'\n                    : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/[0.05]',\n                )}\n              >\n                <span>{f.label}</span>\n                <span className=\"font-mono text-[10px] opacity-75\">{count}</span>\n              </button>\n            )\n          })}\n        </div>\n      ) : null}\n\n      {filteredItems.length === 0 ? (\n        <div className=\"py-8 text-center text-xs text-gray-400 dark:text-gray-500\">\n          {resolvedEmptyText}\n        </div>\n      ) : (\n        <ol className=\"relative space-y-4\">\n          {filteredItems.map((item, idx) => {\n            const isLast = idx === filteredItems.length - 1\n            return (\n              <li\n                key={item.id}\n                data-activity-id={item.id}\n                data-activity-type={item.type}\n                className=\"relative flex items-start gap-3\"\n              >\n                {!isLast ? (\n                  <span\n                    aria-hidden=\"true\"\n                    className=\"absolute top-8 bottom-[-16px] left-4 w-px bg-gray-200 dark:bg-gray-800\"\n                  />\n                ) : null}\n\n                {/* 头像 + 右下角动作小徽章 */}\n                <div className=\"relative shrink-0\">\n                  <span\n                    className={cn(\n                      'inline-flex size-8 items-center justify-center overflow-hidden rounded-full text-xs font-semibold select-none',\n                      !item.actorAvatar && getFallbackColorClass(item.actor),\n                    )}\n                  >\n                    {item.actorAvatar ? (\n                      <img\n                        src={item.actorAvatar}\n                        alt={item.actor}\n                        className=\"size-full object-cover\"\n                      />\n                    ) : (\n                      getInitials(item.actor)\n                    )}\n                  </span>\n                  <span\n                    aria-hidden=\"true\"\n                    className={cn(\n                      'absolute -right-1 -bottom-1 inline-flex size-4 items-center justify-center rounded-full ring-2 ring-white dark:ring-gray-900 [&_svg]:size-2.5',\n                      TONE_ICON_BG[item.tone ?? 'default'],\n                    )}\n                  >\n                    {item.icon ?? <Activity />}\n                  </span>\n                </div>\n\n                {/* 动态主体 */}\n                <div className=\"min-w-0 flex-1 pt-0.5\">\n                  <div className=\"flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5\">\n                    <p className=\"text-xs leading-5 text-gray-700 dark:text-gray-200\">\n                      <span className=\"mr-1.5 font-semibold text-gray-900 dark:text-gray-100\">\n                        {item.actor}\n                      </span>\n                      <span>{item.action}</span>\n                    </p>\n                    <time className=\"shrink-0 font-mono text-[11px] text-gray-400 dark:text-gray-500\">\n                      {item.timestamp}\n                    </time>\n                  </div>\n\n                  {item.targets && item.targets.length > 0 ? (\n                    <div className=\"mt-1.5 flex flex-wrap items-center gap-1.5\">\n                      {item.targets.map((target, tIdx) =>\n                        target.href ? (\n                          <a\n                            key={`${target.label}-${tIdx}`}\n                            href={target.href}\n                            className=\"inline-flex items-center rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 font-mono text-[11px] font-medium text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-50 dark:border-gray-700 dark:bg-white/[0.04] dark:text-brand-300\"\n                          >\n                            {target.label}\n                          </a>\n                        ) : (\n                          <span\n                            key={`${target.label}-${tIdx}`}\n                            className=\"inline-flex items-center rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 font-mono text-[11px] font-medium text-gray-700 dark:border-gray-700 dark:bg-white/[0.04] dark:text-gray-300\"\n                          >\n                            {target.label}\n                          </span>\n                        ),\n                      )}\n                    </div>\n                  ) : null}\n                </div>\n              </li>\n            )\n          })}\n        </ol>\n      )}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "activity-feed",
+    "legacySlug": "vela-activity-feed",
+    "aliases": [
+      "vela-activity-feed"
+    ],
+    "version": "2.0.2",
+    "sha256": "07a667200f6c86ca",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/activity-feed.tsx",
+    "importPath": "@/components/vela/ui/activity-feed",
+    "exports": [
+      "ActivityFeed",
+      "ActivityFeedFilterOption",
+      "ActivityFeedItem",
+      "ActivityFeedLabels",
+      "ActivityFeedProps",
+      "ActivityFeedTarget"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ActivityFeedLabels"
+  }
+}

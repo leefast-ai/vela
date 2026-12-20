@@ -1,0 +1,129 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hold-to-confirm-button",
+  "type": "registry:ui",
+  "title": "Hold To Confirm Button",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/hold-to-confirm-button.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/hold-to-confirm-button",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/drawn-check.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-fg": "var(--v-danger-fg)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-success": "var(--v-success)",
+      "color-v-success-fg": "var(--v-success-fg)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-primary": "var(--v-shadow-btn-primary)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-fg": "oklch(0.992 0.002 260)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 -1px 1px 0 oklch(0 0 0 / 0.14), 0 1px 2px 0 oklch(0.15 0.02 264 / 0.16), 0 4px 10px -2px oklch(0.15 0.02 264 / 0.12)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-success": "oklch(0.530 0.145 152)",
+      "v-success-fg": "oklch(0.992 0.002 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-fg": "oklch(0.145 0.015 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-glass-blur": "0px",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 1px 0 oklch(0 0 0 / 0.20), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 4px 12px -2px oklch(0 0 0 / 0.40)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-success": "oklch(0.730 0.150 152)",
+      "v-success-fg": "oklch(0.145 0.015 152)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/hold-to-confirm-button.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/hold-to-confirm-button.tsx",
+      "content": "// @vela-source: hold-to-confirm-button @2.0.2 sha256:26aac8c8f4bf977f\n'use client';\n\nimport * as React from 'react'\nimport { Loader2, type LucideIcon } from 'lucide-react'\nimport {\n  animate,\n  motion,\n  useMotionTemplate,\n  useMotionValue,\n  useTransform,\n  type AnimationPlaybackControls,\n  type HTMLMotionProps,\n} from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { DrawnCheck } from '@/lib/vela/drawn-check'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface HoldToConfirmButtonLabels {\n  holdToConfirm: string\n  keepHolding: string\n  confirmed: string\n}\n\nexport const DEFAULT_HOLD_TO_CONFIRM_BUTTON_LABELS: HoldToConfirmButtonLabels = {\n  holdToConfirm: \"Hold to confirm\",\n  keepHolding: \"Keep holding…\",\n  confirmed: \"Confirmed\",\n}\nfunction _useStandaloneLocale(labels?: Partial<HoldToConfirmButtonLabels>) {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  const messages = {\n    actions: {\n      holdToConfirm: labels?.holdToConfirm ?? \"Hold to confirm\",\n      keepHolding: labels?.keepHolding ?? \"Keep holding…\",\n      confirmed: labels?.confirmed ?? \"Confirmed\",\n    },\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text, messages }\n}\n\nexport type HoldToConfirmVariant = 'danger' | 'danger-outline' | 'primary' | 'outline'\nexport type HoldToConfirmSize = 'xs' | 'sm' | 'md'\nexport type HoldToConfirmState = 'idle' | 'holding' | 'confirming' | 'confirmed'\n\nexport interface HoldToConfirmButtonProps\n  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {\n  /** 默认按钮文案（不传时随语言自动展示「按住确认」/「Hold to confirm」） */\n  children?: React.ReactNode\n  /** 长按进行中的提示文案 */\n  holdingLabel?: string\n  /** 满时长触发确认后的短暂反馈文案 */\n  confirmedLabel?: string\n  /** 需要持续按住的毫秒数（默认 1000ms） */\n  durationMs?: number\n  /** 确认态展示持续毫秒数（默认 1500ms） */\n  confirmedDurationMs?: number\n  /** 长按达到阈值后触发的回调（支持同步或异步 Promise） */\n  onConfirm: () => void | Promise<void>\n  /** 按钮视觉变体（默认 `'danger'`） */\n  variant?: HoldToConfirmVariant\n  /** 按钮尺寸（默认 `'md'`） */\n  size?: HoldToConfirmSize\n  /** 可选前置 Lucide 图标 */\n  icon?: LucideIcon\n  /** 画廊悬停微剧本自动演示开关（默认 false，不会触发真实 onConfirm） */\n  playing?: boolean\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<HoldToConfirmButtonLabels>\n}\n\nconst BASE_VARIANT_CLASSES: Record<HoldToConfirmVariant, string> = {\n  danger:\n    'bg-v-danger-soft text-v-danger-text ring-1 ring-inset ring-v-danger/30 shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] hover:opacity-90 focus-visible:ring-v-danger/35',\n  'danger-outline':\n    'bg-v-surface text-v-danger-text ring-1 ring-inset ring-v-danger/40 shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] hover:bg-v-danger-soft focus-visible:ring-v-danger/35',\n  primary:\n    'bg-v-accent-soft text-v-accent-text ring-1 ring-inset ring-v-accent/30 shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] hover:opacity-90 focus-visible:ring-v-accent-ring',\n  outline:\n    'bg-v-surface text-v-fg ring-1 ring-inset ring-v-border-hairline shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] hover:bg-v-hover-tint focus-visible:ring-v-accent-ring',\n}\n\nconst INVERTED_FILL_CLASSES: Record<HoldToConfirmVariant, string> = {\n  danger: 'bg-v-danger text-v-danger-fg',\n  'danger-outline': 'bg-v-danger text-v-danger-fg',\n  primary: 'bg-v-accent text-v-accent-fg',\n  outline: 'bg-v-accent text-v-accent-fg',\n}\n\nconst SIZE_CLASSES: Record<HoldToConfirmSize, string> = {\n  xs: 'h-8 px-3 text-xs gap-1.5 [&_svg]:size-3.5',\n  sm: 'h-9 px-3.5 text-sm gap-2 [&_svg]:size-4',\n  md: 'h-10 px-4 text-sm gap-2 [&_svg]:size-4',\n}\n\n/**\n * 高危操作长按确认按钮：\n * 支持鼠标/触摸与键盘 Space / Enter 持续按住，双层同步文案叠加\n * `clipPath: inset(0 ${100 - progress}% 0 0)` 实现像素级精准扫过反色；\n * 提前松手带弹簧阻尼顺滑退回，满时长触发 `onConfirm` 并逐笔绘出 `<DrawnCheck />`。\n */\nexport const HoldToConfirmButton = React.forwardRef<HTMLButtonElement, HoldToConfirmButtonProps>(\n  (\n    {\n      children,\n      holdingLabel,\n      confirmedLabel,\n      durationMs = 1000,\n      confirmedDurationMs = 1500,\n      onConfirm,\n      variant = 'danger',\n      size = 'md',\n      icon: Icon,\n      playing = false,\n      disabled = false,\n      className,\n      onPointerDown,\n      onPointerUp,\n      onPointerLeave,\n      onPointerCancel,\n      onKeyDown,\n      onKeyUp,\n      onBlur,\n      'aria-label': ariaLabel,\n      labels, ...props\n    },\n    ref,\n  ) => {\n    const { messages } = _useStandaloneLocale(labels)\n    const resolvedChildren = children ?? messages.actions.holdToConfirm\n    const resolvedHoldingLabel = holdingLabel ?? messages.actions.keepHolding\n    const resolvedConfirmedLabel = confirmedLabel ?? messages.actions.confirmed\n    const reducedMotion = useReducedMotionSafe()\n    const [state, setState] = React.useState<HoldToConfirmState>('idle')\n    const [demoState, setDemoState] = React.useState<HoldToConfirmState | null>(null)\n    const holdTimerRef = React.useRef<number | null>(null)\n    const confirmedTimerRef = React.useRef<number | null>(null)\n    const demoTimersRef = React.useRef<number[]>([])\n    const progressAnimRef = React.useRef<AnimationPlaybackControls | null>(null)\n    const mountedRef = React.useRef(true)\n    const safeDurationMs = Math.max(0, durationMs)\n\n    const progress = useMotionValue(0)\n    const remainingPct = useTransform(progress, (v) => Math.max(0, Math.min(100, 100 - v)))\n    const clipPath = useMotionTemplate`inset(0 ${remainingPct}% 0 0)`\n\n    const effectiveState: HoldToConfirmState = demoState ?? state\n\n    const stopProgressAnimation = React.useCallback(() => {\n      progressAnimRef.current?.stop()\n      progressAnimRef.current = null\n    }, [])\n\n    const springBackProgress = React.useCallback(() => {\n      stopProgressAnimation()\n      if (reducedMotion) {\n        progress.set(0)\n        return\n      }\n      progressAnimRef.current = animate(progress, 0, VELA_SPRING.smooth)\n    }, [progress, reducedMotion, stopProgressAnimation])\n\n    const clearHoldTimer = React.useCallback(() => {\n      if (holdTimerRef.current !== null && typeof window !== 'undefined') {\n        window.clearTimeout(holdTimerRef.current)\n        holdTimerRef.current = null\n      }\n    }, [])\n\n    const clearConfirmedTimer = React.useCallback(() => {\n      if (confirmedTimerRef.current !== null && typeof window !== 'undefined') {\n        window.clearTimeout(confirmedTimerRef.current)\n        confirmedTimerRef.current = null\n      }\n    }, [])\n\n    const clearDemoTimers = React.useCallback(() => {\n      if (typeof window !== 'undefined') {\n        for (const id of demoTimersRef.current) {\n          window.clearTimeout(id)\n        }\n      }\n      demoTimersRef.current = []\n    }, [])\n\n    React.useEffect(() => {\n      mountedRef.current = true\n      return () => {\n        mountedRef.current = false\n        clearHoldTimer()\n        clearConfirmedTimer()\n        clearDemoTimers()\n        stopProgressAnimation()\n      }\n    }, [clearHoldTimer, clearConfirmedTimer, clearDemoTimers, stopProgressAnimation])\n\n    React.useEffect(() => {\n      if (disabled) {\n        clearHoldTimer()\n        clearDemoTimers()\n        setDemoState(null)\n        setState((prev) => (prev === 'holding' ? 'idle' : prev))\n        springBackProgress()\n      }\n    }, [disabled, clearHoldTimer, clearDemoTimers, springBackProgress])\n\n    // 画廊悬停微剧本：柔和演示一次扫过反色确认动画（不调用业务 onConfirm）\n    React.useEffect(() => {\n      if (!playing) {\n        clearDemoTimers()\n        setDemoState(null)\n        if (state === 'idle') {\n          springBackProgress()\n        }\n        return\n      }\n      if (disabled || state !== 'idle' || typeof window === 'undefined') {\n        return\n      }\n\n      clearDemoTimers()\n      const demoSweepMs = Math.max(450, Math.min(safeDurationMs || 900, 950))\n\n      const tStart = window.setTimeout(() => {\n        if (!mountedRef.current) return\n        setDemoState('holding')\n        stopProgressAnimation()\n        progress.set(0)\n        progressAnimRef.current = animate(progress, 100, {\n          duration: reducedMotion ? 0 : demoSweepMs / 1000,\n          ease: 'linear',\n        })\n      }, 140)\n\n      const tConfirm = window.setTimeout(() => {\n        if (!mountedRef.current) return\n        setDemoState('confirmed')\n        progress.set(100)\n      }, 140 + demoSweepMs)\n\n      const tReset = window.setTimeout(() => {\n        if (!mountedRef.current) return\n        setDemoState(null)\n        springBackProgress()\n      }, 140 + demoSweepMs + 1100)\n\n      demoTimersRef.current = [tStart, tConfirm, tReset]\n\n      return () => {\n        clearDemoTimers()\n      }\n    }, [\n      playing,\n      disabled,\n      state,\n      safeDurationMs,\n      reducedMotion,\n      progress,\n      clearDemoTimers,\n      stopProgressAnimation,\n      springBackProgress,\n    ])\n\n    const enterConfirmed = React.useCallback(() => {\n      if (!mountedRef.current) return\n      stopProgressAnimation()\n      progress.set(100)\n      setState('confirmed')\n      clearConfirmedTimer()\n      confirmedTimerRef.current = window.setTimeout(() => {\n        confirmedTimerRef.current = null\n        if (mountedRef.current) {\n          setState('idle')\n          springBackProgress()\n        }\n      }, confirmedDurationMs)\n    }, [\n      clearConfirmedTimer,\n      confirmedDurationMs,\n      progress,\n      springBackProgress,\n      stopProgressAnimation,\n    ])\n\n    const startHold = React.useCallback(() => {\n      if (disabled || state === 'holding' || state === 'confirming' || state === 'confirmed') {\n        return\n      }\n      clearDemoTimers()\n      setDemoState(null)\n      clearHoldTimer()\n      stopProgressAnimation()\n      setState('holding')\n\n      if (reducedMotion || safeDurationMs === 0) {\n        progress.set(100)\n      } else {\n        progress.set(0)\n        progressAnimRef.current = animate(progress, 100, {\n          duration: safeDurationMs / 1000,\n          ease: 'linear',\n        })\n      }\n\n      holdTimerRef.current = window.setTimeout(() => {\n        holdTimerRef.current = null\n        let result: void | Promise<void>\n        try {\n          result = onConfirm()\n        } catch {\n          if (mountedRef.current) {\n            setState('idle')\n            springBackProgress()\n          }\n          return\n        }\n\n        if (result && typeof (result as Promise<void>).then === 'function') {\n          if (mountedRef.current) {\n            progress.set(100)\n            setState('confirming')\n          }\n          Promise.resolve(result).then(\n            () => {\n              enterConfirmed()\n            },\n            () => {\n              if (mountedRef.current) {\n                setState('idle')\n                springBackProgress()\n              }\n            },\n          )\n        } else {\n          enterConfirmed()\n        }\n      }, safeDurationMs)\n    }, [\n      clearDemoTimers,\n      clearHoldTimer,\n      disabled,\n      enterConfirmed,\n      onConfirm,\n      progress,\n      reducedMotion,\n      safeDurationMs,\n      springBackProgress,\n      state,\n      stopProgressAnimation,\n    ])\n\n    const cancelHold = React.useCallback(() => {\n      if (holdTimerRef.current !== null) {\n        clearHoldTimer()\n        setState('idle')\n        springBackProgress()\n      }\n    }, [clearHoldTimer, springBackProgress])\n\n    const handlePointerDown: React.PointerEventHandler<HTMLButtonElement> = (event) => {\n      onPointerDown?.(event)\n      if (event.defaultPrevented || disabled) return\n      if (event.pointerType === 'mouse' && event.button !== 0) return\n      startHold()\n    }\n\n    const handlePointerUp: React.PointerEventHandler<HTMLButtonElement> = (event) => {\n      onPointerUp?.(event)\n      cancelHold()\n    }\n\n    const handlePointerLeave: React.PointerEventHandler<HTMLButtonElement> = (event) => {\n      onPointerLeave?.(event)\n      cancelHold()\n    }\n\n    const handlePointerCancel: React.PointerEventHandler<HTMLButtonElement> = (event) => {\n      onPointerCancel?.(event)\n      cancelHold()\n    }\n\n    const handleKeyDown: React.KeyboardEventHandler<HTMLButtonElement> = (event) => {\n      onKeyDown?.(event)\n      if (event.defaultPrevented || disabled) return\n      if (event.key === ' ' || event.key === 'Enter') {\n        event.preventDefault()\n        if (!event.repeat) {\n          startHold()\n        }\n      }\n    }\n\n    const handleKeyUp: React.KeyboardEventHandler<HTMLButtonElement> = (event) => {\n      onKeyUp?.(event)\n      if (event.key === ' ' || event.key === 'Enter') {\n        event.preventDefault()\n        cancelHold()\n      }\n    }\n\n    const handleBlur: React.FocusEventHandler<HTMLButtonElement> = (event) => {\n      onBlur?.(event)\n      cancelHold()\n    }\n\n    const isHolding = effectiveState === 'holding'\n    const isConfirming = effectiveState === 'confirming'\n    const isConfirmed = effectiveState === 'confirmed'\n    const iconSize = size === 'xs' ? 14 : 16\n    const gapClass = size === 'xs' ? 'gap-1.5' : 'gap-2'\n\n    const displayLabel = isConfirmed\n      ? resolvedConfirmedLabel\n      : isHolding || isConfirming\n        ? resolvedHoldingLabel\n        : resolvedChildren\n\n    const renderContent = (isInvertedLayer: boolean) => (\n      <span className={cn('inline-flex items-center justify-center', gapClass)}>\n        {isConfirming ? (\n          <Loader2 className=\"animate-spin motion-reduce:animate-none\" aria-hidden=\"true\" />\n        ) : isConfirmed ? (\n          <motion.span\n            initial={reducedMotion || isInvertedLayer ? false : { scale: 0.7 }}\n            animate={{ scale: 1 }}\n            transition={reducedMotion ? { duration: 0 } : VELA_SPRING.bouncy}\n            className=\"inline-flex items-center justify-center\"\n          >\n            <DrawnCheck size={iconSize} strokeWidth={2.5} />\n          </motion.span>\n        ) : Icon ? (\n          <Icon aria-hidden=\"true\" />\n        ) : null}\n        <span>{displayLabel}</span>\n      </span>\n    )\n\n    const motionButtonProps = props as Omit<\n      HTMLMotionProps<'button'>,\n      | 'children'\n      | 'onClick'\n      | 'ref'\n      | 'onPointerDown'\n      | 'onPointerUp'\n      | 'onPointerLeave'\n      | 'onPointerCancel'\n      | 'onKeyDown'\n      | 'onKeyUp'\n      | 'onBlur'\n    >\n\n    return (\n      <motion.button\n        ref={ref}\n        type=\"button\"\n        disabled={disabled}\n        data-slot=\"hold-to-confirm-button\"\n        data-state={effectiveState}\n        data-variant={variant}\n        data-playing={playing ? 'true' : 'false'}\n        aria-busy={isConfirming || undefined}\n        aria-label={ariaLabel}\n        animate={reducedMotion ? undefined : { scale: isHolding ? 0.98 : 1 }}\n        transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n        onPointerDown={handlePointerDown}\n        onPointerUp={handlePointerUp}\n        onPointerLeave={handlePointerLeave}\n        onPointerCancel={handlePointerCancel}\n        onKeyDown={handleKeyDown}\n        onKeyUp={handleKeyUp}\n        onBlur={handleBlur}\n        className={cn(\n          'relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center overflow-hidden whitespace-nowrap rounded-lg font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',\n          SIZE_CLASSES[size],\n          isConfirmed\n            ? 'bg-v-success text-v-success-fg shadow-v-btn-primary ring-0'\n            : BASE_VARIANT_CLASSES[variant],\n          className,\n        )}\n        {...motionButtonProps}\n      >\n        {/* 底层常态文案（可访问名来源） */}\n        <span className=\"relative z-10 inline-flex items-center justify-center\">\n          {renderContent(false)}\n        </span>\n\n        {/* 顶层反色扫过填充层：clipPath 与底层像素级精准对齐，边缘实时反色 */}\n        <motion.span\n          aria-hidden=\"true\"\n          data-slot=\"hold-progress\"\n          style={{ clipPath }}\n          className={cn(\n            'pointer-events-none absolute inset-0 z-20 inline-flex items-center justify-center whitespace-nowrap font-medium motion-reduce:transition-none',\n            isConfirmed\n              ? 'bg-v-success text-v-success-fg'\n              : INVERTED_FILL_CLASSES[variant],\n          )}\n        >\n          {renderContent(true)}\n        </motion.span>\n      </motion.button>\n    )\n  },\n)\nHoldToConfirmButton.displayName = 'HoldToConfirmButton'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "hold-to-confirm-button",
+    "legacySlug": "vela-hold-to-confirm-button",
+    "aliases": [
+      "vela-hold-to-confirm-button"
+    ],
+    "version": "2.0.2",
+    "sha256": "26aac8c8f4bf977f",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/hold-to-confirm-button.tsx",
+    "importPath": "@/components/vela/ui/hold-to-confirm-button",
+    "exports": [
+      "HoldToConfirmButton",
+      "HoldToConfirmButtonLabels",
+      "HoldToConfirmButtonProps",
+      "HoldToConfirmSize",
+      "HoldToConfirmState",
+      "HoldToConfirmVariant"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "HoldToConfirmButtonLabels"
+  }
+}

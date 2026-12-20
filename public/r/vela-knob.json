@@ -1,0 +1,71 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "knob",
+  "type": "registry:ui",
+  "title": "Knob",
+  "description": "Standalone @vela/ui module (ui/src/ui/forms/knob.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/knob",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [],
+  "cssVars": {
+    "theme": {
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-error-400": "#f97066",
+      "color-error-500": "#f04438",
+      "color-success-400": "#32d583",
+      "color-success-500": "#12b76a",
+      "color-warning-400": "#fdb022",
+      "color-warning-500": "#f79009"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/knob.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/knob.tsx",
+      "content": "// @vela-source: knob @2.0.2 sha256:37d12a6fcacf9f82\n'use client';\n\nimport { useRef, useState, type HTMLAttributes, type ReactNode } from 'react'\nimport { Minus, Plus } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nexport interface KnobLabels {\n  dialValueControl: string\n  decreaseDialValue: string\n  increaseDialValue: string\n}\n\nexport const DEFAULT_KNOB_LABELS: KnobLabels = {\n  dialValueControl: \"Dial value control\",\n  decreaseDialValue: \"Decrease dial value\",\n  increaseDialValue: \"Increase dial value\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof KnobLabels>> = {\n  \"Dial value control\": \"dialValueControl\",\n  \"Decrease dial value\": \"decreaseDialValue\",\n  \"Increase dial value\": \"increaseDialValue\",\n}\nfunction _useStandaloneLocale(labels?: Partial<KnobLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type KnobTone = 'brand' | 'success' | 'warning' | 'danger'\n\nexport interface KnobProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {\n  id?: string\n  value?: number\n  defaultValue?: number\n  min?: number\n  max?: number\n  step?: number\n  size?: number\n  strokeWidth?: number\n  unit?: string\n  label?: ReactNode\n  valueTemplate?: (value: number) => string\n  tone?: KnobTone\n  showButtons?: boolean\n  readOnly?: boolean\n  disabled?: boolean\n  onChange?: (value: number) => void\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<KnobLabels>\n}\n\nconst START_DEG = 135\nconst SWEEP_DEG = 270\n\nfunction polarToCartesian(cx: number, cy: number, r: number, deg: number) {\n  const rad = (deg * Math.PI) / 180\n  return {\n    x: cx + r * Math.cos(rad),\n    y: cy + r * Math.sin(rad),\n  }\n}\n\nfunction describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg: number): string {\n  if (Math.abs(endDeg - startDeg) < 0.01) return ''\n  const start = polarToCartesian(cx, cy, r, startDeg)\n  const end = polarToCartesian(cx, cy, r, endDeg)\n  const largeArc = endDeg - startDeg <= 180 ? '0' : '1'\n  return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`\n}\n\nconst toneStroke: Record<KnobTone, string> = {\n  brand: 'stroke-brand-500 dark:stroke-brand-400',\n  success: 'stroke-success-500 dark:stroke-success-400',\n  warning: 'stroke-warning-500 dark:stroke-warning-400',\n  danger: 'stroke-error-500 dark:stroke-error-400',\n}\n\nexport function Knob({\n  id,\n  value: controlledValue,\n  defaultValue = 0,\n  min = 0,\n  max = 100,\n  step = 1,\n  size = 108,\n  strokeWidth = 9,\n  unit = '',\n  label,\n  valueTemplate,\n  tone = 'brand',\n  showButtons = true,\n  readOnly = false,\n  disabled = false,\n  onChange,\n  className,\n  labels, ...props\n}: KnobProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const clampAndSnap = (raw: number) => {\n    const safeMin = Math.min(min, max)\n    const safeMax = Math.max(min, max)\n    const safeStep = step > 0 ? step : 1\n    const snapped = safeMin + Math.round((raw - safeMin) / safeStep) * safeStep\n    const decimals = (String(safeStep).split('.')[1] ?? '').length\n    return Math.min(safeMax, Math.max(safeMin, Number(snapped.toFixed(decimals))))\n  }\n\n  const [internal, setInternal] = useState(() => clampAndSnap(defaultValue))\n  const current = clampAndSnap(controlledValue ?? internal)\n  const svgRef = useRef<SVGSVGElement>(null)\n  const draggingRef = useRef(false)\n\n  const commit = (nextRaw: number) => {\n    if (disabled || readOnly) return\n    const next = clampAndSnap(nextRaw)\n    if (next === current && controlledValue !== undefined) return\n    if (controlledValue === undefined) setInternal(next)\n    onChange?.(next)\n  }\n\n  const updateFromPointer = (clientX: number, clientY: number) => {\n    if (!svgRef.current || disabled || readOnly) return\n    const rect = svgRef.current.getBoundingClientRect()\n    const cx = rect.left + rect.width / 2\n    const cy = rect.top + rect.height / 2\n    let deg = (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI\n    if (deg < 0) deg += 360\n    let rel = deg - START_DEG\n    if (rel < 0) rel += 360\n    if (rel > SWEEP_DEG) {\n      rel = rel - SWEEP_DEG < (360 - SWEEP_DEG) / 2 ? SWEEP_DEG : 0\n    }\n    const ratio = rel / SWEEP_DEG\n    commit(min + ratio * (max - min))\n  }\n\n  const span = Math.max(1e-6, max - min)\n  const ratio = Math.min(1, Math.max(0, (current - min) / span))\n  const center = size / 2\n  const radius = (size - strokeWidth * 2) / 2\n  const trackPath = describeArc(center, center, radius, START_DEG, START_DEG + SWEEP_DEG)\n  const valuePath = describeArc(\n    center,\n    center,\n    radius,\n    START_DEG,\n    START_DEG + SWEEP_DEG * ratio,\n  )\n  const formattedText = valueTemplate ? valueTemplate(current) : `${current}${unit}`\n\n  return (\n    <div\n      data-slot=\"knob\"\n      className={cn(\n        'inline-flex flex-col items-center gap-1.5 select-none',\n        disabled && 'opacity-50',\n        className,\n      )}\n      {...props}\n    >\n      <div\n        id={id}\n        role=\"slider\"\n        tabIndex={disabled ? -1 : 0}\n        aria-label={\n          typeof label === 'string'\n            ? label\n            : (props['aria-label'] ?? select('旋钮数值调节', 'Dial value control'))\n        }\n        aria-valuemin={min}\n        aria-valuemax={max}\n        aria-valuenow={current}\n        aria-valuetext={formattedText}\n        aria-readonly={readOnly || undefined}\n        aria-disabled={disabled || undefined}\n        onKeyDown={(e) => {\n          if (disabled || readOnly) return\n          if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {\n            e.preventDefault()\n            commit(current + step)\n          } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {\n            e.preventDefault()\n            commit(current - step)\n          } else if (e.key === 'PageUp') {\n            e.preventDefault()\n            commit(current + step * 10)\n          } else if (e.key === 'PageDown') {\n            e.preventDefault()\n            commit(current - step * 10)\n          } else if (e.key === 'Home') {\n            e.preventDefault()\n            commit(min)\n          } else if (e.key === 'End') {\n            e.preventDefault()\n            commit(max)\n          }\n        }}\n        className=\"relative inline-grid place-items-center rounded-full focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/25\"\n      >\n        <svg\n          ref={svgRef}\n          width={size}\n          height={size}\n          viewBox={`0 0 ${size} ${size}`}\n          onPointerDown={(e) => {\n            if (disabled || readOnly) return\n            draggingRef.current = true\n            e.currentTarget.setPointerCapture?.(e.pointerId)\n            updateFromPointer(e.clientX, e.clientY)\n          }}\n          onPointerMove={(e) => {\n            if (!draggingRef.current) return\n            updateFromPointer(e.clientX, e.clientY)\n          }}\n          onPointerUp={(e) => {\n            if (draggingRef.current) {\n              draggingRef.current = false\n              e.currentTarget.releasePointerCapture?.(e.pointerId)\n            }\n          }}\n          className={cn(!disabled && !readOnly && 'cursor-pointer')}\n        >\n          <path\n            d={trackPath}\n            fill=\"none\"\n            strokeWidth={strokeWidth}\n            strokeLinecap=\"round\"\n            className=\"stroke-gray-200 dark:stroke-gray-800\"\n          />\n          {valuePath ? (\n            <path\n              d={valuePath}\n              fill=\"none\"\n              strokeWidth={strokeWidth}\n              strokeLinecap=\"round\"\n              className={cn('transition-[stroke-dashoffset] duration-150', toneStroke[tone])}\n            />\n          ) : null}\n        </svg>\n\n        <div className=\"pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center\">\n          <strong className=\"font-mono text-base font-semibold tabular-nums text-gray-900 dark:text-white\">\n            {formattedText}\n          </strong>\n          {label ? (\n            <span className=\"mt-0.5 max-w-[76%] truncate text-[11px] text-gray-500 dark:text-gray-400\">\n              {label}\n            </span>\n          ) : null}\n        </div>\n      </div>\n\n      {showButtons && !readOnly ? (\n        <div className=\"inline-flex items-center gap-1.5\">\n          <button\n            type=\"button\"\n            aria-label={select('减小旋钮数值', 'Decrease dial value')}\n            disabled={disabled || current <= min}\n            onClick={() => commit(current - step)}\n            className=\"inline-flex size-6 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300\"\n          >\n            <Minus className=\"size-3\" />\n          </button>\n          <button\n            type=\"button\"\n            aria-label={select('增大旋钮数值', 'Increase dial value')}\n            disabled={disabled || current >= max}\n            onClick={() => commit(current + step)}\n            className=\"inline-flex size-6 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300\"\n          >\n            <Plus className=\"size-3\" />\n          </button>\n        </div>\n      ) : null}\n    </div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "knob",
+    "legacySlug": "vela-knob",
+    "aliases": [
+      "vela-knob"
+    ],
+    "version": "2.0.2",
+    "sha256": "37d12a6fcacf9f82",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/forms/knob.tsx",
+    "importPath": "@/components/vela/ui/knob",
+    "exports": [
+      "Knob",
+      "KnobLabels",
+      "KnobProps",
+      "KnobTone"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "KnobLabels",
+    "aliasedFrom": "vela-knob"
+  }
+}

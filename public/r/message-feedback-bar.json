@@ -1,0 +1,110 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "message-feedback-bar",
+  "type": "registry:component",
+  "title": "Message Feedback Bar",
+  "description": "Standalone @vela/ai module (ai/src/chat/message-feedback-bar.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/message-feedback-bar",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/button.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-success-soft": "var(--v-success-soft)",
+      "color-v-success-text": "var(--v-success-text)",
+      "color-v-surface": "var(--v-surface)",
+      "color-brand-400": "#7592ff",
+      "color-brand-500": "#465fff",
+      "color-error-300": "#fda29b",
+      "color-error-500": "#f04438"
+    },
+    "light": {
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-success-soft": "oklch(0.530 0.145 152 / 0.11)",
+      "v-success-text": "oklch(0.420 0.125 152)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-success-soft": "oklch(0.730 0.150 152 / 0.16)",
+      "v-success-text": "oklch(0.820 0.125 152)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/message-feedback-bar.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/message-feedback-bar.tsx",
+      "content": "// @vela-source: message-feedback-bar @2.0.2 sha256:833d475329693aa8\n'use client';\n\nimport { useEffect, useRef, useState, type ReactNode } from 'react'\nimport { Check, Copy, RotateCcw, ThumbsDown, ThumbsUp, X } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Button } from '@/components/vela/ui/button'\nimport { motion } from 'motion/react'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface MessageFeedbackBarLabels {\n  label: string\n  copied: string\n  copyContent: string\n  copy: string\n  helpfulResponse: string\n  unhelpfulResponse: string\n  regenerate: string\n  retry: string\n  tellUsWhatCould: string\n  closeFeedbackForm: string\n  addSpecificDetails: string\n  additionalFeedbackDetails: string\n  submitFeedback: string\n}\n\nexport const DEFAULT_MESSAGE_FEEDBACK_BAR_LABELS: MessageFeedbackBarLabels = {\n  label: \": \",\n  copied: \"Copied\",\n  copyContent: \"Copy content\",\n  copy: \"Copy\",\n  helpfulResponse: \"Helpful response\",\n  unhelpfulResponse: \"Unhelpful response\",\n  regenerate: \"Regenerate\",\n  retry: \"Retry\",\n  tellUsWhatCould: \"Tell us what could be improved (optional)\",\n  closeFeedbackForm: \"Close feedback form\",\n  addSpecificDetails: \"Add specific details…\",\n  additionalFeedbackDetails: \"Additional feedback details\",\n  submitFeedback: \"Submit Feedback\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof MessageFeedbackBarLabels>> = {\n  \": \": \"label\",\n  \"Copied\": \"copied\",\n  \"Copy content\": \"copyContent\",\n  \"Copy\": \"copy\",\n  \"Helpful response\": \"helpfulResponse\",\n  \"Unhelpful response\": \"unhelpfulResponse\",\n  \"Regenerate\": \"regenerate\",\n  \"Retry\": \"retry\",\n  \"Tell us what could be improved (optional)\": \"tellUsWhatCould\",\n  \"Close feedback form\": \"closeFeedbackForm\",\n  \"Add specific details…\": \"addSpecificDetails\",\n  \"Additional feedback details\": \"additionalFeedbackDetails\",\n  \"Submit Feedback\": \"submitFeedback\",\n}\nfunction _useStandaloneLocale(labels?: Partial<MessageFeedbackBarLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type MessageFeedbackValue = 'up' | 'down' | null\n\nexport interface MessageTokenUsage {\n  prompt?: number\n  completion?: number\n  total?: number\n  latencyMs?: number\n}\n\nexport interface MessageFeedbackBarProps {\n  /** 一键复制文本 */\n  copyText?: string\n  /** 复制回调 */\n  onCopy?: () => void | Promise<void>\n  /** 受控赞/踩状态 */\n  feedback?: MessageFeedbackValue\n  /** 非受控初始赞/踩状态 */\n  defaultFeedback?: MessageFeedbackValue\n  /** 反馈提交回调（点踩可携带原因） */\n  onFeedback?: (type: 'up' | 'down', reason?: string) => void\n  /** 点踩预设原因选项 */\n  dislikeReasons?: readonly string[]\n  /** 重试生成回调 */\n  onRetry?: () => void\n  /** 消息时间戳 */\n  timestamp?: string\n  /** Token 与耗时统计 */\n  tokenUsage?: MessageTokenUsage\n  /** 自定义扩展按钮插槽 */\n  extra?: ReactNode\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<MessageFeedbackBarLabels>\n}\n\nconst DEFAULT_DISLIKE_REASONS_ZH: readonly string[] = [\n  '回答不够准确',\n  '未按格式要求输出',\n  '遗漏关键上下文',\n  '响应耗时偏慢',\n]\n\nconst DEFAULT_DISLIKE_REASONS_EN: readonly string[] = [\n  'Inaccurate answer',\n  'Formatting mismatch',\n  'Missing key context',\n  'Slow response time',\n]\n\nfunction formatTokens(usage: MessageTokenUsage): string {\n  const total =\n    usage.total ??\n    ((usage.prompt ?? 0) + (usage.completion ?? 0) > 0\n      ? (usage.prompt ?? 0) + (usage.completion ?? 0)\n      : undefined)\n  const parts: string[] = []\n  if (total !== undefined) parts.push(`${total.toLocaleString()} tokens`)\n  if (usage.latencyMs !== undefined) {\n    parts.push(usage.latencyMs >= 1000 ? `${(usage.latencyMs / 1000).toFixed(2)}s` : `${usage.latencyMs}ms`)\n  }\n  return parts.join(' · ')\n}\n\nexport function MessageFeedbackBar({\n  copyText,\n  onCopy,\n  feedback,\n  defaultFeedback = null,\n  onFeedback,\n  dislikeReasons,\n  onRetry,\n  timestamp,\n  tokenUsage,\n  extra,\n  className,\n labels, }: MessageFeedbackBarProps) {\n  const reducedMotion = useReducedMotionSafe()\n  const { isEn, text, select } = _useStandaloneLocale(labels)\n  const resolvedDislikeReasons =\n    dislikeReasons ?? select(DEFAULT_DISLIKE_REASONS_ZH, DEFAULT_DISLIKE_REASONS_EN)\n  const isControlled = feedback !== undefined\n  const [innerFeedback, setInnerFeedback] = useState<MessageFeedbackValue>(defaultFeedback)\n  const currentFeedback = isControlled ? feedback : innerFeedback\n\n  const [copied, setCopied] = useState(false)\n  const [showReasonBox, setShowReasonBox] = useState(false)\n  const [selectedReason, setSelectedReason] = useState<string>('')\n  const [customReason, setCustomReason] = useState('')\n  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)\n\n  useEffect(() => {\n    return () => {\n      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)\n    }\n  }, [])\n\n  const handleCopy = async () => {\n    try {\n      if (copyText !== undefined && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {\n        await navigator.clipboard.writeText(copyText)\n      }\n      await onCopy?.()\n      setCopied(true)\n      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)\n      copyTimerRef.current = setTimeout(() => setCopied(false), 1800)\n    } catch {\n      await onCopy?.()\n    }\n  }\n\n  const handleThumbsUp = () => {\n    if (!isControlled) setInnerFeedback('up')\n    setShowReasonBox(false)\n    onFeedback?.('up')\n  }\n\n  const handleThumbsDownClick = () => {\n    if (!isControlled) setInnerFeedback('down')\n    if (resolvedDislikeReasons.length > 0) {\n      setShowReasonBox((prev) => !prev)\n    } else {\n      onFeedback?.('down')\n    }\n  }\n\n  const handleSubmitDislike = () => {\n    const parts = [selectedReason, customReason.trim()].filter(Boolean)\n    const merged = parts.join(select('：', ': ')) || undefined\n    onFeedback?.('down', merged)\n    setShowReasonBox(false)\n  }\n\n  const showCopy = copyText !== undefined || onCopy !== undefined\n  const tokenSummary = tokenUsage ? formatTokens(tokenUsage) : ''\n\n  return (\n    <motion.div data-slot=\"message-feedback-bar\" className={cn('space-y-2 text-[var(--v-fg)]', className)}\n      initial={reducedMotion ? false : { opacity: 0.96, y: 4 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n    >\n      <div className=\"flex flex-wrap items-center justify-between gap-2 text-xs text-v-fg-muted\">\n        <div className=\"flex flex-wrap items-center gap-1\">\n          {showCopy ? (\n            <button\n              type=\"button\"\n              onClick={() => void handleCopy()}\n              aria-label={copied ? text('已复制', 'Copied') : text('复制内容', 'Copy content')}\n              className=\"inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-v-fg-muted transition-colors hover:bg-v-hover-tint hover:text-v-fg motion-reduce:transition-none\"\n            >\n              {copied ? (\n                <>\n                  <Check className=\"size-3.5 text-v-success-text\" aria-hidden=\"true\" />\n                  <span className=\"text-v-success-text\">{text('已复制', 'Copied')}</span>\n                </>\n              ) : (\n                <>\n                  <Copy className=\"size-3.5\" aria-hidden=\"true\" />\n                  <span>{text('复制', 'Copy')}</span>\n                </>\n              )}\n            </button>\n          ) : null}\n\n          <button\n            type=\"button\"\n            onClick={handleThumbsUp}\n            aria-label={text('点赞回答', 'Helpful response')}\n            aria-pressed={currentFeedback === 'up'}\n            className={cn(\n              'inline-flex size-7 items-center justify-center rounded-lg transition-colors motion-reduce:transition-none',\n              currentFeedback === 'up'\n                ? 'bg-v-success-soft text-v-success-text'\n                : 'text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg',\n            )}\n          >\n            <ThumbsUp className=\"size-3.5\" aria-hidden=\"true\" />\n          </button>\n\n          <button\n            type=\"button\"\n            onClick={handleThumbsDownClick}\n            aria-label={text('点踩回答', 'Unhelpful response')}\n            aria-pressed={currentFeedback === 'down'}\n            className={cn(\n              'inline-flex size-7 items-center justify-center rounded-lg transition-colors motion-reduce:transition-none',\n              currentFeedback === 'down'\n                ? 'bg-v-danger-soft text-v-danger-text'\n                : 'text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg',\n            )}\n          >\n            <ThumbsDown className=\"size-3.5\" aria-hidden=\"true\" />\n          </button>\n\n          {onRetry ? (\n            <button\n              type=\"button\"\n              onClick={onRetry}\n              aria-label={text('重新生成', 'Regenerate')}\n              className=\"inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-v-fg-muted transition-colors hover:bg-v-hover-tint hover:text-v-fg motion-reduce:transition-none\"\n            >\n              <RotateCcw className=\"size-3.5\" aria-hidden=\"true\" />\n              <span>{text('重试', 'Retry')}</span>\n            </button>\n          ) : null}\n\n          {extra}\n        </div>\n\n        {timestamp || tokenSummary ? (\n          <div className=\"flex flex-wrap items-center gap-2 text-[11px] text-v-fg-subtle\">\n            {tokenSummary ? <span className=\"font-mono\">{tokenSummary}</span> : null}\n            {timestamp && tokenSummary ? <span aria-hidden=\"true\">·</span> : null}\n            {timestamp ? <time>{timestamp}</time> : null}\n          </div>\n        ) : null}\n      </div>\n\n      {showReasonBox ? (\n        <div\n          data-slot=\"message-feedback-reason\"\n          className=\"rounded-xl border border-v-border-hairline p-3 bg-v-surface/80\"\n        >\n          <div className=\"mb-2 flex items-center justify-between gap-2\">\n            <span className=\"text-xs font-medium text-v-fg\">\n              {text('告诉我们哪里可以改进（可选）', 'Tell us what could be improved (optional)')}\n            </span>\n            <button\n              type=\"button\"\n              aria-label={text('关闭反馈原因', 'Close feedback form')}\n              onClick={() => setShowReasonBox(false)}\n              className=\"rounded p-0.5 text-v-fg-subtle hover:bg-v-hover-tint hover:text-v-fg\"\n            >\n              <X className=\"size-3.5\" aria-hidden=\"true\" />\n            </button>\n          </div>\n\n          <div className=\"flex flex-wrap gap-1.5\">\n            {resolvedDislikeReasons.map((reason) => {\n              const active = selectedReason === reason\n              return (\n                <button\n                  key={reason}\n                  type=\"button\"\n                  onClick={() => setSelectedReason(active ? '' : reason)}\n                  className={cn(\n                    'rounded-lg border px-2.5 py-1 text-xs transition-colors motion-reduce:transition-none',\n                    active\n                      ? 'border-error-300 bg-v-danger-soft text-v-danger-text dark:border-error-500/40'\n                      : 'bg-v-surface text-v-fg-muted hover:border-v-border-strong border-v-border-strong',\n                  )}\n                >\n                  {reason}\n                </button>\n              )\n            })}\n          </div>\n\n          <div className=\"mt-2.5 flex items-center gap-2\">\n            <input\n              type=\"text\"\n              value={customReason}\n              onChange={(e) => setCustomReason(e.target.value)}\n              placeholder={text('补充具体问题描述…', 'Add specific details…')}\n              aria-label={text('补充反馈原因', 'Additional feedback details')}\n              className=\"h-8 min-w-0 flex-1 rounded-lg border bg-v-surface px-2.5 text-xs text-v-fg placeholder:text-v-fg-subtle focus:border-brand-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500/15 border-v-border-strong\"\n            />\n            <Button type=\"button\" size=\"xs\" variant=\"primary\" onClick={handleSubmitDislike}>\n              {text('提交反馈', 'Submit Feedback')}\n            </Button>\n          </div>\n        </div>\n      ) : null}\n    </motion.div>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "message-feedback-bar",
+    "legacySlug": "vela-message-feedback-bar",
+    "aliases": [
+      "vela-message-feedback-bar"
+    ],
+    "version": "2.0.2",
+    "sha256": "833d475329693aa8",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/message-feedback-bar.tsx",
+    "importPath": "@/components/vela/ai/message-feedback-bar",
+    "exports": [
+      "MessageFeedbackBar",
+      "MessageFeedbackBarLabels",
+      "MessageFeedbackBarProps",
+      "MessageFeedbackValue",
+      "MessageTokenUsage"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "MessageFeedbackBarLabels"
+  }
+}

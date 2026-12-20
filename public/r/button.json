@@ -1,0 +1,140 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/button.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/button",
+  "dependencies": [
+    "@radix-ui/react-slot",
+    "class-variance-authority",
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json",
+    "https://vela.leefast.com/r/motion-primitives.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-hover": "var(--v-accent-hover)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-border-strong": "var(--v-border-strong)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-fg": "var(--v-danger-fg)",
+      "color-v-danger-soft": "var(--v-danger-soft)",
+      "color-v-danger-text": "var(--v-danger-text)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-hover-tint": "var(--v-hover-tint)",
+      "color-v-muted": "var(--v-muted)",
+      "color-v-surface": "var(--v-surface)",
+      "color-v-track": "var(--v-track)",
+      "shadow-v-btn-primary": "var(--v-shadow-btn-primary)",
+      "shadow-v-btn-secondary": "var(--v-shadow-btn-secondary)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-hover": "oklch(0.488 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-border-strong": "oklch(0.195 0.012 265 / 0.17)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-fg": "oklch(0.992 0.002 260)",
+      "v-danger-soft": "oklch(0.555 0.205 24 / 0.11)",
+      "v-danger-text": "oklch(0.455 0.185 24)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.10) 0%, oklch(0 0 0 / 0.06) 100%)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 4%, var(--v-surface))",
+      "v-muted": "oklch(0.942 0.005 260)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 -1px 1px 0 oklch(0 0 0 / 0.14), 0 1px 2px 0 oklch(0.15 0.02 264 / 0.16), 0 4px 10px -2px oklch(0.15 0.02 264 / 0.12)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.80), 0 1px 2px 0 oklch(0.15 0.01 260 / 0.06), 0 4px 8px -2px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)",
+      "v-track": "oklch(0.905 0.007 260)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-hover": "oklch(0.765 0.132 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-border-strong": "oklch(1.000 0.000 0 / 0.18)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-fg": "oklch(0.145 0.015 24)",
+      "v-danger-soft": "oklch(0.700 0.175 24 / 0.17)",
+      "v-danger-text": "oklch(0.815 0.135 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.14) 0%, oklch(0 0 0 / 0.05) 100%)",
+      "v-hover-tint": "color-mix(in oklch, var(--v-fg) 6%, var(--v-surface))",
+      "v-muted": "oklch(0.245 0.010 265)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 1px 0 oklch(0 0 0 / 0.20), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 4px 12px -2px oklch(0 0 0 / 0.40)",
+      "v-shadow-btn-secondary": "0 0 0 1px var(--v-border-hairline), inset 0 1px 0 0 oklch(1 0 0 / 0.09), 0 2px 6px 0 oklch(0 0 0 / 0.30)",
+      "v-surface": "oklch(0.218 0.010 265)",
+      "v-track": "oklch(0.305 0.012 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/button.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/button.tsx",
+      "content": "// @vela-source: button @2.0.2 sha256:a7abcefd4f02fc38\n'use client';\n\nimport * as React from \"react\";\nimport { Slot } from \"@radix-ui/react-slot\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { motion, type HTMLMotionProps } from \"motion/react\";\nimport { cn } from '@/lib/vela/utils'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\nimport { LayoutSpinner } from '@/lib/vela/motion-primitives'\n\nconst buttonVariants = cva(\n  \"relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[background-color,color,border-color,box-shadow,opacity] duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring focus-visible:ring-offset-2 focus-visible:ring-offset-v-bg disabled:pointer-events-none disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0\",\n  {\n    variants: {\n      variant: {\n        solid:\n          \"bg-v-accent bg-[image:var(--v-grad-primary)] text-v-accent-fg shadow-v-btn-primary hover:bg-v-accent-hover disabled:bg-v-muted disabled:bg-none disabled:text-v-fg-subtle disabled:shadow-none\",\n        primary:\n          \"bg-v-accent bg-[image:var(--v-grad-primary)] text-v-accent-fg shadow-v-btn-primary hover:bg-v-accent-hover disabled:bg-v-muted disabled:bg-none disabled:text-v-fg-subtle disabled:shadow-none\",\n        secondary:\n          \"bg-v-surface text-v-fg shadow-v-btn-secondary backdrop-blur-[var(--v-glass-blur,0px)] hover:bg-v-hover-tint disabled:bg-v-muted disabled:text-v-fg-subtle disabled:shadow-none\",\n        subtle:\n          \"bg-v-accent-soft text-v-accent-text hover:bg-v-accent-soft/80 disabled:bg-v-muted disabled:text-v-fg-subtle\",\n        surface:\n          \"bg-v-accent-soft text-v-accent-text ring-1 ring-inset ring-v-border-hairline hover:bg-v-accent-soft/80 disabled:bg-v-muted disabled:text-v-fg-subtle\",\n        outline:\n          \"bg-v-surface text-v-fg shadow-v-btn-secondary backdrop-blur-[var(--v-glass-blur,0px)] hover:bg-v-hover-tint disabled:bg-v-muted disabled:text-v-fg-subtle disabled:shadow-none\",\n        ghost:\n          \"bg-transparent text-v-fg-muted hover:bg-v-hover-tint hover:text-v-fg disabled:text-v-fg-subtle\",\n        dashed:\n          \"border border-dashed border-v-border-strong bg-v-surface text-v-fg hover:bg-v-hover-tint disabled:bg-v-muted disabled:text-v-fg-subtle\",\n        filled:\n          \"bg-v-muted text-v-fg hover:bg-v-track disabled:text-v-fg-subtle\",\n        plain:\n          \"h-auto min-h-0 px-0 py-0 text-v-accent-text hover:text-v-accent disabled:text-v-fg-subtle\",\n        destructive:\n          \"bg-v-danger bg-[image:var(--v-grad-primary)] text-v-danger-fg shadow-v-btn-primary hover:opacity-92 focus-visible:ring-v-danger/35 disabled:bg-v-muted disabled:bg-none disabled:text-v-fg-subtle disabled:shadow-none\",\n        danger:\n          \"bg-v-danger bg-[image:var(--v-grad-primary)] text-v-danger-fg shadow-v-btn-primary hover:opacity-92 focus-visible:ring-v-danger/35 disabled:bg-v-muted disabled:bg-none disabled:text-v-fg-subtle disabled:shadow-none\",\n        \"danger-outline\":\n          \"bg-v-surface text-v-danger-text ring-1 ring-inset ring-v-danger/35 shadow-v-btn-secondary hover:bg-v-danger-soft focus-visible:ring-v-danger/35 disabled:bg-v-muted disabled:text-v-fg-subtle disabled:ring-v-border disabled:shadow-none\",\n        \"danger-subtle\":\n          \"bg-v-danger-soft text-v-danger-text hover:opacity-90 focus-visible:ring-v-danger/35 disabled:bg-v-muted disabled:text-v-fg-subtle\",\n      },\n      size: {\n        xs: \"h-8 min-w-8 px-3 text-xs\",\n        sm: \"h-9 px-3.5 text-sm\",\n        md: \"h-10 px-4 text-sm\",\n        lg: \"h-11 px-5 text-base\",\n        icon: \"size-10\",\n      },\n    },\n    defaultVariants: {\n      variant: \"primary\",\n      size: \"md\",\n    },\n  },\n);\n\nexport interface ButtonProps\n  extends React.ButtonHTMLAttributes<HTMLButtonElement>,\n    VariantProps<typeof buttonVariants> {\n  asChild?: boolean;\n  loading?: boolean;\n  loadingText?: React.ReactNode;\n  spinner?: React.ReactNode;\n  spinnerPlacement?: \"start\" | \"end\";\n}\n\nfunction ButtonSpinner({ className }: { className?: string }) {\n  const reducedMotion = useReducedMotionSafe();\n  return (\n    <span\n      aria-hidden=\"true\"\n      className={cn(\n        \"size-4 rounded-full border-2 border-current border-t-transparent opacity-80\",\n        !reducedMotion && \"animate-spin\",\n        className,\n      )}\n    />\n  );\n}\n\nconst Button = React.forwardRef<HTMLButtonElement, ButtonProps>(\n  (\n    {\n      className,\n      variant,\n      size,\n      asChild = false,\n      type = \"button\",\n      disabled,\n      loading = false,\n      loadingText,\n      spinner,\n      spinnerPlacement = \"start\",\n      children,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe();\n    const isDisabled = Boolean(disabled || loading);\n\n    if (asChild) {\n      return (\n        <Slot\n          data-slot=\"button\"\n          className={cn(buttonVariants({ variant, size, className }))}\n          aria-busy={loading || undefined}\n          data-loading={loading || undefined}\n          data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n          ref={ref}\n          {...props}\n        >\n          {children}\n        </Slot>\n      );\n    }\n\n    const motionProps = props as unknown as HTMLMotionProps<\"button\">;\n\n    return (\n      <motion.button\n        data-slot=\"button\"\n        type={type}\n        className={cn(buttonVariants({ variant, size, className }))}\n        aria-busy={loading || undefined}\n        disabled={isDisabled}\n        data-loading={loading || undefined}\n        data-reduced-motion={reducedMotion ? \"true\" : \"false\"}\n        whileTap={isDisabled || reducedMotion ? undefined : { scale: 0.975 }}\n        transition={reducedMotion ? { duration: 0 } : VELA_SPRING.snappy}\n        ref={ref}\n        {...motionProps}\n      >\n        {loadingText ? (\n          <>\n            {loading && spinnerPlacement === \"start\" ? (spinner ?? <ButtonSpinner />) : null}\n            {loading ? loadingText : children}\n            {loading && spinnerPlacement === \"end\" ? (spinner ?? <ButtonSpinner />) : null}\n          </>\n        ) : (\n          <LayoutSpinner loading={loading} spinner={spinner} loadingLabel=\"\" hideContentFromAT={false}>\n            {children}\n          </LayoutSpinner>\n        )}\n      </motion.button>\n    );\n  },\n);\nButton.displayName = \"Button\";\n\ntype DownloadPayload = string | Blob | File;\n\nexport interface DownloadTriggerProps\n  extends Omit<ButtonProps, \"onClick\"> {\n  data: DownloadPayload | Promise<DownloadPayload>;\n  fileName: string;\n  mimeType?: string;\n  onClick?: React.MouseEventHandler<HTMLButtonElement>;\n  onDownloaded?: () => void;\n}\n\nconst DownloadTrigger = React.forwardRef<HTMLButtonElement, DownloadTriggerProps>(\n  ({ data, fileName, mimeType = \"application/octet-stream\", onClick, onDownloaded, children = \"Download\", ...props }, ref) => {\n    const handleClick: React.MouseEventHandler<HTMLButtonElement> = async (event) => {\n      onClick?.(event);\n      if (event.defaultPrevented || typeof document === \"undefined\") return;\n\n      const payload = await data;\n      const blob = payload instanceof Blob ? payload : new Blob([payload], { type: mimeType });\n      const objectUrl = URL.createObjectURL(blob);\n      const link = document.createElement(\"a\");\n      link.href = objectUrl;\n      link.download = payload instanceof File ? payload.name : fileName;\n      document.body.appendChild(link);\n      link.click();\n      link.remove();\n      URL.revokeObjectURL(objectUrl);\n      onDownloaded?.();\n    };\n\n    return (\n      <Button ref={ref} onClick={handleClick} {...props}>\n        {children}\n      </Button>\n    );\n  },\n);\nDownloadTrigger.displayName = \"DownloadTrigger\";\n\nexport { Button, ButtonSpinner, DownloadTrigger, buttonVariants };\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "button",
+    "legacySlug": "vela-button",
+    "aliases": [
+      "vela-button"
+    ],
+    "version": "2.0.2",
+    "sha256": "a7abcefd4f02fc38",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/button.tsx",
+    "importPath": "@/components/vela/ui/button",
+    "exports": [
+      "Button",
+      "ButtonProps",
+      "ButtonSpinner",
+      "DownloadTrigger",
+      "DownloadTriggerProps",
+      "buttonVariants"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

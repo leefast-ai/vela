@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rolling-number",
+  "type": "registry:ui",
+  "title": "Rolling Number",
+  "description": "Standalone @vela/ui module (ui/src/ui/primitives/rolling-number.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/rolling-number",
+  "dependencies": [
+    "clsx",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/vela/ui/rolling-number.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/rolling-number.tsx",
+      "content": "// @vela-source: rolling-number @2.0.2 sha256:358748e064c1cb5d\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion, type Transition } from 'motion/react'\nimport { cn } from '@/lib/vela/utils'\nimport { VELA_SPRING, useReducedMotionSafe } from '@/lib/vela/motion-core'\n\nexport interface RollingNumberProps\n  extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children' | 'prefix'> {\n  /** 要展示的数值或格式化文本 */\n  value: number | string\n  /** 前缀（如 ¥ / $ / +） */\n  prefix?: React.ReactNode\n  /** 后缀（如 % / ms / 次） */\n  suffix?: React.ReactNode\n  /** 当 value 为 number 时的自定义格式化函数 */\n  format?: (value: number) => string\n  /** 弹簧过渡参数（默认 VELA_SPRING.smooth） */\n  transition?: Transition\n}\n\n/**\n * 逐字符垂直弹簧滚动数字组件：\n * 当 `value` 变化时按位对齐垂直滚动切换，`tabular-nums` 防抖动，\n * 继承父级语义文本色（如 `--v-fg` / `--v-success-text` / `--v-danger-text`）并在 `prefers-reduced-motion` 下自动降级为直接切换。\n */\nexport const RollingNumber = React.forwardRef<HTMLSpanElement, RollingNumberProps>(\n  (\n    {\n      value,\n      prefix,\n      suffix,\n      format,\n      transition = VELA_SPRING.smooth,\n      className,\n      'aria-label': ariaLabel,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const formatted =\n      typeof value === 'number' ? (format ? format(value) : String(value)) : String(value)\n\n    const numericValue =\n      typeof value === 'number'\n        ? value\n        : Number.isFinite(Number(formatted.replace(/[^0-9.-]/g, '')))\n          ? Number(formatted.replace(/[^0-9.-]/g, ''))\n          : null\n\n    const [prevNumeric, setPrevNumeric] = React.useState<number | null>(numericValue)\n    const [direction, setDirection] = React.useState<1 | -1>(1)\n\n    if (numericValue !== prevNumeric) {\n      if (numericValue !== null && prevNumeric !== null) {\n        setDirection(numericValue >= prevNumeric ? 1 : -1)\n      }\n      setPrevNumeric(numericValue)\n    }\n\n    const digitTransition: Transition = React.useMemo(\n      () => ({\n        ...transition,\n        filter: { type: 'tween', duration: 0.18, ease: 'easeOut' },\n        opacity: { type: 'tween', duration: 0.16, ease: 'easeOut' },\n      }),\n      [transition],\n    )\n\n    const chars = React.useMemo(() => Array.from(formatted), [formatted])\n    const computedAriaLabel =\n      ariaLabel ??\n      (typeof prefix === 'string' || typeof prefix === 'number' || prefix === undefined\n        ? typeof suffix === 'string' || typeof suffix === 'number' || suffix === undefined\n          ? `${prefix ?? ''}${formatted}${suffix ?? ''}`\n          : undefined\n        : undefined)\n\n    return (\n      <span\n        ref={ref}\n        data-slot=\"rolling-number\"\n        data-value={formatted}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        aria-label={computedAriaLabel}\n        className={cn('inline-flex items-baseline tabular-nums', className)}\n        {...props}\n      >\n        {prefix !== undefined && prefix !== null ? (\n          <span data-slot=\"rolling-number-prefix\" className=\"inline-flex items-baseline\">\n            {prefix}\n          </span>\n        ) : null}\n\n        <span className=\"inline-flex items-baseline\" aria-hidden={computedAriaLabel ? 'true' : undefined}>\n          {chars.map((char, index) => {\n            const slotKey = `slot-${chars.length - 1 - index}`\n            const displayChar = char === ' ' ? '\\u00A0' : char\n\n            if (reducedMotion) {\n              return (\n                <span key={slotKey} data-slot=\"rolling-digit\" className=\"inline-block\">\n                  {displayChar}\n                </span>\n              )\n            }\n\n            return (\n              <span\n                key={slotKey}\n                data-slot=\"rolling-digit\"\n                className=\"relative inline-flex h-[1.2em] items-center justify-center overflow-hidden align-baseline leading-[1.2em]\"\n              >\n                <AnimatePresence mode=\"popLayout\" initial={false}>\n                  <motion.span\n                    key={char}\n                    initial={{\n                      y: direction > 0 ? '100%' : '-100%',\n                      opacity: 0,\n                      filter: 'blur(2px)',\n                    }}\n                    animate={{\n                      y: '0%',\n                      opacity: 1,\n                      filter: 'blur(0px)',\n                    }}\n                    exit={{\n                      y: direction > 0 ? '-100%' : '100%',\n                      opacity: 0,\n                      filter: 'blur(2px)',\n                    }}\n                    transition={digitTransition}\n                    className=\"inline-block will-change-transform\"\n                  >\n                    {displayChar}\n                  </motion.span>\n                </AnimatePresence>\n              </span>\n            )\n          })}\n        </span>\n\n        {suffix !== undefined && suffix !== null ? (\n          <span data-slot=\"rolling-number-suffix\" className=\"inline-flex items-baseline\">\n            {suffix}\n          </span>\n        ) : null}\n      </span>\n    )\n  },\n)\nRollingNumber.displayName = 'RollingNumber'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "rolling-number",
+    "legacySlug": "vela-rolling-number",
+    "aliases": [
+      "vela-rolling-number"
+    ],
+    "version": "2.0.2",
+    "sha256": "358748e064c1cb5d",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/primitives/rolling-number.tsx",
+    "importPath": "@/components/vela/ui/rolling-number",
+    "exports": [
+      "RollingNumber",
+      "RollingNumberProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

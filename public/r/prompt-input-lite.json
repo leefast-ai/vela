@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-input-lite",
+  "type": "registry:component",
+  "title": "Prompt Input Lite",
+  "description": "Standalone @vela/ai module (ai/src/chat/prompt-input-lite.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/prompt-input-lite",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-hover": "var(--v-accent-hover)",
+      "color-v-accent-ring": "var(--v-accent-ring)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-danger": "var(--v-danger)",
+      "color-v-danger-fg": "var(--v-danger-fg)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-primary": "var(--v-shadow-btn-primary)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-hover": "oklch(0.488 0.210 264)",
+      "v-accent-ring": "oklch(0.538 0.210 264 / 0.35)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-danger": "oklch(0.555 0.205 24)",
+      "v-danger-fg": "oklch(0.992 0.002 260)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.10) 0%, oklch(0 0 0 / 0.06) 100%)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 -1px 1px 0 oklch(0 0 0 / 0.14), 0 1px 2px 0 oklch(0.15 0.02 264 / 0.16), 0 4px 10px -2px oklch(0.15 0.02 264 / 0.12)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-hover": "oklch(0.765 0.132 264)",
+      "v-accent-ring": "oklch(0.715 0.148 264 / 0.42)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-danger": "oklch(0.700 0.175 24)",
+      "v-danger-fg": "oklch(0.145 0.015 24)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.14) 0%, oklch(0 0 0 / 0.05) 100%)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 1px 0 oklch(0 0 0 / 0.20), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 4px 12px -2px oklch(0 0 0 / 0.40)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/prompt-input-lite.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/prompt-input-lite.tsx",
+      "content": "// @vela-source: prompt-input-lite @2.0.2 sha256:8b3c2bcf2168e88c\n'use client';\n\nimport * as React from 'react'\nimport { AnimatePresence, motion } from 'motion/react'\nimport { ArrowUp, Square } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\n\nexport interface PromptInputLiteLabels {\n  placeholder: string\n  send: string\n  stop: string\n  shortcutHint: string\n}\n\nconst DEFAULT_PROMPT_LABELS: PromptInputLiteLabels = {\n  placeholder: 'Ask anything or describe a task…',\n  send: 'Send message',\n  stop: 'Stop generating',\n  shortcutHint: 'Enter to send · Shift+Enter for newline',\n}\n\nexport interface PromptInputLiteProps extends Omit<React.HTMLAttributes<HTMLFormElement>, 'onSubmit'> {\n  /** Controlled text value */\n  value?: string\n  /** Initial uncontrolled value */\n  defaultValue?: string\n  /** Value change callback */\n  onValueChange?: (value: string) => void\n  /** Submit callback receiving trimmed prompt text */\n  onSubmit?: (value: string) => void\n  /** Stop generation callback when streaming */\n  onStop?: () => void\n  /** Active generation state — morphs Send button into Stop button */\n  generating?: boolean\n  /** Disable input and submission */\n  disabled?: boolean\n  /** Minimum visible rows (default 1) */\n  minRows?: number\n  /** Maximum auto-grow rows (default 6) */\n  maxRows?: number\n  /** Optional leading toolbar slot */\n  leadingSlot?: React.ReactNode\n  /** Optional shortcut hint visibility (default true) */\n  showShortcutHint?: boolean\n  /** Override placeholder */\n  placeholder?: string\n  /** Optional override labels (zero mandatory locale dependency) */\n  labels?: Partial<PromptInputLiteLabels>\n}\n\nconst LINE_HEIGHT_PX = 22\nconst VERTICAL_PADDING_PX = 12\n\n/**\n * PromptInputLite — zero-bloat MIT AI prompt input with auto-resizing textarea,\n * Send ↔ Stop spring morph button, keyboard shortcut hint, and OKLCH `--v-*` tokens.\n */\nexport const PromptInputLite = React.forwardRef<HTMLTextAreaElement, PromptInputLiteProps>(\n  (\n    {\n      value: controlledValue,\n      defaultValue = '',\n      onValueChange,\n      onSubmit,\n      onStop,\n      generating = false,\n      disabled = false,\n      minRows = 1,\n      maxRows = 6,\n      leadingSlot,\n      showShortcutHint = true,\n      placeholder,\n      labels,\n      className,\n      ...props\n    },\n    ref,\n  ) => {\n    const reducedMotion = useReducedMotionSafe()\n    const resolvedLabels = { ...DEFAULT_PROMPT_LABELS, ...labels }\n    const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)\n    const isControlled = controlledValue !== undefined\n    const value = isControlled ? controlledValue : uncontrolledValue\n    const textareaRef = React.useRef<HTMLTextAreaElement | null>(null)\n\n    const setMergedRef = React.useCallback(\n      (node: HTMLTextAreaElement | null) => {\n        textareaRef.current = node\n        if (typeof ref === 'function') ref(node)\n        else if (ref) ref.current = node\n      },\n      [ref],\n    )\n\n    React.useEffect(() => {\n      const el = textareaRef.current\n      if (!el) return\n      el.style.height = 'auto'\n      const minH = minRows * LINE_HEIGHT_PX + VERTICAL_PADDING_PX\n      const maxH = maxRows * LINE_HEIGHT_PX + VERTICAL_PADDING_PX\n      const nextH = Math.max(minH, el.scrollHeight)\n      el.style.height = `${Math.min(nextH, maxH)}px`\n      el.style.overflowY = nextH > maxH ? 'auto' : 'hidden'\n    }, [value, minRows, maxRows])\n\n    const canSend = !disabled && value.trim().length > 0\n\n    const submitValue = () => {\n      if (!canSend || generating) return\n      const trimmed = value.trim()\n      onSubmit?.(trimmed)\n      if (!isControlled) setUncontrolledValue('')\n    }\n\n    const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {\n      event.preventDefault()\n      if (generating) {\n        onStop?.()\n      } else {\n        submitValue()\n      }\n    }\n\n    const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {\n      if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {\n        event.preventDefault()\n        if (!generating) submitValue()\n      }\n    }\n\n    return (\n      <form\n        onSubmit={handleFormSubmit}\n        data-slot=\"prompt-input-lite\"\n        data-generating={generating ? 'true' : 'false'}\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn(\n          'flex w-full flex-col rounded-2xl border border-v-border-card bg-v-surface p-2.5 text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)] transition-[border-color,box-shadow] focus-within:border-v-accent focus-within:ring-2 focus-within:ring-v-accent-ring',\n          disabled && 'opacity-55',\n          className,\n        )}\n        {...props}\n      >\n        <div className=\"flex items-end gap-2\">\n          {leadingSlot ? <div className=\"shrink-0 pb-1\">{leadingSlot}</div> : null}\n\n          <textarea\n            ref={setMergedRef}\n            rows={minRows}\n            disabled={disabled}\n            value={value}\n            placeholder={placeholder ?? resolvedLabels.placeholder}\n            aria-label={placeholder ?? resolvedLabels.placeholder}\n            onChange={(e) => {\n              const next = e.currentTarget.value\n              if (!isControlled) setUncontrolledValue(next)\n              onValueChange?.(next)\n            }}\n            onKeyDown={handleKeyDown}\n            className=\"min-h-9 w-full flex-1 resize-none bg-transparent px-2 py-1.5 text-sm leading-[22px] text-v-fg outline-hidden placeholder:text-v-fg-subtle disabled:cursor-not-allowed\"\n          />\n\n          <motion.button\n            type={generating ? 'button' : 'submit'}\n            data-slot=\"prompt-input-action\"\n            disabled={!generating && !canSend}\n            aria-label={generating ? resolvedLabels.stop : resolvedLabels.send}\n            whileTap={reducedMotion || (!generating && !canSend) ? undefined : { scale: 0.93 }}\n            transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n            onClick={generating ? () => onStop?.() : undefined}\n            className={cn(\n              'inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-v-accent-ring disabled:cursor-not-allowed disabled:opacity-40',\n              generating\n                ? 'bg-v-danger text-v-danger-fg shadow-v-btn-primary hover:opacity-90'\n                : 'bg-v-accent bg-[image:var(--v-grad-primary)] text-v-accent-fg shadow-v-btn-primary hover:bg-v-accent-hover',\n            )}\n          >\n            <AnimatePresence mode=\"popLayout\" initial={false}>\n              {generating ? (\n                <motion.span\n                  key=\"stop\"\n                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -15 }}\n                  animate={{ opacity: 1, scale: 1, rotate: 0 }}\n                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: 15 }}\n                  transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                  className=\"inline-flex items-center justify-center\"\n                >\n                  <Square className=\"size-3.5 fill-current\" aria-hidden=\"true\" />\n                </motion.span>\n              ) : (\n                <motion.span\n                  key=\"send\"\n                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: 3 }}\n                  animate={{ opacity: 1, scale: 1, y: 0 }}\n                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: -3 }}\n                  transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.snappy}\n                  className=\"inline-flex items-center justify-center\"\n                >\n                  <ArrowUp className=\"size-4\" aria-hidden=\"true\" />\n                </motion.span>\n              )}\n            </AnimatePresence>\n          </motion.button>\n        </div>\n\n        {showShortcutHint ? (\n          <div className=\"mt-1.5 flex items-center justify-between px-2 text-[11px] text-v-fg-subtle\">\n            <span>{resolvedLabels.shortcutHint}</span>\n            {value.length > 0 ? (\n              <span className=\"font-mono tabular-nums\">{value.length}</span>\n            ) : null}\n          </div>\n        ) : null}\n      </form>\n    )\n  },\n)\nPromptInputLite.displayName = 'PromptInputLite'\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "prompt-input-lite",
+    "legacySlug": "vela-prompt-input-lite",
+    "aliases": [
+      "vela-prompt-input-lite"
+    ],
+    "version": "2.0.2",
+    "sha256": "8b3c2bcf2168e88c",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/prompt-input-lite.tsx",
+    "importPath": "@/components/vela/ai/prompt-input-lite",
+    "exports": [
+      "PromptInputLite",
+      "PromptInputLiteLabels",
+      "PromptInputLiteProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": false
+  }
+}

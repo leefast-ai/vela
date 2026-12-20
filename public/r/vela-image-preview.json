@@ -1,0 +1,65 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "image-preview",
+  "type": "registry:ui",
+  "title": "Image Preview",
+  "description": "Standalone @vela/ui module (ui/src/ui/data-display/image-preview.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "ui"
+  ],
+  "docs": "https://vela.leefast.com/components/image-preview",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/dialog.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "shadow-theme-md": "0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ui/image-preview.tsx",
+      "type": "registry:ui",
+      "target": "src/components/vela/ui/image-preview.tsx",
+      "content": "// @vela-source: image-preview @2.0.2 sha256:5b02651c6171e4c1\n'use client';\n\nimport { useState, type ImgHTMLAttributes, type ReactNode } from 'react'\nimport { RotateCcw, RotateCw, RefreshCcw, ZoomIn, ZoomOut } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n} from '@/components/vela/ui/dialog'\n\nexport interface ImagePreviewLabels {\n  preview: string\n  supportsZoomAndRotation: string\n  imagePreviewControls: string\n  zoomOut: string\n  zoomIn: string\n  rotateLeft90: string\n  rotateRight90: string\n  resetZoomAndRotation: string\n}\n\nexport const DEFAULT_IMAGE_PREVIEW_LABELS: ImagePreviewLabels = {\n  preview: \"Preview\",\n  supportsZoomAndRotation: \"Supports zoom and rotation to inspect image details\",\n  imagePreviewControls: \"Image preview controls\",\n  zoomOut: \"Zoom out\",\n  zoomIn: \"Zoom in\",\n  rotateLeft90: \"Rotate left 90°\",\n  rotateRight90: \"Rotate right 90°\",\n  resetZoomAndRotation: \"Reset zoom and rotation\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof ImagePreviewLabels>> = {\n  \"Preview\": \"preview\",\n  \"Supports zoom and rotation to inspect image details\": \"supportsZoomAndRotation\",\n  \"Image preview controls\": \"imagePreviewControls\",\n  \"Zoom out\": \"zoomOut\",\n  \"Zoom in\": \"zoomIn\",\n  \"Rotate left 90°\": \"rotateLeft90\",\n  \"Rotate right 90°\": \"rotateRight90\",\n  \"Reset zoom and rotation\": \"resetZoomAndRotation\",\n}\nfunction _useStandaloneLocale(labels?: Partial<ImagePreviewLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface ImagePreviewProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'title'> {\n  src: string\n  alt: string\n  previewSrc?: string\n  caption?: ReactNode\n  previewable?: boolean\n  wrapperClassName?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<ImagePreviewLabels>\n}\n\nexport function ImagePreview({\n  src,\n  alt,\n  previewSrc,\n  caption,\n  previewable = true,\n  wrapperClassName,\n  className,\n  labels, ...props\n}: ImagePreviewProps) {\n  const { select } = _useStandaloneLocale(labels)\n  const [open, setOpen] = useState(false)\n  const [scale, setScale] = useState(1)\n  const [rotation, setRotation] = useState(0)\n\n  const resetTransform = () => {\n    setScale(1)\n    setRotation(0)\n  }\n\n  const handleOpenChange = (next: boolean) => {\n    setOpen(next)\n    if (!next) resetTransform()\n  }\n\n  return (\n    <>\n      <figure\n        data-slot=\"image-preview\"\n        className={cn(\n          'group relative inline-block overflow-hidden rounded-xl border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900',\n          wrapperClassName,\n        )}\n      >\n        <img\n          src={src}\n          alt={alt}\n          className={cn('block max-w-full object-cover transition-transform duration-200', className)}\n          {...props}\n        />\n\n        {previewable ? (\n          <button\n            type=\"button\"\n            aria-label={select(`放大预览 ${alt}`, `Zoom preview ${alt}`)}\n            onClick={() => handleOpenChange(true)}\n            className=\"absolute inset-0 flex items-center justify-center bg-gray-950/0 opacity-0 transition-all group-hover:bg-gray-950/45 group-hover:opacity-100 focus-visible:bg-gray-950/45 focus-visible:opacity-100 focus-visible:outline-hidden\"\n          >\n            <span className=\"inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-theme-md\">\n              <ZoomIn className=\"size-3.5\" />\n              <span>{select('预览大图', 'Preview')}</span>\n            </span>\n          </button>\n        ) : null}\n\n        {caption ? (\n          <figcaption className=\"border-t border-gray-100 bg-white px-3 py-1.5 text-xs text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400\">\n            {caption}\n          </figcaption>\n        ) : null}\n      </figure>\n\n      {previewable ? (\n        <Dialog open={open} onOpenChange={handleOpenChange}>\n          <DialogContent className=\"max-w-4xl overflow-hidden p-0\">\n            <div className=\"flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-3 pr-12 dark:border-gray-800\">\n              <div className=\"min-w-0\">\n                <DialogTitle className=\"truncate text-sm\">{alt}</DialogTitle>\n                <DialogDescription className=\"sr-only\">\n                  {select('支持缩放与左右旋转查看图片细节', 'Supports zoom and rotation to inspect image details')}\n                </DialogDescription>\n              </div>\n\n              <div\n                role=\"toolbar\"\n                aria-label={select('图片预览控制栏', 'Image preview controls')}\n                className=\"flex items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 dark:border-gray-700 dark:bg-gray-800\"\n              >\n                <button\n                  type=\"button\"\n                  aria-label={select('缩小图片', 'Zoom out')}\n                  disabled={scale <= 0.5}\n                  onClick={() => setScale((s) => Math.max(0.5, Number((s - 0.25).toFixed(2))))}\n                  className=\"inline-flex size-7 items-center justify-center rounded-lg text-gray-600 hover:bg-white disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700\"\n                >\n                  <ZoomOut className=\"size-3.5\" />\n                </button>\n                <span className=\"min-w-12 text-center font-mono text-xs font-semibold text-gray-700 dark:text-gray-200\">\n                  {Math.round(scale * 100)}%\n                </span>\n                <button\n                  type=\"button\"\n                  aria-label={select('放大图片', 'Zoom in')}\n                  disabled={scale >= 3}\n                  onClick={() => setScale((s) => Math.min(3, Number((s + 0.25).toFixed(2))))}\n                  className=\"inline-flex size-7 items-center justify-center rounded-lg text-gray-600 hover:bg-white disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700\"\n                >\n                  <ZoomIn className=\"size-3.5\" />\n                </button>\n                <span className=\"mx-0.5 h-4 w-px bg-gray-200 dark:bg-gray-700\" />\n                <button\n                  type=\"button\"\n                  aria-label={select('向左旋转 90 度', 'Rotate left 90°')}\n                  onClick={() => setRotation((r) => r - 90)}\n                  className=\"inline-flex size-7 items-center justify-center rounded-lg text-gray-600 hover:bg-white dark:text-gray-300 dark:hover:bg-gray-700\"\n                >\n                  <RotateCcw className=\"size-3.5\" />\n                </button>\n                <button\n                  type=\"button\"\n                  aria-label={select('向右旋转 90 度', 'Rotate right 90°')}\n                  onClick={() => setRotation((r) => r + 90)}\n                  className=\"inline-flex size-7 items-center justify-center rounded-lg text-gray-600 hover:bg-white dark:text-gray-300 dark:hover:bg-gray-700\"\n                >\n                  <RotateCw className=\"size-3.5\" />\n                </button>\n                <button\n                  type=\"button\"\n                  aria-label={select('重置缩放与旋转', 'Reset zoom and rotation')}\n                  onClick={resetTransform}\n                  className=\"inline-flex size-7 items-center justify-center rounded-lg text-gray-600 hover:bg-white dark:text-gray-300 dark:hover:bg-gray-700\"\n                >\n                  <RefreshCcw className=\"size-3.5\" />\n                </button>\n              </div>\n            </div>\n\n            <div className=\"flex min-h-80 max-h-[70vh] items-center justify-center overflow-auto bg-gray-950/90 p-6\">\n              <img\n                src={previewSrc ?? src}\n                alt={alt}\n                data-scale={scale}\n                data-rotation={rotation}\n                style={{\n                  transform: `scale(${scale}) rotate(${rotation}deg)`,\n                }}\n                className=\"max-h-[62vh] max-w-full rounded-lg object-contain transition-transform duration-200\"\n              />\n            </div>\n          </DialogContent>\n        </Dialog>\n      ) : null}\n    </>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "image-preview",
+    "legacySlug": "vela-image-preview",
+    "aliases": [
+      "vela-image-preview"
+    ],
+    "version": "2.0.2",
+    "sha256": "5b02651c6171e4c1",
+    "layer": "ui",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ui",
+    "sourcePath": "ui/src/ui/data-display/image-preview.tsx",
+    "importPath": "@/components/vela/ui/image-preview",
+    "exports": [
+      "ImagePreview",
+      "ImagePreviewLabels",
+      "ImagePreviewProps"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "ImagePreviewLabels",
+    "aliasedFrom": "vela-image-preview"
+  }
+}

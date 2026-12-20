@@ -1,0 +1,116 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "streaming-message",
+  "type": "registry:component",
+  "title": "Streaming Message",
+  "description": "Standalone @vela/ai module (ai/src/chat/streaming-message.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "ai"
+  ],
+  "docs": "https://vela.leefast.com/components/streaming-message",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/motion-core.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-v-accent": "var(--v-accent)",
+      "color-v-accent-fg": "var(--v-accent-fg)",
+      "color-v-accent-soft": "var(--v-accent-soft)",
+      "color-v-accent-text": "var(--v-accent-text)",
+      "color-v-border": "var(--v-border-hairline)",
+      "color-v-border-card": "var(--v-border-card)",
+      "color-v-border-hairline": "var(--v-border-hairline)",
+      "color-v-fg": "var(--v-fg)",
+      "color-v-fg-muted": "var(--v-fg-muted)",
+      "color-v-fg-subtle": "var(--v-fg-subtle)",
+      "color-v-subtle": "var(--v-subtle)",
+      "color-v-surface": "var(--v-surface)",
+      "shadow-v-btn-primary": "var(--v-shadow-btn-primary)",
+      "shadow-v-card": "var(--v-shadow-card)"
+    },
+    "light": {
+      "v-accent": "oklch(0.538 0.210 264)",
+      "v-accent-fg": "oklch(0.992 0.002 260)",
+      "v-accent-soft": "oklch(0.538 0.210 264 / 0.10)",
+      "v-accent-text": "oklch(0.455 0.195 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(0.195 0.012 265 / 0.085)",
+      "v-fg": "oklch(0.195 0.012 265)",
+      "v-fg-muted": "oklch(0.450 0.014 265)",
+      "v-fg-subtle": "oklch(0.525 0.012 265)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.10) 0%, oklch(0 0 0 / 0.06) 100%)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.24), inset 0 -1px 1px 0 oklch(0 0 0 / 0.14), 0 1px 2px 0 oklch(0.15 0.02 264 / 0.16), 0 4px 10px -2px oklch(0.15 0.02 264 / 0.12)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), 0 1px 2px -0.5px oklch(0.15 0.01 260 / 0.05), 0 4px 10px -2px oklch(0.15 0.01 260 / 0.045), 0 12px 24px -6px oklch(0.15 0.01 260 / 0.04)",
+      "v-subtle": "oklch(0.966 0.004 260)",
+      "v-surface": "oklch(1.000 0.000 0)"
+    },
+    "dark": {
+      "v-accent": "oklch(0.715 0.148 264)",
+      "v-accent-fg": "oklch(0.145 0.015 264)",
+      "v-accent-soft": "oklch(0.715 0.148 264 / 0.16)",
+      "v-accent-text": "oklch(0.815 0.118 264)",
+      "v-border-card": "var(--v-border-hairline)",
+      "v-border-hairline": "oklch(1.000 0.000 0 / 0.095)",
+      "v-fg": "oklch(0.955 0.004 260)",
+      "v-fg-muted": "oklch(0.760 0.010 260)",
+      "v-fg-subtle": "oklch(0.660 0.010 260)",
+      "v-glass-blur": "0px",
+      "v-grad-primary": "linear-gradient(180deg, oklch(1 0 0 / 0.14) 0%, oklch(0 0 0 / 0.05) 100%)",
+      "v-shadow-btn-primary": "inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 1px 0 oklch(0 0 0 / 0.20), 0 1px 2px 0 oklch(0 0 0 / 0.35), 0 4px 12px -2px oklch(0 0 0 / 0.40)",
+      "v-shadow-card": "0 0 0 1px var(--v-border-card), inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.30), 0 8px 24px -6px oklch(0 0 0 / 0.45)",
+      "v-subtle": "oklch(0.195 0.009 265)",
+      "v-surface": "oklch(0.218 0.010 265)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/ai/streaming-message.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/ai/streaming-message.tsx",
+      "content": "// @vela-source: streaming-message @2.0.2 sha256:4201579056ddbb3f\n'use client';\n\nimport { useEffect, useState, type ReactNode } from 'react'\nimport { motion } from 'motion/react'\nimport { Bot, Info, User } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport {\n  VELA_REDUCED_TRANSITION,\n  VELA_SPRING,\n  useReducedMotionSafe,\n} from '@/lib/vela/motion-core'\nimport { Badge } from '@/components/vela/ui/badge'\n\nexport interface StreamingMessageLabels {\n  you: string\n  aiAssistant: string\n  generating: string\n}\n\nexport const DEFAULT_STREAMING_MESSAGE_LABELS: StreamingMessageLabels = {\n  you: \"You\",\n  aiAssistant: \"AI Assistant\",\n  generating: \"Generating\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof StreamingMessageLabels>> = {\n  \"You\": \"you\",\n  \"AI Assistant\": \"aiAssistant\",\n  \"Generating\": \"generating\",\n}\nfunction _useStandaloneLocale(labels?: Partial<StreamingMessageLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport type StreamingMessageRole = 'user' | 'assistant' | 'system'\n\nexport interface StreamingMessageProps {\n  /** 消息角色 */\n  role: StreamingMessageRole\n  /** 主文本或富文本内容 */\n  content?: ReactNode\n  /** 也可通过 children 传入正文 */\n  children?: ReactNode\n  /** 发送者显示名称 */\n  author?: string\n  /** 自定义头像 */\n  avatar?: ReactNode\n  /** 消息时间戳 */\n  timestamp?: string\n  /** 助手模型标识（如 `Claude 3.7 Sonnet`） */\n  model?: string\n  /** 是否正在流式输出（末尾显示呼吸打字光标） */\n  streaming?: boolean\n  /** 可选逐字打字机动画（仅当 content 为纯字符串时生效，遵守 reducedMotion） */\n  typewriter?: boolean\n  /** 打字机每字符间隔毫秒（默认 16ms） */\n  typewriterSpeedMs?: number\n  /** 头部思考态插槽（如 `<ThinkingIndicator />`） */\n  thinkingSlot?: ReactNode\n  /** 底部引用/操作栏插槽（如 `<CitationsPanel />` + `<MessageActions />`） */\n  footerSlot?: ReactNode\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<StreamingMessageLabels>\n}\n\nexport function StreamingMessage({\n  role,\n  content,\n  children,\n  author,\n  avatar,\n  timestamp,\n  model,\n  streaming = false,\n  typewriter = false,\n  typewriterSpeedMs = 16,\n  thinkingSlot,\n  footerSlot,\n  className,\n labels, }: StreamingMessageProps) {\n  const { text } = _useStandaloneLocale(labels)\n  const reducedMotion = useReducedMotionSafe()\n  const rawBody = content ?? children\n  const isStringBody = typeof rawBody === 'string'\n\n  const [revealedCount, setRevealedCount] = useState<number>(() =>\n    typewriter && isStringBody && !reducedMotion ? 0 : isStringBody ? rawBody.length : 0,\n  )\n\n  useEffect(() => {\n    if (!typewriter || !isStringBody || reducedMotion) {\n      if (isStringBody) setRevealedCount(rawBody.length)\n      return\n    }\n    if (revealedCount >= rawBody.length) return\n    const timer = setTimeout(() => {\n      setRevealedCount((prev) => Math.min(rawBody.length, prev + 2))\n    }, Math.max(8, typewriterSpeedMs))\n    return () => clearTimeout(timer)\n  }, [typewriter, isStringBody, rawBody, revealedCount, typewriterSpeedMs, reducedMotion])\n\n  const body =\n    typewriter && isStringBody && !reducedMotion\n      ? rawBody.slice(0, revealedCount)\n      : rawBody\n\n  if (role === 'system') {\n    return (\n      <div\n        data-slot=\"streaming-message\"\n        data-role=\"system\"\n        data-reduced-motion={reducedMotion ? 'true' : 'false'}\n        className={cn('flex justify-center py-1', className)}\n      >\n        <div className=\"inline-flex max-w-2xl items-center gap-2 rounded-full border border-v-border-card bg-v-subtle px-3.5 py-1.5 text-xs text-v-fg-muted backdrop-blur-[var(--v-glass-blur,0px)]\">\n          <span className=\"shrink-0 text-v-fg-subtle\">\n            {avatar ?? <Info className=\"size-3.5\" aria-hidden=\"true\" />}\n          </span>\n          <span className=\"min-w-0\">{body}</span>\n          {timestamp ? (\n            <span className=\"shrink-0 text-[11px] tabular-nums text-v-fg-subtle\">\n              {timestamp}\n            </span>\n          ) : null}\n        </div>\n      </div>\n    )\n  }\n\n  const isUser = role === 'user'\n  const resolvedAuthor = author ?? (isUser ? text('我', 'You') : text('AI 助手', 'AI Assistant'))\n  const showCursor = streaming || (typewriter && isStringBody && !reducedMotion && revealedCount < rawBody.length)\n\n  return (\n    <motion.article\n      data-slot=\"streaming-message\"\n      data-role={role}\n      data-streaming={streaming ? 'true' : 'false'}\n      data-reduced-motion={reducedMotion ? 'true' : 'false'}\n      initial={reducedMotion ? false : { opacity: 0, y: 6 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reducedMotion ? VELA_REDUCED_TRANSITION : VELA_SPRING.smooth}\n      className={cn(\n        'flex w-full gap-3',\n        isUser ? 'flex-row-reverse' : 'flex-row',\n        className,\n      )}\n    >\n      <div\n        className={cn(\n          'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border text-xs font-semibold',\n          isUser\n            ? 'border-v-accent/30 bg-v-accent-soft text-v-accent-text'\n            : 'border-v-border-card bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n        )}\n      >\n        {avatar ??\n          (isUser ? (\n            <User className=\"size-4\" aria-hidden=\"true\" />\n          ) : (\n            <Bot className=\"size-4 text-v-accent-text\" aria-hidden=\"true\" />\n          ))}\n      </div>\n\n      <div\n        className={cn(\n          'flex min-w-0 max-w-[85%] flex-col gap-1.5',\n          isUser ? 'items-end' : 'items-start flex-1',\n        )}\n      >\n        <div\n          className={cn(\n            'flex flex-wrap items-center gap-2 text-xs text-v-fg-muted',\n            isUser && 'flex-row-reverse',\n          )}\n        >\n          <span className=\"font-medium text-v-fg\">{resolvedAuthor}</span>\n          {model ? (\n            <Badge size=\"xs\" variant=\"subtle\" color=\"light\" className=\"font-mono text-[10px]\">\n              {model}\n            </Badge>\n          ) : null}\n          {timestamp ? (\n            <time className=\"text-[11px] tabular-nums text-v-fg-subtle\">{timestamp}</time>\n          ) : null}\n        </div>\n\n        {thinkingSlot ? (\n          <div data-slot=\"streaming-message-thinking\" className=\"w-full\">\n            {thinkingSlot}\n          </div>\n        ) : null}\n\n        <div\n          className={cn(\n            'relative max-w-full rounded-2xl px-4 py-3 text-sm leading-6',\n            isUser\n              ? 'rounded-tr-md bg-v-accent bg-[image:var(--v-grad-primary)] text-v-accent-fg shadow-v-btn-primary'\n              : 'w-full rounded-tl-md border border-v-border-card bg-v-surface text-v-fg shadow-v-card backdrop-blur-[var(--v-glass-blur,0px)]',\n          )}\n        >\n          <div className=\"whitespace-pre-wrap break-words\">\n            {body}\n            {showCursor ? (\n              <motion.span\n                data-slot=\"streaming-cursor\"\n                aria-label={text('正在生成', 'Generating')}\n                animate={reducedMotion ? { opacity: 0.85 } : { opacity: [1, 0.2, 1] }}\n                transition={\n                  reducedMotion\n                    ? VELA_REDUCED_TRANSITION\n                    : { duration: 1.05, repeat: Infinity, ease: 'easeInOut' }\n                }\n                className={cn(\n                  'ml-1 inline-block h-4 w-1.5 translate-y-0.5 rounded-xs align-baseline',\n                  isUser ? 'bg-v-accent-fg/85' : 'bg-v-accent',\n                )}\n              />\n            ) : null}\n          </div>\n        </div>\n\n        {footerSlot ? (\n          <div data-slot=\"streaming-message-footer\" className=\"w-full pt-0.5\">\n            {footerSlot}\n          </div>\n        ) : null}\n      </div>\n    </motion.article>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "streaming-message",
+    "legacySlug": "vela-streaming-message",
+    "aliases": [
+      "vela-streaming-message"
+    ],
+    "version": "2.0.2",
+    "sha256": "4201579056ddbb3f",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/ai",
+    "sourcePath": "ai/src/chat/streaming-message.tsx",
+    "importPath": "@/components/vela/ai/streaming-message",
+    "exports": [
+      "StreamingMessage",
+      "StreamingMessageLabels",
+      "StreamingMessageProps",
+      "StreamingMessageRole"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "StreamingMessageLabels",
+    "aliasedFrom": "vela-streaming-message"
+  }
+}

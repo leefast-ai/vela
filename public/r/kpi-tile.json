@@ -1,0 +1,90 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kpi-tile",
+  "type": "registry:component",
+  "title": "Kpi Tile",
+  "description": "Standalone @vela/dashboard module (dashboard/src/kpi-tile.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "dashboard"
+  ],
+  "docs": "https://vela.leefast.com/components/kpi-tile",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/screen-context.json",
+    "https://vela.leefast.com/r/sparkline.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-blue-light-400": "#36bffa",
+      "color-blue-light-50": "#f0f9ff",
+      "color-blue-light-500": "#0ba5ec",
+      "color-blue-light-600": "#0086c9",
+      "color-brand-300": "#9cb9ff",
+      "color-brand-400": "#7592ff",
+      "color-brand-50": "#ecf3ff",
+      "color-brand-500": "#465fff",
+      "color-brand-600": "#3641f5",
+      "color-error-400": "#f97066",
+      "color-error-50": "#fef3f2",
+      "color-error-500": "#f04438",
+      "color-error-600": "#d92d20",
+      "color-success-400": "#32d583",
+      "color-success-50": "#ecfdf3",
+      "color-success-500": "#12b76a",
+      "color-success-600": "#039855",
+      "color-warning-400": "#fdb022",
+      "color-warning-50": "#fffaeb",
+      "color-warning-500": "#f79009",
+      "color-warning-600": "#dc6803",
+      "shadow-theme-sm": "0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06)"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/dashboard/kpi-tile.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/dashboard/kpi-tile.tsx",
+      "content": "// @vela-source: kpi-tile @2.0.2 sha256:740708c1b0d713de\n'use client';\n\nimport {\n  isValidElement,\n  useEffect,\n  useRef,\n  useState,\n  type ReactNode,\n} from 'react'\nimport {\n  ArrowDownRight,\n  ArrowUpRight,\n  ChevronRight,\n  Minus,\n  type LucideIcon,\n} from 'lucide-react'\nimport { Sparkline } from '@/components/vela/charts/sparkline'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { useScreenMode } from '@/components/vela/dashboard/screen-context'\n\nfunction _useStandaloneLocale() {\n  const select = <T,>(_zh: T, en: T): T => en\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface AnimatedCounterProps {\n  value: number\n  duration?: number\n  decimals?: number\n  prefix?: string\n  suffix?: string\n  formatter?: (value: number) => string\n  className?: string\n}\n\nexport function AnimatedCounter({\n  value,\n  duration = 420,\n  decimals = 0,\n  prefix = '',\n  suffix = '',\n  formatter,\n  className,\n}: AnimatedCounterProps) {\n  const [display, setDisplay] = useState<number>(value)\n  const prevRef = useRef<number>(value)\n\n  useEffect(() => {\n    const startVal = prevRef.current\n    const endVal = value\n    prevRef.current = value\n\n    if (!Number.isFinite(endVal) || duration <= 0 || startVal === endVal) {\n      setDisplay(endVal)\n      return\n    }\n\n    if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {\n      setDisplay(endVal)\n      return\n    }\n\n    let rafId = 0\n    const startTime = performance.now()\n\n    const step = (now: number) => {\n      const elapsed = now - startTime\n      const progress = Math.min(1, elapsed / duration)\n      // Cubic ease-out\n      const eased = 1 - Math.pow(1 - progress, 3)\n      const current = startVal + (endVal - startVal) * eased\n      setDisplay(progress >= 1 ? endVal : current)\n      if (progress < 1) {\n        rafId = window.requestAnimationFrame(step)\n      }\n    }\n\n    rafId = window.requestAnimationFrame(step)\n    return () => window.cancelAnimationFrame(rafId)\n  }, [value, duration])\n\n  const formatted = formatter\n    ? formatter(display)\n    : Number.isFinite(display)\n      ? display.toLocaleString('en-US', {\n          minimumFractionDigits: decimals,\n          maximumFractionDigits: decimals,\n        })\n      : '—'\n\n  return (\n    <span data-slot=\"animated-counter\" data-value={value} className={cn('tabular-nums', className)}>\n      {prefix}\n      {formatted}\n      {suffix}\n    </span>\n  )\n}\n\nexport type KpiTone = 'brand' | 'cyan' | 'emerald' | 'amber' | 'rose' | 'violet'\n\nexport interface KpiTrend {\n  value: string\n  label?: string\n  direction?: 'up' | 'down' | 'flat'\n  favorable?: boolean\n}\n\nexport interface KpiTileProps {\n  label: string\n  value: number | ReactNode\n  decimals?: number\n  unit?: string\n  prefix?: string\n  icon?: LucideIcon | ReactNode\n  tone?: KpiTone\n  trend?: KpiTrend\n  secondaryTrend?: KpiTrend\n  sparkline?: readonly number[]\n  sparklineType?: 'area' | 'line' | 'bar'\n  sparklineColor?: string\n  subtitle?: ReactNode\n  footer?: ReactNode\n  onClick?: () => void\n  className?: string\n}\n\nconst ICON_TONES: Record<KpiTone, { light: string; screen: string; spark: string }> = {\n  brand: {\n    light: 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400',\n    screen: 'border border-indigo-400/30 bg-indigo-500/15 text-indigo-300',\n    spark: '#7592ff',\n  },\n  cyan: {\n    light: 'bg-blue-light-50 text-blue-light-600 dark:bg-blue-light-500/15 dark:text-blue-light-400',\n    screen: 'border border-cyan-400/30 bg-cyan-500/15 text-cyan-300',\n    spark: '#36bffa',\n  },\n  emerald: {\n    light: 'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-400',\n    screen: 'border border-emerald-400/30 bg-emerald-500/15 text-emerald-300',\n    spark: '#32d583',\n  },\n  amber: {\n    light: 'bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-warning-400',\n    screen: 'border border-amber-400/30 bg-amber-500/15 text-amber-300',\n    spark: '#fdb022',\n  },\n  rose: {\n    light: 'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-400',\n    screen: 'border border-rose-400/30 bg-rose-500/15 text-rose-300',\n    spark: '#f97066',\n  },\n  violet: {\n    light: 'bg-[#f4f3ff] text-[#7a5af8] dark:bg-[#7a5af8]/15 dark:text-[#9b8afb]',\n    screen: 'border border-violet-400/30 bg-violet-500/15 text-violet-300',\n    spark: '#9b8afb',\n  },\n}\n\nfunction TrendBadge({ trend }: { trend: KpiTrend }) {\n  const dir = trend.direction ?? 'up'\n  const favorable =\n    trend.favorable !== undefined ? trend.favorable : dir === 'down' ? false : true\n  const badgeColor = dir === 'flat' ? 'light' : favorable ? 'success' : 'error'\n  const Icon = dir === 'down' ? ArrowDownRight : dir === 'flat' ? Minus : ArrowUpRight\n\n  return (\n    <span className=\"inline-flex items-center gap-1.5 text-xs\">\n      <Badge variant=\"light\" color={badgeColor} size=\"sm\" startIcon={<Icon className=\"size-3\" />}>\n        {trend.value}\n      </Badge>\n      {trend.label ? (\n        <span className=\"text-[11px] text-gray-500 dark:text-gray-400\">{trend.label}</span>\n      ) : null}\n    </span>\n  )\n}\n\nexport function KpiTile({\n  label,\n  value,\n  decimals = 0,\n  unit,\n  prefix,\n  icon,\n  tone = 'brand',\n  trend,\n  secondaryTrend,\n  sparkline,\n  sparklineType = 'area',\n  sparklineColor,\n  subtitle,\n  footer,\n  onClick,\n  className,\n}: KpiTileProps) {\n  const { isEn } = _useStandaloneLocale()\n  const mode = useScreenMode()\n  const isScreen = mode === 'screen'\n  const toneCfg = ICON_TONES[tone]\n\n  const renderedIcon =\n    icon === undefined\n      ? null\n      : typeof icon === 'function' ||\n          (typeof icon === 'object' && icon !== null && !isValidElement(icon) && 'render' in icon)\n        ? (() => {\n            const Comp = icon as LucideIcon\n            return <Comp className=\"size-4.5\" aria-hidden=\"true\" />\n          })()\n        : icon\n\n  const content = (\n    <>\n      <div className=\"flex items-start justify-between gap-3\">\n        <div className=\"min-w-0\">\n          <span\n            className={cn(\n              'block truncate text-xs font-medium',\n              isScreen ? 'text-slate-400' : 'text-gray-500 dark:text-gray-400',\n            )}\n          >\n            {label}\n          </span>\n          <div className=\"mt-2 flex items-baseline gap-1.5\">\n            <strong\n              className={cn(\n                'font-mono text-2xl font-bold tracking-tight tabular-nums sm:text-[28px]',\n                isScreen ? 'text-white' : 'text-gray-900 dark:text-white',\n              )}\n            >\n              {typeof value === 'number' ? (\n                <AnimatedCounter value={value} decimals={decimals} prefix={prefix} />\n              ) : (\n                value\n              )}\n            </strong>\n            {unit ? (\n              <span\n                className={cn(\n                  'font-mono text-xs font-medium',\n                  isScreen ? 'text-slate-400' : 'text-gray-500 dark:text-gray-400',\n                )}\n              >\n                {unit}\n              </span>\n            ) : null}\n          </div>\n        </div>\n\n        {renderedIcon ? (\n          <span\n            className={cn(\n              'inline-flex size-10 shrink-0 items-center justify-center rounded-xl [&_svg]:size-5',\n              isScreen ? toneCfg.screen : toneCfg.light,\n            )}\n          >\n            {renderedIcon}\n          </span>\n        ) : null}\n      </div>\n\n      <div className=\"mt-3.5 flex items-end justify-between gap-3\">\n        <div className=\"flex min-w-0 flex-col gap-1.5\">\n          {trend || secondaryTrend ? (\n            <div className=\"flex flex-wrap items-center gap-2\">\n              {trend ? <TrendBadge trend={trend} /> : null}\n              {secondaryTrend ? <TrendBadge trend={secondaryTrend} /> : null}\n            </div>\n          ) : null}\n          {subtitle ? (\n            <div\n              className={cn(\n                'truncate text-xs',\n                isScreen ? 'text-slate-400' : 'text-gray-500 dark:text-gray-400',\n              )}\n            >\n              {subtitle}\n            </div>\n          ) : null}\n        </div>\n\n        {sparkline && sparkline.length > 1 ? (\n          <Sparkline\n            values={sparkline}\n            type={sparklineType}\n            color={sparklineColor ?? toneCfg.spark}\n            width={92}\n            height={34}\n            label={isEn ? `${label} trend` : `${label} 趋势`}\n          />\n        ) : onClick ? (\n          <ChevronRight\n            className=\"size-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 dark:text-slate-500\"\n            aria-hidden=\"true\"\n          />\n        ) : null}\n      </div>\n\n      {footer ? (\n        <div\n          className={cn(\n            'mt-3 border-t pt-2.5 text-xs',\n            isScreen\n              ? 'border-slate-800/80 text-slate-400'\n              : 'border-gray-100 text-gray-500 dark:border-gray-800 dark:text-gray-400',\n          )}\n        >\n          {footer}\n        </div>\n      ) : null}\n    </>\n  )\n\n  const baseClass = cn(\n    'group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition-all sm:p-5',\n    isScreen\n      ? 'border-cyan-500/20 bg-slate-900/75 shadow-[0_8px_30px_-12px_rgba(6,182,212,0.18)] backdrop-blur-md'\n      : 'ark-panel',\n    onClick &&\n      (isScreen\n        ? 'cursor-pointer hover:border-cyan-400/50 hover:bg-slate-900/95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400/40'\n        : 'cursor-pointer hover:border-brand-300 hover:shadow-theme-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:hover:border-brand-500/40'),\n    className,\n  )\n\n  if (onClick) {\n    return (\n      <button\n        type=\"button\"\n        data-slot=\"kpi-tile\"\n        aria-label={isEn ? `Drill down into ${label}` : `下钻查看 ${label}`}\n        onClick={onClick}\n        className={baseClass}\n      >\n        {content}\n      </button>\n    )\n  }\n\n  return (\n    <article data-slot=\"kpi-tile\" className={baseClass}>\n      {content}\n    </article>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "kpi-tile",
+    "legacySlug": "vela-kpi-tile",
+    "aliases": [
+      "vela-kpi-tile"
+    ],
+    "version": "2.0.2",
+    "sha256": "740708c1b0d713de",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/dashboard",
+    "sourcePath": "dashboard/src/kpi-tile.tsx",
+    "importPath": "@/components/vela/dashboard/kpi-tile",
+    "exports": [
+      "AnimatedCounter",
+      "AnimatedCounterProps",
+      "KpiTile",
+      "KpiTileProps",
+      "KpiTone",
+      "KpiTrend"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true
+  }
+}

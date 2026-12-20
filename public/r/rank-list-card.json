@@ -1,0 +1,71 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rank-list-card",
+  "type": "registry:component",
+  "title": "Rank List Card",
+  "description": "Standalone @vela/dashboard module (dashboard/src/rank-list-card.tsx).",
+  "author": "Vela <https://vela.leefast.com>",
+  "categories": [
+    "component",
+    "dashboard"
+  ],
+  "docs": "https://vela.leefast.com/components/rank-list-card",
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "tailwind-merge"
+  ],
+  "devDependencies": [],
+  "registryDependencies": [
+    "https://vela.leefast.com/r/badge.json",
+    "https://vela.leefast.com/r/screen-context.json",
+    "https://vela.leefast.com/r/widget-card.json"
+  ],
+  "cssVars": {
+    "theme": {
+      "color-brand-200": "#c2d6ff",
+      "color-brand-500": "#465fff",
+      "color-orange-300": "#feb273",
+      "color-orange-500": "#fb6514"
+    }
+  },
+  "files": [
+    {
+      "path": "registry/components/vela/dashboard/rank-list-card.tsx",
+      "type": "registry:component",
+      "target": "src/components/vela/dashboard/rank-list-card.tsx",
+      "content": "// @vela-source: rank-list-card @2.0.2 sha256:3a0da63bbfdfe624\n'use client';\n\nimport type { ReactNode } from 'react'\nimport { ArrowDownRight, ArrowUpRight, Minus, Trophy, type LucideIcon } from 'lucide-react'\nimport { cn } from '@/lib/vela/utils'\n\nimport { Badge } from '@/components/vela/ui/badge'\nimport { useScreenMode } from '@/components/vela/dashboard/screen-context'\nimport { WidgetCard } from '@/components/vela/dashboard/widget-card'\n\nexport interface RankListCardLabels {\n  noRankingDataAvailable: string\n}\n\nexport const DEFAULT_RANK_LIST_CARD_LABELS: RankListCardLabels = {\n  noRankingDataAvailable: \"No ranking data available\",\n}\nconst _VELA_LABEL_KEY_BY_EN: Readonly<Record<string, keyof RankListCardLabels>> = {\n  \"No ranking data available\": \"noRankingDataAvailable\",\n}\nfunction _useStandaloneLocale(labels?: Partial<RankListCardLabels>) {\n  const select = <T,>(_zh: T, en: T): T => {\n    if (typeof en === 'string' && labels) {\n      const key = _VELA_LABEL_KEY_BY_EN[en]\n      if (key !== undefined && labels[key] !== undefined) {\n        return labels[key] as unknown as T\n      }\n    }\n    return en\n  }\n  const text = (_zh: string, en: string, params?: Record<string, string | number>): string => {\n    const resolved = select(_zh, en)\n    if (!params) return resolved\n    return resolved.replace(/\\{(\\w+)\\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`))\n  }\n  return { locale: 'en' as const, leefastLocale: 'en' as const, isEn: true, isPackReady: true, isPackLoading: false, select, text, translateText: text }\n}\n\nexport interface RankListItem {\n  id: string\n  name: string\n  subtitle?: string\n  tag?: string\n  value: number\n  displayValue?: string\n  delta?: string\n  deltaDirection?: 'up' | 'down' | 'flat'\n  favorable?: boolean\n}\n\nexport interface RankListCardProps {\n  title: string\n  subtitle?: string\n  icon?: LucideIcon | ReactNode\n  items: readonly RankListItem[]\n  unit?: string\n  maxValue?: number\n  onItemClick?: (item: RankListItem) => void\n  onRefresh?: () => void\n  expandable?: boolean\n  loading?: boolean\n  error?: ReactNode\n  onRetry?: () => void\n  className?: string\n\n  /** Optional English label overrides (standalone mode; no vela-locale runtime required) */\n  labels?: Partial<RankListCardLabels>\n}\n\nfunction rankBadgeClass(rank: number, isScreen: boolean): string {\n  if (rank === 1) {\n    return 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-xs ring-1 ring-amber-300/60'\n  }\n  if (rank === 2) {\n    return 'bg-gradient-to-br from-sky-300 to-cyan-500 text-slate-950 shadow-xs ring-1 ring-cyan-200/60'\n  }\n  if (rank === 3) {\n    return 'bg-gradient-to-br from-orange-300 to-amber-600 text-white shadow-xs ring-1 ring-orange-300/50'\n  }\n  return isScreen\n    ? 'border border-slate-700 bg-slate-800/80 text-slate-300'\n    : 'border border-gray-200 bg-gray-100 text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'\n}\n\nexport function RankListCard({\n  title,\n  subtitle,\n  icon = Trophy,\n  items,\n  unit = '',\n  maxValue,\n  onItemClick,\n  onRefresh,\n  expandable = true,\n  loading = false,\n  error,\n  onRetry,\n  className,\n labels, }: RankListCardProps) {\n  const { text } = _useStandaloneLocale(labels)\n  const mode = useScreenMode()\n  const isScreen = mode === 'screen'\n\n  const computedMax =\n    maxValue ??\n    Math.max(\n      1,\n      ...items.map((item) => (Number.isFinite(item.value) ? Math.max(0, item.value) : 0)),\n    )\n\n  return (\n    <WidgetCard\n      title={title}\n      subtitle={subtitle}\n      icon={icon}\n      status={\n        items.length > 0 ? (\n          <Badge variant=\"light\" color=\"primary\" size=\"sm\">\n            Top {items.length}\n          </Badge>\n        ) : undefined\n      }\n      onRefresh={onRefresh}\n      expandable={expandable}\n      loading={loading}\n      empty={items.length === 0}\n      emptyText={text('暂无排行数据', 'No ranking data available')}\n      error={error}\n      onRetry={onRetry}\n      className={className}\n    >\n      <ol className=\"space-y-2.5\" aria-label={title}>\n        {items.map((item, idx) => {\n          const rank = idx + 1\n          const safeVal = Number.isFinite(item.value) ? Math.max(0, item.value) : 0\n          const pct = Math.min(100, Math.round((safeVal / computedMax) * 1000) / 10)\n          const dir = item.deltaDirection ?? 'up'\n          const DeltaIcon = dir === 'down' ? ArrowDownRight : dir === 'flat' ? Minus : ArrowUpRight\n          const deltaTone =\n            dir === 'flat'\n              ? 'text-gray-400'\n              : (item.favorable ?? dir === 'up')\n                ? 'text-emerald-500 dark:text-emerald-400'\n                : 'text-rose-500 dark:text-rose-400'\n\n          const barColor =\n            rank === 1\n              ? 'bg-gradient-to-r from-amber-400 to-orange-500'\n              : rank === 2\n                ? 'bg-gradient-to-r from-cyan-400 to-sky-500'\n                : rank === 3\n                  ? 'bg-gradient-to-r from-indigo-400 to-brand-500'\n                  : isScreen\n                    ? 'bg-cyan-500/75'\n                    : 'bg-brand-500/80'\n\n          const rowBody = (\n            <>\n              <div className=\"flex items-center justify-between gap-2.5\">\n                <div className=\"flex min-w-0 items-center gap-2.5\">\n                  <span\n                    data-rank={rank}\n                    className={cn(\n                      'inline-flex size-6 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold tabular-nums',\n                      rankBadgeClass(rank, isScreen),\n                    )}\n                  >\n                    {rank}\n                  </span>\n                  <div className=\"min-w-0\">\n                    <div className=\"flex items-center gap-1.5\">\n                      <span\n                        className={cn(\n                          'truncate text-sm font-medium',\n                          isScreen ? 'text-slate-100' : 'text-gray-900 dark:text-white',\n                        )}\n                      >\n                        {item.name}\n                      </span>\n                      {item.tag ? (\n                        <span\n                          className={cn(\n                            'shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px]',\n                            isScreen\n                              ? 'bg-slate-800 text-cyan-300'\n                              : 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',\n                          )}\n                        >\n                          {item.tag}\n                        </span>\n                      ) : null}\n                    </div>\n                    {item.subtitle ? (\n                      <p className=\"truncate text-[11px] text-gray-500 dark:text-slate-400\">\n                        {item.subtitle}\n                      </p>\n                    ) : null}\n                  </div>\n                </div>\n\n                <div className=\"flex shrink-0 items-baseline gap-2\">\n                  <strong\n                    className={cn(\n                      'font-mono text-sm font-semibold tabular-nums',\n                      isScreen ? 'text-white' : 'text-gray-900 dark:text-white',\n                    )}\n                  >\n                    {item.displayValue ?? safeVal.toLocaleString('en-US')}\n                    {unit ? <span className=\"ml-0.5 text-xs font-normal opacity-75\">{unit}</span> : null}\n                  </strong>\n                  {item.delta ? (\n                    <span className={cn('inline-flex items-center font-mono text-xs tabular-nums', deltaTone)}>\n                      <DeltaIcon className=\"size-3\" />\n                      {item.delta}\n                    </span>\n                  ) : null}\n                </div>\n              </div>\n\n              <div\n                className={cn(\n                  'mt-2 h-1.5 w-full overflow-hidden rounded-full',\n                  isScreen ? 'bg-slate-800' : 'bg-gray-100 dark:bg-gray-800',\n                )}\n              >\n                <div\n                  className={cn('h-full rounded-full transition-all duration-300', barColor)}\n                  style={{ width: `${pct}%` }}\n                />\n              </div>\n            </>\n          )\n\n          return (\n            <li key={item.id}>\n              {onItemClick ? (\n                <button\n                  type=\"button\"\n                  onClick={() => onItemClick(item)}\n                  className={cn(\n                    'w-full rounded-xl border p-2.5 text-left transition-colors',\n                    isScreen\n                      ? 'border-slate-800/70 bg-slate-950/40 hover:border-cyan-400/40 hover:bg-slate-900/90'\n                      : 'border-gray-100 bg-gray-50/40 hover:border-brand-200 hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.02] dark:hover:bg-white/[0.04]',\n                  )}\n                >\n                  {rowBody}\n                </button>\n              ) : (\n                <div\n                  className={cn(\n                    'rounded-xl border p-2.5',\n                    isScreen\n                      ? 'border-slate-800/70 bg-slate-950/40'\n                      : 'border-gray-100 bg-gray-50/40 dark:border-gray-800 dark:bg-white/[0.02]',\n                  )}\n                >\n                  {rowBody}\n                </div>\n              )}\n            </li>\n          )\n        })}\n      </ol>\n    </WidgetCard>\n  )\n}\n"
+    },
+    {
+      "path": "registry/lib/vela/utils.ts",
+      "type": "registry:lib",
+      "target": "src/lib/vela/utils.ts",
+      "content": "// @vela-source: utils @2.0.2 sha256:e4fc1efb6754239c\nimport { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n\nconst SAFE_URI_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/\n\n/**\n * Validate a link / redirect URL against protocol injection and backslash bypasses\n * (e.g. `javascript:`, `data:`, `//evil.com`, `/\\evil.com`, `\\/evil.com`, control chars).\n * Allows `http:`, `https:`, `mailto:`, `#fragment`, and backslash-free single-slash relative paths.\n */\nexport function isSafeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): boolean {\n  if (!raw) return false\n  const trimmed = raw.trim()\n  if (!trimmed) return false\n  if (trimmed.includes('\\\\') || /[\\u0000-\\u001f\\u007f]/.test(trimmed)) return false\n  if (trimmed.startsWith('//')) return false\n  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) {\n    return true\n  }\n  const schemeMatch = trimmed.match(SAFE_URI_SCHEME_RE)\n  if (!schemeMatch) {\n    // Relative path without scheme (e.g. \"docs/getting-started\")\n    return true\n  }\n  const scheme = schemeMatch[0].slice(0, -1).toLowerCase()\n  if (scheme === 'http' || scheme === 'https') return true\n  if (opts?.allowMailto && scheme === 'mailto') return true\n  return false\n}\n\nexport function sanitizeUrl(raw: string | null | undefined, opts?: { allowMailto?: boolean }): string | undefined {\n  if (!isSafeUrl(raw, opts)) return undefined\n  return raw!.trim()\n}\n"
+    }
+  ],
+  "meta": {
+    "sourceSlug": "rank-list-card",
+    "legacySlug": "vela-rank-list-card",
+    "aliases": [
+      "vela-rank-list-card"
+    ],
+    "version": "2.0.2",
+    "sha256": "3a0da63bbfdfe624",
+    "layer": "component",
+    "tier": "free",
+    "license": "MIT",
+    "package": "@vela/dashboard",
+    "sourcePath": "dashboard/src/rank-list-card.tsx",
+    "importPath": "@/components/vela/dashboard/rank-list-card",
+    "exports": [
+      "RankListCard",
+      "RankListCardLabels",
+      "RankListCardProps",
+      "RankListItem"
+    ],
+    "needsUseClient": true,
+    "usesProse": false,
+    "localeDecoupled": true,
+    "labelsInterface": "RankListCardLabels"
+  }
+}
